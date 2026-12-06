@@ -35,13 +35,24 @@
 <header class="sh-header" id="site-header">
     <div class="sh-bar">
 
-        <!-- Left: Burger (mobile) + Navigation (desktop) -->
+        <!-- Left: Burger (mobile) + Logo (desktop) -->
         <div class="sh-left">
             <button type="button" data-open-mobile-menu class="sh-icon-btn sh-burger" aria-label="Open menu">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M4 7h16M4 12h10M4 17h16"></path>
                 </svg>
             </button>
+
+            <a href="{{ route('home') }}" class="sh-logo sh-logo-desktop" aria-label="{{ $siteName }}">
+                <img src="{{ $logoUrl }}" alt="{{ $siteName }}">
+            </a>
+        </div>
+
+        <!-- Center: Mobile Logo + Desktop Full Navigation -->
+        <div class="sh-center">
+            <a href="{{ route('home') }}" class="sh-logo sh-logo-mobile" aria-label="{{ $siteName }}">
+                <img src="{{ $logoUrl }}" alt="{{ $siteName }}">
+            </a>
 
             <nav class="sh-nav" aria-label="Main navigation">
                 <a href="{{ route('home') }}" class="sh-link {{ request()->routeIs('home') ? 'is-active' : '' }}">Home</a>
@@ -84,15 +95,13 @@
                     <span class="sh-sale-dot"></span>
                     <span>Sale</span>
                 </a>
+
+                <a href="{{ route('blogs.index') }}" class="sh-link {{ request()->routeIs('blogs.*') ? 'is-active' : '' }}">Blog</a>
+                <a href="{{ route('contact') }}" class="sh-link {{ request()->routeIs('contact') ? 'is-active' : '' }}">Contact</a>
             </nav>
         </div>
 
-        <!-- Center: Logo -->
-        <a href="{{ route('home') }}" class="sh-logo" aria-label="{{ $siteName }}">
-            <img src="{{ $logoUrl }}" alt="{{ $siteName }}">
-        </a>
-
-        <!-- Right: Live Search, Account & Bag -->
+        <!-- Right: Live Search, Account & Interactive Cart Dropdown -->
         <div class="sh-actions">
             <div class="sh-search is-desktop" data-live-search>
                 <div class="sh-search-pill">
@@ -135,12 +144,45 @@
                 </a>
             @endif
 
-            <a href="{{ route('cart') }}" class="sh-icon-btn" aria-label="Shopping Bag" title="Shopping Bag">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M16 10V7a4 4 0 00-8 0v3M5 8h14l1 13H4L5 8z"></path>
-                </svg>
-                <span data-cart-badge class="sh-badge hidden">0</span>
-            </a>
+            <!-- Interactive Live Cart Dropdown -->
+            <div class="sh-cart-wrap" id="sh-cart-wrap">
+                <button
+                    type="button"
+                    id="sh-cart-toggle"
+                    class="sh-icon-btn"
+                    aria-label="Shopping Bag"
+                    aria-expanded="false"
+                    aria-controls="sh-cart-dropdown"
+                    title="Shopping Bag"
+                >
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M16 10V7a4 4 0 00-8 0v3M5 8h14l1 13H4L5 8z"></path>
+                    </svg>
+                    <span data-cart-badge class="sh-badge hidden">0</span>
+                </button>
+
+                <div id="sh-cart-dropdown" class="sh-cart-dropdown hidden" role="dialog" aria-label="Mini Shopping Cart">
+                    <div class="sh-cart-head">
+                        <div class="sh-cart-title">
+                            Shopping Bag <span id="sh-cart-count-pill" class="sh-cart-count-pill">0</span>
+                        </div>
+                        <button type="button" id="sh-cart-close" class="sh-cart-close" aria-label="Close Cart">&times;</button>
+                    </div>
+
+                    <div id="sh-cart-items" class="sh-cart-items custom-scroll"></div>
+
+                    <div id="sh-cart-footer" class="sh-cart-footer hidden">
+                        <div class="sh-cart-subtotal-row">
+                            <span>Subtotal</span>
+                            <strong id="sh-cart-subtotal">৳0</strong>
+                        </div>
+                        <div class="sh-cart-btn-row">
+                            <a href="{{ route('cart') }}" class="sh-cart-btn-outline">View Cart</a>
+                            <a href="{{ route('checkout') }}" class="sh-cart-btn-primary">Checkout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -178,27 +220,46 @@
             <div class="sh-drawer-label">Menu</div>
             <a href="{{ route('home') }}" class="sh-drawer-link {{ request()->routeIs('home') ? 'is-active' : '' }}">Home</a>
             <a href="{{ route('shop') }}" class="sh-drawer-link {{ request()->routeIs('shop') ? 'is-active' : '' }}">The Collection</a>
-            <a href="{{ route('categories.index') }}" class="sh-drawer-link {{ request()->routeIs('categories.index', 'category.products') ? 'is-active' : '' }}">Categories</a>
-            <a href="{{ route('flash-sale') }}" class="sh-drawer-link is-sale {{ request()->routeIs('flash-sale') ? 'is-active' : '' }}">Flash Sale</a>
-            <a href="{{ route('cart') }}" class="sh-drawer-link {{ request()->routeIs('cart') ? 'is-active' : '' }}">Shopping Bag</a>
-            <a href="{{ route('contact') }}" class="sh-drawer-link {{ request()->routeIs('contact') ? 'is-active' : '' }}">Contact</a>
 
+            @php $isMobileCatOpen = request()->routeIs('categories.index', 'category.products'); @endphp
             @if($headerCategories->isNotEmpty())
-                <div class="sh-drawer-label" style="margin-top: 22px;">Shop by Category</div>
-                <div class="sh-cat-grid">
-                    @foreach($headerCategories as $cat)
-                        @php
-                            $catThumb = !empty($cat->image)
-                                ? (str_starts_with((string) $cat->image, 'http') ? $cat->image : asset('storage/' . ltrim((string) $cat->image, '/')))
-                                : asset('frontend/images/hodie-1.jpeg');
-                        @endphp
-                        <a href="{{ route('category.products', $cat->id) }}" class="sh-cat-card">
-                            <img src="{{ $catThumb }}" alt="{{ $cat->name }}" class="sh-cat-thumb">
-                            <span class="sh-cat-name">{{ $cat->name }}</span>
-                        </a>
-                    @endforeach
+                <button
+                    type="button"
+                    id="sh-mobile-cat-toggle"
+                    aria-expanded="{{ $isMobileCatOpen ? 'true' : 'false' }}"
+                    class="sh-drawer-link sh-drawer-cat-toggle {{ $isMobileCatOpen ? 'is-active' : '' }}"
+                >
+                    <span>Categories</span>
+                    <svg class="sh-drawer-caret" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+                <div id="sh-mobile-cat-panel" class="sh-drawer-cat-panel {{ $isMobileCatOpen ? 'is-open' : '' }}">
+                    <div class="sh-cat-grid">
+                        @foreach($headerCategories as $cat)
+                            @php
+                                $catThumb = !empty($cat->image)
+                                    ? (str_starts_with((string) $cat->image, 'http') ? $cat->image : asset('storage/' . ltrim((string) $cat->image, '/')))
+                                    : asset('frontend/images/hodie-1.jpeg');
+                                $isCatActive = request()->routeIs('category.products') && (int) request()->route('id') === (int) $cat->id;
+                            @endphp
+                            <a href="{{ route('category.products', $cat->id) }}" class="sh-cat-card {{ $isCatActive ? 'is-active' : '' }}">
+                                <img src="{{ $catThumb }}" alt="{{ $cat->name }}" class="sh-cat-thumb">
+                                <span class="sh-cat-name">{{ $cat->name }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                    <a href="{{ route('categories.index') }}" class="sh-view-all-btn" style="margin-top: 10px;">
+                        View All Categories
+                    </a>
                 </div>
+            @else
+                <a href="{{ route('categories.index') }}" class="sh-drawer-link {{ $isMobileCatOpen ? 'is-active' : '' }}">Categories</a>
             @endif
+
+            <a href="{{ route('flash-sale') }}" class="sh-drawer-link is-sale {{ request()->routeIs('flash-sale') ? 'is-active' : '' }}">Flash Sale</a>
+            <a href="{{ route('blogs.index') }}" class="sh-drawer-link {{ request()->routeIs('blogs.*') ? 'is-active' : '' }}">Blog</a>
+            <a href="{{ route('contact') }}" class="sh-drawer-link {{ request()->routeIs('contact') ? 'is-active' : '' }}">Contact</a>
         </div>
 
         <div class="sh-drawer-foot">
@@ -233,6 +294,15 @@
                 if (row.classList.contains('is-open') && input) {
                     setTimeout(function () { input.focus(); }, 50);
                 }
+            });
+        }
+
+        var catToggle = document.getElementById('sh-mobile-cat-toggle');
+        var catPanel = document.getElementById('sh-mobile-cat-panel');
+        if (catToggle && catPanel) {
+            catToggle.addEventListener('click', function () {
+                var open = catPanel.classList.toggle('is-open');
+                catToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
             });
         }
     })();

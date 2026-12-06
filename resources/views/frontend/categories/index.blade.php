@@ -3,51 +3,124 @@
 @section('title', 'Categories')
 
 @section('content')
-<div class="bg-[#FAF9F6] min-h-screen font-sans pb-20">
+@php
+    $totalCollections = $categories->count();
+    $totalPieces = (int) $categories->sum('products_count');
+@endphp
 
-    <!-- Top Minimal Breadcrumb -->
-    <div class="border-b border-stone-200 bg-white hidden md:block">
-        <div class="container mx-auto px-4 md:px-8 py-3">
-            <nav class="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400">
-                <a href="{{ route('home') }}" class="hover:text-rose-600 transition">Home</a>
-                <span class="mx-2">/</span>
-                <span class="text-stone-900">Categories</span>
+<div class="cat-page font-sans">
+
+    <!-- Luxury Dark Editorial Hero -->
+    <section class="cat-hero">
+        <div class="cat-hero-inner">
+            <nav class="cat-breadcrumb" aria-label="Breadcrumb">
+                <a href="{{ route('home') }}">Home</a>
+                <span class="cat-breadcrumb-sep">/</span>
+                <span style="color:#ffffff;">Categories</span>
             </nav>
-        </div>
-    </div>
 
-    <div class="container mx-auto px-4 md:px-8 py-10 md:py-16">
-        <div class="text-center mb-12">
-            <h1 class="text-3xl md:text-5xl font-serif text-stone-900 mb-3">Shop By Category</h1>
-            <p class="text-xs md:text-sm text-stone-500 font-light max-w-lg mx-auto">Browse our curated contemporary menswear collections.</p>
+            <div>
+                <span class="cat-eyebrow">Curated Menswear</span>
+            </div>
+
+            <h1 class="cat-hero-title">Shop By Category</h1>
+            <div style="width:64px;height:3px;background:#ED1B24;border-radius:999px;margin:0 auto 16px;"></div>
+            <p class="cat-hero-sub">
+                Discover signature silhouettes engineered for comfort, precision tailoring, and bold everyday presence.
+            </p>
+
+            <div class="cat-hero-stats">
+                <span class="cat-stat-item">
+                    <span class="cat-stat-dot"></span>
+                    <strong>{{ $totalCollections }}</strong> {{ \Illuminate\Support\Str::plural('Collection', $totalCollections) }}
+                </span>
+                <span class="cat-stat-item">
+                    <span class="cat-stat-dot"></span>
+                    <strong>{{ $totalPieces }}</strong> Active {{ \Illuminate\Support\Str::plural('Style', $totalPieces) }}
+                </span>
+                <span class="cat-stat-item">
+                    <span class="cat-stat-dot"></span>
+                    Nationwide Cash On Delivery
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <div class="cat-container">
+
+        <!-- Floating Quick Jump Strip -->
+        <div class="cat-toolbar">
+            <div class="cat-pills">
+                <a href="{{ route('categories.index') }}" class="cat-pill-link is-active">
+                    All Categories
+                    <span class="cat-pill-count">({{ $totalCollections }})</span>
+                </a>
+                @foreach($categories as $pillCat)
+                    <a href="{{ route('category.products', $pillCat->id) }}" class="cat-pill-link">
+                        {{ $pillCat->name }}
+                        <span class="cat-pill-count">({{ $pillCat->products_count ?? 0 }})</span>
+                    </a>
+                @endforeach
+            </div>
+
+            <a href="{{ route('shop') }}" class="cat-toolbar-cta">
+                <span>View Full Shop</span>
+                <span>&rarr;</span>
+            </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+        <!-- Editorial Category Grid -->
+        <div class="cat-grid">
             @forelse($categories as $category)
                 @php
-                    $catImage = $category->image
-                        ? asset('storage/' . $category->image)
+                    $catImage = !empty($category->image)
+                        ? (str_starts_with((string) $category->image, 'http') ? $category->image : asset('storage/' . ltrim((string) $category->image, '/')))
                         : asset('frontend/images/hodie-1.jpeg');
+                    $count = (int) ($category->products_count ?? 0);
                 @endphp
-                <a href="{{ route('category.products', $category->id) }}" class="group relative h-80 md:h-[420px] overflow-hidden bg-slate-100 flex items-end shadow-sm">
-                    <img src="{{ $catImage }}" alt="{{ $category->name }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/20 to-transparent opacity-85"></div>
-                    <div class="relative z-10 p-8 w-full flex justify-between items-end">
-                        <div>
-                            <h2 class="text-white text-2xl font-serif tracking-wide">{{ $category->name }}</h2>
-                            <p class="text-slate-300 text-[10px] uppercase tracking-[0.2em] mt-1">{{ $category->products_count ?? 0 }} Pieces</p>
-                        </div>
-                        <div class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-white group-hover:text-slate-900 text-white transition-all">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                        </div>
+                <a href="{{ route('category.products', $category->id) }}" class="cat-card">
+                    <img src="{{ $catImage }}" alt="{{ $category->name }}" class="cat-card-img">
+                    <div class="cat-card-overlay"></div>
+
+                    <div class="cat-card-top">
+                        <span class="cat-count-badge">
+                            {{ $count }} {{ \Illuminate\Support\Str::plural('Piece', $count) }}
+                        </span>
+                        @if($category->is_trending)
+                            <span class="cat-trending-badge">Trending</span>
+                        @endif
+                    </div>
+
+                    <div class="cat-card-bottom">
+                        <h2 class="cat-card-title">{{ $category->name }}</h2>
+                        <p class="cat-card-desc">
+                            {{ $category->description ?: ('Explore our signature ' . strtolower($category->name) . ' crafted for uncompromising comfort and style.') }}
+                        </p>
+                        <span class="cat-card-cta">
+                            <span>Explore Collection</span>
+                            <span>&rarr;</span>
+                        </span>
                     </div>
                 </a>
             @empty
-                <div class="col-span-full text-center py-16 text-stone-500 text-sm">
-                    No active categories found.
+                <div class="cat-empty">
+                    No active categories found yet.
                 </div>
             @endforelse
         </div>
+
+        <!-- Bottom Promo CTA Banner -->
+        <div class="cat-bottom-banner">
+            <div>
+                <h2 class="cat-bottom-title">Want to see everything at once?</h2>
+                <p class="cat-bottom-sub">Filter all styles by size, color, and price range in our full collection.</p>
+            </div>
+            <div class="cat-bottom-actions">
+                <a href="{{ route('shop') }}" class="cat-btn-red">Browse All Styles</a>
+                <a href="{{ route('flash-sale') }}" class="cat-btn-ghost">Flash Sale Offers</a>
+            </div>
+        </div>
+
     </div>
 </div>
 @endsection

@@ -74,8 +74,15 @@ test('all core Marvique storefront pages render successfully', function () {
         ->assertSuccessful()
         ->assertSee('Defined by')
         ->assertSee('Shop By Category')
+        ->assertSee('id="sh-cart-dropdown"', false)
+        ->assertSee('Blog')
+        ->assertSee('Contact')
         ->assertSee($this->category->name)
         ->assertSee($this->product->name);
+
+    $this->get(route('blogs.index'))
+        ->assertSuccessful()
+        ->assertSee('The Style Journal');
 
     $this->get(route('shop'))
         ->assertSuccessful()

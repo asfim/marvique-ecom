@@ -437,6 +437,8 @@
             localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
         } catch (e) {}
         updateCartBadges();
+        renderMiniCart();
+        window.dispatchEvent(new CustomEvent('marvique:cart-updated'));
     }
 
     function addToCartItem(item, replaceExisting) {
@@ -479,6 +481,151 @@
             badge.textContent = String(count);
             badge.classList.toggle('hidden', count <= 0);
         });
+    }
+
+    function renderMiniCart() {
+        const itemsEl = document.getElementById('sh-cart-items');
+        const footerEl = document.getElementById('sh-cart-footer');
+        const countPill = document.getElementById('sh-cart-count-pill');
+        const subtotalEl = document.getElementById('sh-cart-subtotal');
+        if (!itemsEl) return;
+
+        const cart = getCart();
+        const totalQty = cart.reduce((sum, item) => sum + Math.max(1, Number(item.quantity || 1)), 0);
+        const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Math.max(1, Number(item.quantity || 1)), 0);
+
+        if (countPill) countPill.textContent = String(totalQty);
+        if (subtotalEl) subtotalEl.textContent = formatBdt(subtotal);
+
+        if (cart.length === 0) {
+            if (footerEl) footerEl.classList.add('hidden');
+            itemsEl.innerHTML =
+                `<div class="sh-cart-empty">` +
+                `<div class="sh-cart-empty-text">Your shopping bag is empty.</div>` +
+                `<a href="${escapeHtml(CFG.shopUrl || '/shop')}" class="sh-view-all-btn" style="max-width:210px;margin:0 auto;">Explore Collection</a>` +
+                `</div>`;
+            return;
+        }
+
+        if (footerEl) footerEl.classList.remove('hidden');
+
+        itemsEl.innerHTML = cart
+            .map((item, idx) => {
+                const qty = Math.max(1, Number(item.quantity || 1));
+                const lineTotal = Number(item.price || 0) * qty;
+                const attrsText = item.attributes && typeof item.attributes === 'object'
+                    ? Object.entries(item.attributes)
+                          .map(([k, v]) => `${k}: ${v}`)
+                          .join(' · ')
+                    : '';
+
+                return (
+                    `<div class="sh-cart-item">` +
+                    `<img src="${escapeHtml(item.image || '/frontend/images/hodie-1.jpeg')}" alt="${escapeHtml(item.name)}" class="sh-cart-item-img">` +
+                    `<div class="sh-cart-item-info">` +
+                    `<div class="sh-cart-item-name">${escapeHtml(item.name)}</div>` +
+                    (attrsText ? `<div class="sh-cart-item-attrs">${escapeHtml(attrsText)}</div>` : '') +
+                    `<div class="sh-cart-item-meta">` +
+                    `<div class="sh-cart-qty-box">` +
+                    `<button type="button" class="sh-cart-qty-btn" data-mini-cart-dec="${idx}" aria-label="Decrease quantity">&minus;</button>` +
+                    `<span class="sh-cart-qty-val">${qty}</span>` +
+                    `<button type="button" class="sh-cart-qty-btn" data-mini-cart-inc="${idx}" aria-label="Increase quantity">+</button>` +
+                    `</div>` +
+                    `<span class="sh-cart-item-price">${formatBdt(lineTotal)}</span>` +
+                    `</div>` +
+                    `</div>` +
+                    `<button type="button" class="sh-cart-remove-btn" data-mini-cart-remove="${idx}" aria-label="Remove item" title="Remove">` +
+                    `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>` +
+                    `</button>` +
+                    `</div>`
+                );
+            })
+            .join('');
+    }
+
+    function initMiniCartDropdown() {
+        const wrap = document.getElementById('sh-cart-wrap');
+        const toggleBtn = document.getElementById('sh-cart-toggle');
+        const dropdown = document.getElementById('sh-cart-dropdown');
+        const closeBtn = document.getElementById('sh-cart-close');
+        if (!wrap || !toggleBtn || !dropdown) return;
+
+        const setOpen = (open) => {
+            dropdown.classList.toggle('hidden', !open);
+            toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) {
+                renderMiniCart();
+            }
+        };
+
+        toggleBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const isCurrentlyHidden = dropdown.classList.contains('hidden');
+            setOpen(isCurrentlyHidden);
+        });
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setOpen(false);
+            });
+        }
+
+        // Prevent clicks inside the dropdown (remove / qty / scroll) from ever collapsing it
+        dropdown.addEventListener('click', (e) => {
+            e.stopPropagation();
+
+            const removeBtn = e.target.closest('[data-mini-cart-remove]');
+            if (removeBtn) {
+                const idx = parseInt(removeBtn.dataset.miniCartRemove, 10);
+                const cart = getCart();
+                if (!Number.isNaN(idx) && idx >= 0 && idx < cart.length) {
+                    cart.splice(idx, 1);
+                    saveCart(cart);
+                }
+                return;
+            }
+
+            const decBtn = e.target.closest('[data-mini-cart-dec]');
+            if (decBtn) {
+                const idx = parseInt(decBtn.dataset.miniCartDec, 10);
+                const cart = getCart();
+                if (!Number.isNaN(idx) && cart[idx]) {
+                    if (Number(cart[idx].quantity || 1) > 1) {
+                        cart[idx].quantity = Number(cart[idx].quantity) - 1;
+                    } else {
+                        cart.splice(idx, 1);
+                    }
+                    saveCart(cart);
+                }
+                return;
+            }
+
+            const incBtn = e.target.closest('[data-mini-cart-inc]');
+            if (incBtn) {
+                const idx = parseInt(incBtn.dataset.miniCartInc, 10);
+                const cart = getCart();
+                if (!Number.isNaN(idx) && cart[idx]) {
+                    cart[idx].quantity = Number(cart[idx].quantity || 1) + 1;
+                    saveCart(cart);
+                }
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!dropdown.classList.contains('hidden') && !wrap.contains(e.target)) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !dropdown.classList.contains('hidden')) {
+                setOpen(false);
+            }
+        });
+
+        renderMiniCart();
     }
 
     function showToast(message) {
@@ -559,9 +706,9 @@
                                         `<a href="${escapeHtml(p.url)}" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #f5f5f4;text-decoration:none;transition:background 0.15s;" onmouseover="this.style.background='#FEF2F2'" onmouseout="this.style.background='#fff'">` +
                                         `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" style="width:44px;height:52px;object-fit:cover;border-radius:8px;background:#f5f5f4;flex-shrink:0;">` +
                                         `<div style="flex:1;min-width:0;">` +
-                                        `<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:#737373;">${escapeHtml(p.category || 'Collection')}</div>` +
-                                        `<div style="font-size:12px;font-weight:700;color:#0B0B0B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${escapeHtml(p.name)}</div>` +
-                                        `<div style="font-size:12px;font-weight:800;color:#ED1B24;margin-top:2px;">৳${escapeHtml(p.formatted_price || p.price)}</div>` +
+                                        `<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#737373;">${escapeHtml(p.category || 'Collection')}</div>` +
+                                        `<div style="font-size:14px;font-weight:700;color:#0B0B0B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${escapeHtml(p.name)}</div>` +
+                                        `<div style="font-size:14px;font-weight:800;color:#ED1B24;margin-top:2px;">৳${escapeHtml(p.formatted_price || p.price)}</div>` +
                                         `</div></a>`
                                 )
                                 .join('');
@@ -1486,6 +1633,7 @@
         }
 
         renderCart();
+        window.addEventListener('marvique:cart-updated', renderCart);
     }
 
     // ------------------------------------------
@@ -1863,6 +2011,7 @@
         updateCartBadges();
         initPageMarketingTracking();
         initNavbar();
+        initMiniCartDropdown();
         initHomePage();
         initCatalogFilters();
         initProductDetails();
