@@ -948,6 +948,11 @@
             if (skuDisplayEl && matched.sku) {
                 skuDisplayEl.textContent = matched.sku;
             }
+            if (mainImg && matched.image) {
+                mainImg.src = /^https?:\/\//i.test(matched.image)
+                    ? matched.image
+                    : '/storage/' + String(matched.image).replace(/^\/+/, '');
+            }
         }
 
         document.querySelectorAll('#variation-selector-box input[type="radio"]').forEach((radio) => {

@@ -37,7 +37,7 @@
     </div>
   @endif
 
-  <form method="POST" action="{{ route('admin.products.update', $product) }}" enctype="multipart/form-data">
+  <form id="productForm" method="POST" action="{{ route('admin.products.update', $product) }}" enctype="multipart/form-data">
     @csrf
     @method('PUT')
     
@@ -121,10 +121,14 @@
         <label class="form-label">Stock</label>
         <input type="number" name="stock" class="form-control" value="{{ old('stock', $product->stock) }}" required style="border-color: #a1a1a1 !important;">
       </div>
-      <div class="col-md-3 mb-3 d-flex align-items-end">
+    </div>
+
+    <div class="row">
+      <div class="col-md-12 mb-3 d-flex align-items-end">
         <div class="form-check form-switch mb-2">
+          <input type="hidden" name="is_active" value="0">
           <input type="checkbox" name="is_active" value="1" class="form-check-input" id="isActive" {{ old('is_active', $product->is_active) ? 'checked' : '' }}>
-          <label class="form-check-label fw-bold" for="isActive">Active</label>
+          <label class="form-check-label fw-bold" for="isActive">Active (Show on Storefront)</label>
         </div>
       </div>
     </div>
@@ -155,7 +159,7 @@
       </div>
     </div>
 
-    <div class="row general-inputs-section">
+    <div class="row">
       <div class="col-md-6 mb-3">
         <label class="form-label">Main Image</label>
         <input type="file" name="image" id="mainImageInput" class="form-control" accept="image/*" style="border-color: #a1a1a1 !important;">
@@ -176,7 +180,7 @@
     </div>
 
     @if(!empty($product->images))
-      <div class="mb-3 card p-3 general-inputs-section">
+      <div class="mb-3 card p-3">
         <label class="form-label fw-semibold d-block text-dark">Current Gallery Images <small class="text-muted">(Click 'X' to delete image on save)</small></label>
         <div class="d-flex flex-wrap gap-3">
           @foreach($product->images as $img)
@@ -486,9 +490,12 @@
       ]
     }
   });
-  document.querySelector('form').addEventListener('submit', function() {
-    document.getElementById('description-input').value = quill.root.innerHTML;
-  });
+  const productFormEl = document.getElementById('productForm');
+  if (productFormEl) {
+    productFormEl.addEventListener('submit', function() {
+      document.getElementById('description-input').value = quill.root.innerHTML;
+    });
+  }
 
   // ── Dynamic Specification Rows ─────────────────────────────────────
   let specIndex = {{ max(count($product->specifications ?? []), 1) }};

@@ -75,8 +75,20 @@ class ProductController extends Controller implements HasMiddleware
 
     public function store(Request $request)
     {
+        $baseSlug = Str::slug((string) ($request->slug ?: $request->name));
+        if ($baseSlug === '') {
+            $baseSlug = 'product-'.Str::lower(Str::random(8));
+        }
+
+        $uniqueSlug = $baseSlug;
+        $counter = 2;
+        while (Product::where('slug', $uniqueSlug)->exists()) {
+            $uniqueSlug = $baseSlug.'-'.$counter;
+            $counter++;
+        }
+
         $request->merge([
-            'slug' => $request->slug ?: Str::slug($request->name),
+            'slug' => $uniqueSlug,
         ]);
 
         $validated = $request->validate([
@@ -98,7 +110,6 @@ class ProductController extends Controller implements HasMiddleware
             'images.*' => 'image|max:10240',
             'is_active' => 'boolean',
             'is_new_arrival' => 'boolean',
-            'is_new_arrival' => 'boolean',
             'variants' => 'nullable|array',
             'description' => 'nullable|string',
             'specifications' => 'nullable|array',
@@ -107,11 +118,15 @@ class ProductController extends Controller implements HasMiddleware
         ]);
 
         $variants = [];
+        $firstVariantImage = null;
         if ($request->has('variants')) {
             foreach ($request->variants as $index => $vData) {
                 $imagePath = null;
                 if ($request->hasFile("variants.$index.image")) {
                     $imagePath = $request->file("variants.$index.image")->store('products/variants', 'public');
+                    if ($firstVariantImage === null) {
+                        $firstVariantImage = $imagePath;
+                    }
                 }
                 $vData['image'] = $imagePath;
                 $vData['active'] = isset($vData['active']) ? (bool) $vData['active'] : true;
@@ -127,6 +142,8 @@ class ProductController extends Controller implements HasMiddleware
 
         if ($request->hasFile('image')) {
             $validated['image'] = $request->file('image')->store('products', 'public');
+        } elseif ($firstVariantImage !== null) {
+            $validated['image'] = $firstVariantImage;
         }
 
         $images = [];
@@ -165,6 +182,11 @@ class ProductController extends Controller implements HasMiddleware
 
     public function update(Request $request, Product $product)
     {
+        if (! $request->filled('slug')) {
+            $fallbackSlug = Str::slug((string) $request->name) ?: $product->slug;
+            $request->merge(['slug' => $fallbackSlug]);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'slug' => 'required|string|max:255|unique:products,slug,'.$product->id,
@@ -184,7 +206,6 @@ class ProductController extends Controller implements HasMiddleware
             'images.*' => 'image|max:10240',
             'is_active' => 'boolean',
             'is_new_arrival' => 'boolean',
-            'is_new_arrival' => 'boolean',
             'variants' => 'nullable|array',
             'description' => 'nullable|string',
             'specifications' => 'nullable|array',
@@ -193,6 +214,7 @@ class ProductController extends Controller implements HasMiddleware
         ]);
 
         $variants = [];
+        $firstVariantImage = null;
         if ($request->has('variants')) {
             foreach ($request->variants as $index => $vData) {
                 $existingImage = null;
@@ -214,6 +236,10 @@ class ProductController extends Controller implements HasMiddleware
                     $imagePath = $request->file("variants.$index.image")->store('products/variants', 'public');
                 }
 
+                if ($firstVariantImage === null && $imagePath !== null) {
+                    $firstVariantImage = $imagePath;
+                }
+
                 $vData['image'] = $imagePath;
                 $vData['active'] = isset($vData['active']) ? (bool) $vData['active'] : true;
                 $variants[] = $vData;
@@ -233,6 +259,8 @@ class ProductController extends Controller implements HasMiddleware
             $validated['image'] = null;
         } elseif ($request->hasFile('image')) {
             $validated['image'] = $request->file('image')->store('products', 'public');
+        } elseif (empty($product->image) && $firstVariantImage !== null) {
+            $validated['image'] = $firstVariantImage;
         } else {
             unset($validated['image']);
         }

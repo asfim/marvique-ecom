@@ -84,15 +84,7 @@ class Product extends Model
 
     public function scopeFrontendActive($query)
     {
-        return $query->where('is_active', true)
-            ->where(function ($q) {
-                $q->whereNull('discount_expiry_date')
-                    ->orWhere('discount_expiry_date', '>=', now());
-            })
-            ->where(function ($q) {
-                $q->whereNull('discount_start_date')
-                    ->orWhere('discount_start_date', '<=', now());
-            });
+        return $query->where('is_active', true);
     }
 
     public function orderItems(): HasMany
@@ -266,11 +258,33 @@ class Product extends Model
     public function getPrimaryImageUrlAttribute(): string
     {
         if (! empty($this->image)) {
-            if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
-                return $this->image;
-            }
+            return $this->resolveImageUrl($this->image);
+        }
 
-            return asset('storage/'.$this->image);
+        if (is_array($this->variants)) {
+            foreach ($this->variants as $variant) {
+                if (! is_array($variant) || empty($variant['image'])) {
+                    continue;
+                }
+                if (isset($variant['active']) && ! $variant['active']) {
+                    continue;
+                }
+
+                return $this->resolveImageUrl((string) $variant['image']);
+            }
+            foreach ($this->variants as $variant) {
+                if (is_array($variant) && ! empty($variant['image'])) {
+                    return $this->resolveImageUrl((string) $variant['image']);
+                }
+            }
+        }
+
+        if (is_array($this->images)) {
+            foreach ($this->images as $img) {
+                if (! empty($img)) {
+                    return $this->resolveImageUrl((string) $img);
+                }
+            }
         }
 
         return asset('frontend/images/hodie-1.jpeg');
@@ -284,15 +298,24 @@ class Product extends Model
         $urls = [];
 
         if (! empty($this->image)) {
-            $urls[] = $this->primary_image_url;
+            $urls[] = $this->resolveImageUrl($this->image);
         }
 
         if (is_array($this->images)) {
             foreach ($this->images as $img) {
                 if (! empty($img)) {
-                    $url = (str_starts_with($img, 'http://') || str_starts_with($img, 'https://'))
-                        ? $img
-                        : asset('storage/'.$img);
+                    $url = $this->resolveImageUrl((string) $img);
+                    if (! in_array($url, $urls, true)) {
+                        $urls[] = $url;
+                    }
+                }
+            }
+        }
+
+        if (is_array($this->variants)) {
+            foreach ($this->variants as $variant) {
+                if (is_array($variant) && ! empty($variant['image'])) {
+                    $url = $this->resolveImageUrl((string) $variant['image']);
                     if (! in_array($url, $urls, true)) {
                         $urls[] = $url;
                     }
@@ -305,6 +328,15 @@ class Product extends Model
         }
 
         return $urls;
+    }
+
+    private function resolveImageUrl(string $path): string
+    {
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        return asset('storage/'.ltrim($path, '/'));
     }
 
     private function applyDiscount(float $price, ?string $type, float $value, bool $isActive): float
