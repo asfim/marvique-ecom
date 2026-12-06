@@ -346,17 +346,37 @@
             @endif
 
             @if($product->reviews->isNotEmpty())
-                <div class="space-y-4 mb-8">
-                    @foreach($product->reviews as $review)
-                        <div class="border-b border-stone-100 pb-4">
+                @php $initialReviewLimit = 5; @endphp
+                <div id="pd-reviews-list" class="space-y-4 mb-6">
+                    @foreach($product->reviews as $revIndex => $review)
+                        <div data-review-item class="border-b border-stone-100 pb-4 {{ $revIndex >= $initialReviewLimit ? 'hidden' : '' }}">
                             <div class="flex items-center justify-between mb-1">
-                                <p class="text-xs font-bold uppercase tracking-wider text-stone-900">{{ $review->name ?? 'Verified Customer' }}</p>
+                                <div class="flex items-center gap-2">
+                                    <p class="text-xs font-bold uppercase tracking-wider text-stone-900">{{ $review->name ?? 'Verified Customer' }}</p>
+                                    @if($review->created_at)
+                                        <span class="text-[10px] text-stone-400">{{ $review->created_at->diffForHumans() }}</span>
+                                    @endif
+                                </div>
                                 <span class="text-[10px] text-amber-600 font-bold">{{ str_repeat('★', (int) $review->rating) }}</span>
                             </div>
                             <p class="text-xs text-stone-600 leading-relaxed">{{ $review->comment }}</p>
                         </div>
                     @endforeach
                 </div>
+
+                @if($product->reviews->count() > $initialReviewLimit)
+                    <div class="mb-8">
+                        <button
+                            type="button"
+                            id="pd-toggle-reviews-btn"
+                            data-initial-limit="{{ $initialReviewLimit }}"
+                            data-step="5"
+                            class="border border-stone-300 bg-white text-stone-800 px-5 py-2 text-[10px] font-bold uppercase tracking-[0.18em] hover:border-stone-900 hover:bg-stone-900 hover:text-white transition"
+                        >
+                            Show More Reviews ({{ $product->reviews->count() - $initialReviewLimit }} more)
+                        </button>
+                    </div>
+                @endif
             @else
                 <p class="text-xs text-stone-500 mb-6">Be the first to share your review for this piece.</p>
             @endif

@@ -1300,6 +1300,36 @@
                 window.location.href = CFG.checkoutUrl;
             });
         });
+
+        // Customer Reviews Load More / Show Less
+        const toggleReviewsBtn = document.getElementById('pd-toggle-reviews-btn');
+        if (toggleReviewsBtn) {
+            const reviewItems = Array.from(document.querySelectorAll('#pd-reviews-list [data-review-item]'));
+            const initialLimit = parseInt(toggleReviewsBtn.dataset.initialLimit || '5', 10) || 5;
+            const step = parseInt(toggleReviewsBtn.dataset.step || '5', 10) || 5;
+            let visibleCount = initialLimit;
+
+            const syncReviewToggle = () => {
+                reviewItems.forEach((el, idx) => {
+                    el.classList.toggle('hidden', idx >= visibleCount);
+                });
+                const remaining = reviewItems.length - visibleCount;
+                if (remaining > 0) {
+                    toggleReviewsBtn.textContent = `Show More Reviews (${remaining} more)`;
+                } else {
+                    toggleReviewsBtn.textContent = 'Show Less Reviews';
+                }
+            };
+
+            toggleReviewsBtn.addEventListener('click', () => {
+                if (visibleCount < reviewItems.length) {
+                    visibleCount = Math.min(reviewItems.length, visibleCount + step);
+                } else {
+                    visibleCount = initialLimit;
+                }
+                syncReviewToggle();
+            });
+        }
     }
 
     // ------------------------------------------
