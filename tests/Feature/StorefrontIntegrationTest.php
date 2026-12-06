@@ -1,0 +1,270 @@
+<?php
+
+use App\Models\Admin;
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+
+beforeEach(function () {
+    $this->withoutMiddleware(ValidateCsrfToken::class);
+
+    $this->brand = Brand::create([
+        'name' => 'Marvique',
+        'is_active' => true,
+    ]);
+
+    $this->category = Category::create([
+        'name' => 'Hoodie',
+        'description' => 'Heavyweight fleece hoodies',
+        'is_active' => true,
+        'is_trending' => true,
+    ]);
+
+    $this->product = Product::create([
+        'name' => 'Heavyweight Puff Print Hoodie',
+        'slug' => 'heavyweight-puff-print-hoodie',
+        'sku' => 'MRV-004',
+        'category_id' => $this->category->id,
+        'brand_id' => $this->brand->id,
+        'price' => 1899.00,
+        'discount_type' => 'fixed',
+        'discount_value' => 300.00,
+        'stock' => 50,
+        'is_active' => true,
+        'is_featured' => true,
+        'is_new_arrival' => true,
+        'is_free_shipping' => true,
+        'short_description' => '<p>400 GSM Heavyweight Fleece Hoodie</p>',
+        'description' => '<p>Full product specifications</p>',
+        'variants' => [
+            [
+                'combo' => ['Size' => 'M'],
+                'sku' => 'MRV-4-M',
+                'price' => 1899,
+                'discount_type' => 'fixed',
+                'discount' => 300,
+                'stock' => 25,
+                'active' => true,
+                'image' => null,
+            ],
+            [
+                'combo' => ['Size' => 'L'],
+                'sku' => 'MRV-4-L',
+                'price' => 1899,
+                'discount_type' => 'fixed',
+                'discount' => 300,
+                'stock' => 25,
+                'active' => true,
+                'image' => null,
+            ],
+        ],
+    ]);
+});
+
+test('all core Marvique storefront pages render successfully', function () {
+    $this->get(route('home'))
+        ->assertSuccessful()
+        ->assertSee('Defined by')
+        ->assertSee('Shop By Category')
+        ->assertSee($this->category->name)
+        ->assertSee($this->product->name);
+
+    $this->get(route('shop'))
+        ->assertSuccessful()
+        ->assertSee('The Collection')
+        ->assertSee($this->product->name);
+
+    $this->get(route('categories.index'))
+        ->assertSuccessful()
+        ->assertSee('Shop By Category')
+        ->assertSee($this->category->name);
+
+    $this->get(route('category.products', $this->category->id))
+        ->assertSuccessful()
+        ->assertSee($this->category->name)
+        ->assertSee($this->product->name);
+
+    $this->get(route('product.details', $this->product->slug))
+        ->assertSuccessful()
+        ->assertSee($this->product->name)
+        ->assertSee('View Size Chart')
+        ->assertSee('Free Delivery')
+        ->assertSee('1,599');
+
+    $this->get(route('cart'))
+        ->assertSuccessful()
+        ->assertSee('Your Shopping Bag');
+
+    $this->get(route('checkout'))
+        ->assertSuccessful()
+        ->assertSee('Secure Checkout');
+
+    $this->get(route('flash-sale'))
+        ->assertSuccessful()
+        ->assertSee('Flash Sale');
+
+    $this->get(route('contact'))
+        ->assertSuccessful()
+        ->assertSee('Contact Marvique');
+});
+
+test('live search API returns matching products with effective prices and URLs', function () {
+    $response = $this->getJson(route('products.search-api', ['q' => 'Puff Print']));
+
+    $response->assertSuccessful()
+        ->assertJsonCount(1)
+        ->assertJsonFragment([
+            'id' => $this->product->id,
+            'name' => 'Heavyweight Puff Print Hoodie',
+            'category' => 'Hoodie',
+            'url' => route('product.details', $this->product->slug),
+        ]);
+});
+
+test('customer can place an order from checkout and view confirmation page', function () {
+    $payload = [
+        'customer_name' => 'Tanvir Ahmed',
+        'customer_phone' => '01711223344',
+        'customer_address' => 'House 12, Road 5, Dhanmondi, Dhaka',
+        'order_notes' => 'Deliver after 5 PM',
+        'shipping_method' => 'inside_dhaka',
+        'shipping_cost' => 0,
+        'payment_method' => 'cod',
+        'subtotal' => 1599,
+        'tax' => 0,
+        'total' => 1599,
+        'utm_source' => 'fb',
+        'utm_medium' => 'paid',
+        'items' => [
+            [
+                'product_id' => $this->product->id,
+                'product_name' => $this->product->name,
+                'product_image' => $this->product->primary_image_url,
+                'price' => 1599,
+                'original_price' => 1899,
+                'quantity' => 1,
+                'variants' => ['Size' => 'L'],
+            ],
+        ],
+    ];
+
+    $response = $this->postJson(route('order.store'), $payload);
+
+    $response->assertSuccessful()
+        ->assertJson(['success' => true]);
+
+    $invoiceNo = $response->json('invoice_no');
+    expect($invoiceNo)->not->toBeEmpty();
+
+    $order = Order::where('invoice_no', $invoiceNo)->first();
+    expect($order)->not->toBeNull()
+        ->and($order->order_notes)->toBe('Deliver after 5 PM')
+        ->and($order->utm_source)->toBe('fb');
+
+    $this->get(route('order.invoice', $invoiceNo))
+        ->assertSuccessful()
+        ->assertSee('Thank You For Your Order!')
+        ->assertSee($invoiceNo)
+        ->assertSee('Tanvir Ahmed')
+        ->assertSee('Deliver after 5 PM');
+});
+
+test('customer auth and account pages render cleanly', function () {
+    $this->get(route('user.login'))
+        ->assertSuccessful()
+        ->assertSee('Sign In')
+        ->assertSee('Create Customer Account');
+
+    $this->get(route('user.register'))
+        ->assertSuccessful()
+        ->assertSee('Create Customer Account');
+
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('user.dashboard'))
+        ->assertSuccessful()
+        ->assertSee($user->name);
+
+    $this->actingAs($user)
+        ->get(route('user.orders.index'))
+        ->assertSuccessful()
+        ->assertSee('Order History');
+});
+
+test('super admin, admin, and customer can all log in from /account/login', function () {
+    $this->seed(RolePermissionSeeder::class);
+
+    $superAdmin = Admin::create([
+        'email' => 'superadmin@example.com',
+        'password' => bcrypt('password123'),
+    ]);
+    $superAdmin->assignRole('Super Admin');
+
+    $editorAdmin = Admin::create([
+        'email' => 'editor@example.com',
+        'password' => bcrypt('password123'),
+    ]);
+    $editorAdmin->assignRole('Editor');
+
+    $customer = User::factory()->create([
+        'email' => 'buyer@example.com',
+        'password' => bcrypt('password123'),
+    ]);
+    $customer->assignRole('Customer');
+
+    // Super Admin login via /account/login -> /admin/dashboard
+    $this->post(route('user.login.submit'), [
+        'email' => 'superadmin@example.com',
+        'password' => 'password123',
+    ])->assertRedirect(route('admin.dashboard'));
+    $this->assertAuthenticatedAs($superAdmin, 'admin');
+
+    $this->post(route('user.logout'));
+
+    // Regular Admin (Editor) login via /account/login -> /admin/dashboard
+    $this->post(route('user.login.submit'), [
+        'email' => 'editor@example.com',
+        'password' => 'password123',
+    ])->assertRedirect(route('admin.dashboard'));
+    $this->assertAuthenticatedAs($editorAdmin, 'admin');
+
+    $this->post(route('user.logout'));
+
+    // Customer login via /account/login -> /account/dashboard
+    $this->post(route('user.login.submit'), [
+        'email' => 'buyer@example.com',
+        'password' => 'password123',
+    ])->assertRedirect(route('user.dashboard'));
+    $this->assertAuthenticatedAs($customer, 'web');
+
+    $this->post(route('user.logout'));
+
+    // Invalid credentials fail gracefully
+    $this->post(route('user.login.submit'), [
+        'email' => 'nobody@example.com',
+        'password' => 'wrongpass',
+    ])->assertSessionHasErrors('email');
+});
+
+test('registration from /account/register creates a customer account only', function () {
+    $this->seed(RolePermissionSeeder::class);
+
+    $response = $this->post(route('user.register.submit'), [
+        'name' => 'New Customer',
+        'email' => 'newcustomer@example.com',
+        'password' => 'securepass123',
+        'password_confirmation' => 'securepass123',
+    ]);
+
+    $response->assertRedirect(route('user.dashboard'));
+
+    $user = User::where('email', 'newcustomer@example.com')->first();
+    expect($user)->not->toBeNull()
+        ->and($user->hasRole('Customer'))->toBeTrue();
+    expect(Admin::where('email', 'newcustomer@example.com')->exists())->toBeFalse();
+});

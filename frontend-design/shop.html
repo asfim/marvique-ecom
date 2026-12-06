@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Collection — Marvique</title>
+    <link rel="icon" type="image/png" href="assets/images/fab-marvique.jpeg">
+    <link rel="stylesheet" href="assets/css/tailwind.css">
+    <link rel="stylesheet" href="assets/css/custom.css">
+</head>
+<body class="font-sans antialiased bg-gray-50 text-gray-900">
+
+    <!-- NAVIGATION -->
+    <nav class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 transition-all duration-300">
+        <div class="container mx-auto px-4 md:px-8 py-4 flex justify-between items-center">
+            <button type="button" data-open-mobile-menu class="md:hidden text-slate-900 hover:text-amber-600 transition" aria-label="Open menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+
+            <div class="hidden md:flex items-center space-x-8 w-1/3">
+                <a href="index.html" class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-slate-900 transition">Home</a>
+                <a href="shop.html" class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900 hover:text-amber-600 transition">The Collection</a>
+                <a href="category.html" class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-slate-900 transition">Categories</a>
+            </div>
+
+            <div class="flex justify-center w-full md:w-[180px]">
+                <a href="index.html" class="flex items-center justify-center">
+                    <img src="assets/images/logo-new-marviq-transparent.png" alt="Marvique BD" class="h-10 md:h-12 w-auto object-contain">
+                </a>
+            </div>
+
+            <div class="flex items-center space-x-5 justify-end w-1/3">
+                <div class="relative hidden lg:block" data-live-search>
+                    <div class="flex items-center border-b border-slate-300 pb-1">
+                        <svg class="w-4 h-4 text-slate-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <input type="text" placeholder="Search menswear..." class="bg-transparent border-none focus:ring-0 p-0 text-xs font-medium w-40 text-slate-900 placeholder-slate-400">
+                    </div>
+                    <div data-search-results class="hidden absolute right-0 mt-4 w-80 bg-white shadow-2xl border border-slate-100 z-50"></div>
+                </div>
+                <a href="#login" class="hidden md:block text-[10px] font-bold uppercase tracking-[0.2em] text-slate-900 hover:text-amber-600 transition">Log In</a>
+                <a href="cart.html" class="relative inline-flex items-center p-2 text-gray-700 hover:text-blue-600 transition duration-300" aria-label="Shopping Bag">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                    <span data-cart-badge class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-red-600 rounded-full transform translate-x-1/4 -translate-y-1/4">2</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Drawer -->
+        <div id="mobile-menu-drawer" class="hidden fixed inset-0 z-50 md:hidden">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" data-close-mobile-menu></div>
+            <div class="fixed inset-y-0 left-0 w-[80vw] max-w-sm bg-white shadow-2xl flex flex-col">
+                <div class="flex items-center justify-between p-5 border-b border-slate-100 shrink-0">
+                    <a href="index.html" class="flex items-center justify-center">
+                        <img src="assets/images/logo-new-marviq-transparent.png" alt="Marvique BD" class="h-10 w-auto object-contain">
+                    </a>
+                    <button type="button" data-close-mobile-menu class="text-slate-400 hover:text-slate-900 transition bg-slate-50 p-1.5 rounded-full">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+                <div class="p-6 flex flex-col space-y-8 flex-1 overflow-y-auto">
+                    <div class="relative" data-live-search>
+                        <input type="text" placeholder="Search menswear..." class="w-full bg-slate-50 border border-slate-200 px-4 py-3 text-xs focus:border-amber-400 focus:ring-0 text-slate-900">
+                        <div data-search-results class="hidden bg-white border border-slate-100 mt-1 z-10 relative"></div>
+                    </div>
+                    <nav class="flex flex-col space-y-6">
+                        <a href="index.html" class="text-xs font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-slate-900 transition">Home</a>
+                        <a href="shop.html" class="text-xs font-bold uppercase tracking-[0.2em] text-slate-900">The Collection</a>
+                        <a href="category.html" class="text-xs font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-slate-900 transition">Categories</a>
+                        <a href="cart.html" class="text-xs font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-slate-900 transition">Shopping Bag</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT (SHOP PAGE) -->
+    <main class="min-h-screen">
+        <div class="bg-[#FAF9F6] min-h-screen font-sans pb-20">
+
+            <!-- Top Minimal Breadcrumb -->
+            <div class="border-b border-stone-200 bg-white hidden md:block">
+                <div class="container mx-auto px-4 md:px-8 py-3">
+                    <nav class="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400">
+                        <a href="index.html" class="hover:text-rose-600 transition">Home</a>
+                        <span class="mx-2">/</span>
+                        <span class="text-stone-900">The Collection</span>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Header Section -->
+            <div class="container mx-auto px-4 md:px-8 py-8 md:py-12 text-center">
+                <h1 class="text-3xl md:text-5xl font-serif text-stone-900 mb-3 md:mb-4">The Collection</h1>
+                <p class="text-xs md:text-sm text-stone-500 font-light max-w-lg mx-auto px-2">Explore our curated selection of contemporary menswear crafted for everyday elegance.</p>
+            </div>
+
+            <div class="container mx-auto px-4 md:px-8">
+                <div class="flex flex-col lg:flex-row gap-6 lg:gap-10">
+
+                    <!-- LEFT SIDEBAR: FILTERS (DESKTOP) -->
+                    <div class="hidden lg:block w-64 flex-none">
+                        <div class="sticky top-24 pr-2">
+                            <div class="flex justify-between items-center mb-6 border-b border-stone-200 pb-4">
+                                <h3 class="text-sm font-bold uppercase tracking-[0.2em] text-stone-900">Refine</h3>
+                                <button type="button" data-clear-filters data-clear-toggle="true" class="hidden text-[10px] uppercase tracking-widest text-rose-600 hover:text-stone-900 transition font-bold">Clear All</button>
+                            </div>
+
+                            <!-- Category Filter -->
+                            <div class="mb-8 border-b border-stone-100 pb-6">
+                                <h4 class="text-xs font-bold uppercase tracking-widest text-stone-900 mb-4">Styles</h4>
+                                <div class="space-y-3 max-h-56 overflow-y-auto custom-scroll pr-2">
+                                    <label class="flex items-center cursor-pointer group">
+                                        <input type="radio" name="filter_category" value="" checked data-filter-category class="form-radio text-rose-400 border-stone-300 focus:ring-rose-200 focus:ring-offset-0 bg-stone-50">
+                                        <span class="ml-3 text-sm text-stone-600 group-hover:text-stone-900 transition truncate">All Styles</span>
+                                    </label>
+                                    <label class="flex items-center cursor-pointer group">
+                                        <input type="radio" name="filter_category" value="hoodies" data-filter-category class="form-radio text-rose-400 border-stone-300 focus:ring-rose-200 focus:ring-offset-0 bg-stone-50">
+                                        <span class="ml-3 text-sm text-stone-600 group-hover:text-stone-900 transition truncate">Hoodies</span>
+                                    </label>
+                                    <label class="flex items-center cursor-pointer group">
+                                        <input type="radio" name="filter_category" value="shirts" data-filter-category class="form-radio text-rose-400 border-stone-300 focus:ring-rose-200 focus:ring-offset-0 bg-stone-50">
+                                        <span class="ml-3 text-sm text-stone-600 group-hover:text-stone-900 transition truncate">Shirts</span>
+                                    </label>
+                                    <label class="flex items-center cursor-pointer group">
+                                        <input type="radio" name="filter_category" value="trousers" data-filter-category class="form-radio text-rose-400 border-stone-300 focus:ring-rose-200 focus:ring-offset-0 bg-stone-50">
+                                        <span class="ml-3 text-sm text-stone-600 group-hover:text-stone-900 transition truncate">Trousers</span>
+                                    </label>
+                                    <label class="flex items-center cursor-pointer group">
+                                        <input type="radio" name="filter_category" value="polos" data-filter-category class="form-radio text-rose-400 border-stone-300 focus:ring-rose-200 focus:ring-offset-0 bg-stone-50">
+                                        <span class="ml-3 text-sm text-stone-600 group-hover:text-stone-900 transition truncate">Polos</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Size Filter -->
+                            <div class="mb-8 border-b border-stone-100 pb-6">
+                                <h4 class="text-xs font-bold uppercase tracking-widest text-stone-900 mb-4">Size</h4>
+                                <div class="flex flex-wrap gap-2 max-h-48 overflow-y-auto custom-scroll pr-1">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="filter_size" value="M" data-filter-size class="sr-only peer">
+                                        <div class="w-10 h-10 flex items-center justify-center border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white peer-checked:border-stone-900 hover:border-stone-400 transition">M</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="filter_size" value="L" data-filter-size class="sr-only peer">
+                                        <div class="w-10 h-10 flex items-center justify-center border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white peer-checked:border-stone-900 hover:border-stone-400 transition">L</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="filter_size" value="XL" data-filter-size class="sr-only peer">
+                                        <div class="w-10 h-10 flex items-center justify-center border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white peer-checked:border-stone-900 hover:border-stone-400 transition">XL</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="filter_size" value="XXL" data-filter-size class="sr-only peer">
+                                        <div class="w-10 h-10 flex items-center justify-center border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white peer-checked:border-stone-900 hover:border-stone-400 transition">XXL</div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Color Filter -->
+                            <div class="mb-8 border-b border-stone-100 pb-6">
+                                <h4 class="text-xs font-bold uppercase tracking-widest text-stone-900 mb-4">Color</h4>
+                                <div class="flex flex-wrap gap-2 max-h-48 overflow-y-auto custom-scroll pr-1">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="filter_color" value="Black" data-filter-color class="sr-only peer">
+                                        <div class="px-4 py-2 border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white peer-checked:border-stone-900 hover:border-stone-400 transition truncate max-w-[120px]">Black</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="filter_color" value="Navy" data-filter-color class="sr-only peer">
+                                        <div class="px-4 py-2 border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white peer-checked:border-stone-900 hover:border-stone-400 transition truncate max-w-[120px]">Navy</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="filter_color" value="Olive" data-filter-color class="sr-only peer">
+                                        <div class="px-4 py-2 border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white peer-checked:border-stone-900 hover:border-stone-400 transition truncate max-w-[120px]">Olive</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="filter_color" value="Beige" data-filter-color class="sr-only peer">
+                                        <div class="px-4 py-2 border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white peer-checked:border-stone-900 hover:border-stone-400 transition truncate max-w-[120px]">Beige</div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Price Range Filter -->
+                            <div class="mb-10">
+                                <h4 class="text-xs font-bold uppercase tracking-widest text-stone-900 mb-4">Price Range</h4>
+                                <div class="flex items-center gap-2">
+                                    <div class="relative flex-1">
+                                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400 text-sm">৳</span>
+                                        <input type="number" data-filter-min placeholder="Min" class="w-full bg-white border border-stone-200 pl-7 pr-2 py-2 text-sm focus:border-rose-300 focus:ring-0 text-stone-800 transition">
+                                    </div>
+                                    <span class="text-stone-400">-</span>
+                                    <div class="relative flex-1">
+                                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400 text-sm">৳</span>
+                                        <input type="number" data-filter-max placeholder="Max" class="w-full bg-white border border-stone-200 pl-7 pr-2 py-2 text-sm focus:border-rose-300 focus:ring-0 text-stone-800 transition">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT CONTENT: PRODUCT GRID -->
+                    <div class="flex-1 min-w-0">
+
+                        <!-- Toolbar -->
+                        <div class="flex flex-row justify-between items-center mb-6 md:mb-8 pb-4 border-b border-stone-200 gap-4">
+                            <div id="catalog-count-label" class="text-[10px] md:text-xs text-stone-500 font-medium tracking-wide">
+                                Showing 1-5 of 5 pieces
+                            </div>
+
+                            <div class="flex items-center gap-2 md:gap-4">
+                                <!-- Mobile Filter Button -->
+                                <button type="button" data-open-filter-drawer class="lg:hidden flex items-center justify-center text-[9px] font-bold uppercase tracking-widest text-stone-900 border border-stone-300 px-3 py-1.5 hover:bg-stone-50 transition bg-white shrink-0">
+                                    <svg class="w-3 h-3 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                                    Filter
+                                </button>
+
+                                <!-- Sort Dropdown -->
+                                <div class="relative shrink-0">
+                                    <select id="catalog-sort" class="appearance-none bg-transparent border-none text-[9px] md:text-[10px] font-bold uppercase tracking-widest text-stone-900 cursor-pointer focus:ring-0 px-1 py-1.5 md:py-2 pr-5 md:pr-6">
+                                        <option value="latest">Newest</option>
+                                        <option value="price_low">Price (Low-High)</option>
+                                        <option value="price_high">Price (High-Low)</option>
+                                    </select>
+                                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center text-stone-900">
+                                        <svg class="fill-current h-3 w-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Active Filters Indicator -->
+                        <div id="active-filters-bar" class="hidden flex flex-wrap items-center gap-2 mb-6 pb-4 border-b border-stone-100">
+                            <span class="text-[9px] md:text-[10px] text-stone-400 uppercase tracking-widest">Active:</span>
+                            <div id="active-filters-tags" class="flex flex-wrap gap-2"></div>
+                            <button type="button" data-clear-filters class="text-[9px] text-rose-600 underline uppercase tracking-widest font-bold ml-2">Clear</button>
+                        </div>
+
+                        <!-- PRODUCT GRID -->
+                        <div id="catalog-product-grid" class="grid grid-cols-2 md:grid-cols-3 gap-x-2 gap-y-6 md:gap-x-4 md:gap-y-10">
+
+                            <!-- Product 1 -->
+                            <div data-catalog-card data-order="1" data-category="hoodies" data-sizes="M,L,XL,XXL" data-colors="Black,Navy" data-price="1850" class="group flex flex-col h-full bg-white p-2 md:p-3 border border-stone-100 hover:shadow-lg transition-all duration-300">
+                                <a href="product-details.html" class="relative aspect-[4/5] bg-stone-50 mb-3 overflow-hidden block w-full shrink-0">
+                                    <img src="assets/images/products/dwL2duhRI9r0VBKnZxXsKAvE2G4kukAGX1UlEAfC.jpg" alt="Signature Heavyweight Hoodie" class="w-full h-full object-cover object-center mix-blend-multiply group-hover:scale-105 transition-transform duration-700 ease-out">
+                                    <div class="absolute top-2 left-2 flex flex-col gap-1.5 z-10">
+                                        <span class="bg-rose-100 text-rose-800 text-[9px] font-bold px-2 py-0.5 uppercase tracking-widest">Sale</span>
+                                        <span class="bg-emerald-600 text-white text-[8px] font-bold px-2 py-0.5 uppercase tracking-widest">Free Delivery</span>
+                                    </div>
+                                    <div class="absolute inset-x-0 bottom-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out hidden md:block">
+                                        <div class="w-full bg-stone-900 text-white text-center text-[10px] font-bold uppercase tracking-widest py-2.5 hover:bg-rose-900 transition cursor-pointer">Select Options</div>
+                                    </div>
+                                </a>
+                                <div class="flex flex-col flex-grow text-center">
+                                    <a href="product-details.html" class="text-[10px] md:text-[11px] font-medium text-stone-800 leading-snug hover:text-rose-600 transition mb-1 line-clamp-2 min-h-[30px]">Signature Heavyweight Hoodie</a>
+                                    <div class="text-[11px] md:text-xs font-bold text-stone-900 mt-auto">
+                                        <span class="text-[9px] font-normal text-stone-500 mr-1">Starts from</span>
+                                        <span class="text-stone-900">৳1,850</span>
+                                    </div>
+                                    <div class="mt-2 md:hidden">
+                                        <a href="product-details.html" class="block w-full border border-stone-300 bg-stone-50 text-stone-800 text-center text-[9px] font-bold uppercase tracking-widest py-2 active:bg-stone-200 transition">Options</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Product 2 -->
+                            <div data-catalog-card data-order="2" data-category="shirts" data-sizes="M,L,XL" data-colors="Navy,Beige" data-price="1450" class="group flex flex-col h-full bg-white p-2 md:p-3 border border-stone-100 hover:shadow-lg transition-all duration-300">
+                                <a href="product-details.html" class="relative aspect-[4/5] bg-stone-50 mb-3 overflow-hidden block w-full shrink-0">
+                                    <img src="assets/images/products/iDcdK3iD2cUPqXcP27uK6V11QRELI8lZAUZCeUpR.jpg" alt="Executive Oxford Cotton Shirt" class="w-full h-full object-cover object-center mix-blend-multiply group-hover:scale-105 transition-transform duration-700 ease-out">
+                                    <div class="absolute top-2 left-2 flex flex-col gap-1.5 z-10">
+                                        <span class="bg-rose-100 text-rose-800 text-[9px] font-bold px-2 py-0.5 uppercase tracking-widest">Sale</span>
+                                    </div>
+                                    <div class="absolute inset-x-0 bottom-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out hidden md:block">
+                                        <button type="button" data-quick-add data-product-id="102" data-product-name="Executive Oxford Cotton Shirt" data-product-price="1450" data-product-image="assets/images/products/iDcdK3iD2cUPqXcP27uK6V11QRELI8lZAUZCeUpR.jpg" class="w-full bg-stone-900 text-white text-center text-[10px] font-bold uppercase tracking-widest py-2.5 hover:bg-rose-900 transition">Quick Add</button>
+                                    </div>
+                                </a>
+                                <div class="flex flex-col flex-grow text-center">
+                                    <a href="product-details.html" class="text-[10px] md:text-[11px] font-medium text-stone-800 leading-snug hover:text-rose-600 transition mb-1 line-clamp-2 min-h-[30px]">Executive Oxford Cotton Shirt</a>
+                                    <div class="text-[11px] md:text-xs font-bold text-stone-900 mt-auto">
+                                        <span class="text-rose-600 mr-1">৳1,450</span>
+                                        <span class="text-stone-400 line-through text-[9px] md:text-[10px] font-normal">৳1,750</span>
+                                    </div>
+                                    <div class="mt-2 md:hidden">
+                                        <button type="button" data-quick-add data-product-id="102" data-product-name="Executive Oxford Cotton Shirt" data-product-price="1450" data-product-image="assets/images/products/iDcdK3iD2cUPqXcP27uK6V11QRELI8lZAUZCeUpR.jpg" class="w-full border border-stone-300 bg-stone-50 text-stone-800 text-center text-[9px] font-bold uppercase tracking-widest py-2 active:bg-stone-200 transition">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Product 3 -->
+                            <div data-catalog-card data-order="3" data-category="trousers" data-sizes="M,L,XL" data-colors="Beige,Black" data-price="1650" class="group flex flex-col h-full bg-white p-2 md:p-3 border border-stone-100 hover:shadow-lg transition-all duration-300">
+                                <a href="product-details.html" class="relative aspect-[4/5] bg-stone-50 mb-3 overflow-hidden block w-full shrink-0">
+                                    <img src="assets/images/products/QQCKktWw3lDuxxt014vU1HWnNE5ddguqyljs0vc0.webp" alt="Tailored Slim Fit Chino Trouser" class="w-full h-full object-cover object-center mix-blend-multiply group-hover:scale-105 transition-transform duration-700 ease-out">
+                                    <div class="absolute inset-x-0 bottom-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out hidden md:block">
+                                        <div class="w-full bg-stone-900 text-white text-center text-[10px] font-bold uppercase tracking-widest py-2.5 hover:bg-rose-900 transition cursor-pointer">Select Options</div>
+                                    </div>
+                                </a>
+                                <div class="flex flex-col flex-grow text-center">
+                                    <a href="product-details.html" class="text-[10px] md:text-[11px] font-medium text-stone-800 leading-snug hover:text-rose-600 transition mb-1 line-clamp-2 min-h-[30px]">Tailored Slim Fit Chino Trouser</a>
+                                    <div class="text-[11px] md:text-xs font-bold text-stone-900 mt-auto">
+                                        <span class="text-[9px] font-normal text-stone-500 mr-1">Starts from</span>
+                                        <span class="text-stone-900">৳1,650</span>
+                                    </div>
+                                    <div class="mt-2 md:hidden">
+                                        <a href="product-details.html" class="block w-full border border-stone-300 bg-stone-50 text-stone-800 text-center text-[9px] font-bold uppercase tracking-widest py-2 active:bg-stone-200 transition">Options</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Product 4 -->
+                            <div data-catalog-card data-order="4" data-category="polos" data-sizes="M,L,XL" data-colors="Olive,Navy" data-price="1290" class="group flex flex-col h-full bg-white p-2 md:p-3 border border-stone-100 hover:shadow-lg transition-all duration-300">
+                                <a href="product-details.html" class="relative aspect-[4/5] bg-stone-50 mb-3 overflow-hidden block w-full shrink-0">
+                                    <img src="assets/images/products/sscg0zYPvWBH6wV4dRBBKBGd8eXELUI5oYOx7nWx.jpg" alt="Essential Knit Polo" class="w-full h-full object-cover object-center mix-blend-multiply group-hover:scale-105 transition-transform duration-700 ease-out">
+                                    <div class="absolute top-2 left-2 flex flex-col gap-1.5 z-10">
+                                        <span class="bg-emerald-600 text-white text-[8px] font-bold px-2 py-0.5 uppercase tracking-widest">Free Delivery</span>
+                                    </div>
+                                    <div class="absolute inset-x-0 bottom-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out hidden md:block">
+                                        <button type="button" data-quick-add data-product-id="104" data-product-name="Essential Knit Polo" data-product-price="1290" data-product-image="assets/images/products/sscg0zYPvWBH6wV4dRBBKBGd8eXELUI5oYOx7nWx.jpg" data-free-shipping="true" class="w-full bg-stone-900 text-white text-center text-[10px] font-bold uppercase tracking-widest py-2.5 hover:bg-rose-900 transition">Quick Add</button>
+                                    </div>
+                                </a>
+                                <div class="flex flex-col flex-grow text-center">
+                                    <a href="product-details.html" class="text-[10px] md:text-[11px] font-medium text-stone-800 leading-snug hover:text-rose-600 transition mb-1 line-clamp-2 min-h-[30px]">Essential Knit Polo</a>
+                                    <div class="text-[11px] md:text-xs font-bold text-stone-900 mt-auto">
+                                        <span class="text-rose-600 mr-1">৳1,290</span>
+                                        <span class="text-stone-400 line-through text-[9px] md:text-[10px] font-normal">৳1,490</span>
+                                    </div>
+                                    <div class="mt-2 md:hidden">
+                                        <button type="button" data-quick-add data-product-id="104" data-product-name="Essential Knit Polo" data-product-price="1290" data-product-image="assets/images/products/sscg0zYPvWBH6wV4dRBBKBGd8eXELUI5oYOx7nWx.jpg" data-free-shipping="true" class="w-full border border-stone-300 bg-stone-50 text-stone-800 text-center text-[9px] font-bold uppercase tracking-widest py-2 active:bg-stone-200 transition">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Product 5 -->
+                            <div data-catalog-card data-order="5" data-category="hoodies" data-sizes="L,XL,XXL" data-colors="Black,Olive" data-price="2150" class="group flex flex-col h-full bg-white p-2 md:p-3 border border-stone-100 hover:shadow-lg transition-all duration-300">
+                                <a href="product-details.html" class="relative aspect-[4/5] bg-stone-50 mb-3 overflow-hidden block w-full shrink-0">
+                                    <img src="assets/images/products/xwoYIEXjxcBABGjQFhj4ewgP3EpbkKD0rAvMzfCf.jpg" alt="Heritage Fleece Zip Hoodie" class="w-full h-full object-cover object-center mix-blend-multiply group-hover:scale-105 transition-transform duration-700 ease-out">
+                                    <div class="absolute top-2 left-2 flex flex-col gap-1.5 z-10">
+                                        <span class="bg-rose-100 text-rose-800 text-[9px] font-bold px-2 py-0.5 uppercase tracking-widest">Sale</span>
+                                        <span class="bg-emerald-600 text-white text-[8px] font-bold px-2 py-0.5 uppercase tracking-widest">Free Delivery</span>
+                                    </div>
+                                    <div class="absolute inset-x-0 bottom-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out hidden md:block">
+                                        <button type="button" data-quick-add data-product-id="105" data-product-name="Heritage Fleece Zip Hoodie" data-product-price="2150" data-product-image="assets/images/products/xwoYIEXjxcBABGjQFhj4ewgP3EpbkKD0rAvMzfCf.jpg" data-free-shipping="true" class="w-full bg-stone-900 text-white text-center text-[10px] font-bold uppercase tracking-widest py-2.5 hover:bg-rose-900 transition">Quick Add</button>
+                                    </div>
+                                </a>
+                                <div class="flex flex-col flex-grow text-center">
+                                    <a href="product-details.html" class="text-[10px] md:text-[11px] font-medium text-stone-800 leading-snug hover:text-rose-600 transition mb-1 line-clamp-2 min-h-[30px]">Heritage Fleece Zip Hoodie</a>
+                                    <div class="text-[11px] md:text-xs font-bold text-stone-900 mt-auto">
+                                        <span class="text-rose-600 mr-1">৳2,150</span>
+                                        <span class="text-stone-400 line-through text-[9px] md:text-[10px] font-normal">৳2,500</span>
+                                    </div>
+                                    <div class="mt-2 md:hidden">
+                                        <button type="button" data-quick-add data-product-id="105" data-product-name="Heritage Fleece Zip Hoodie" data-product-price="2150" data-product-image="assets/images/products/xwoYIEXjxcBABGjQFhj4ewgP3EpbkKD0rAvMzfCf.jpg" data-free-shipping="true" class="w-full border border-stone-300 bg-stone-50 text-stone-800 text-center text-[9px] font-bold uppercase tracking-widest py-2 active:bg-stone-200 transition">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Empty Filter State -->
+                        <div id="catalog-empty-state" class="hidden py-16 md:py-24 text-center">
+                            <div class="w-12 h-12 md:w-16 md:h-16 bg-white border border-stone-100 rounded-full flex items-center justify-center mx-auto mb-4 text-stone-300 shadow-sm">
+                                <svg class="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            </div>
+                            <h3 class="text-base md:text-lg font-serif text-stone-900 mb-1 md:mb-2">No styles found</h3>
+                            <p class="text-stone-500 text-xs md:text-sm mb-4 md:mb-6 font-light">We couldn't find anything matching your current filters.</p>
+                            <button type="button" data-clear-filters class="text-[10px] md:text-xs font-bold uppercase tracking-widest text-rose-600 border-b border-rose-600 pb-1 hover:text-rose-800 transition">Clear all filters</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- MOBILE FILTER DRAWER -->
+            <div id="mobile-filter-drawer" class="hidden fixed inset-0 z-50 lg:hidden">
+                <div class="fixed inset-0 bg-stone-900/70 backdrop-blur-sm" data-close-filter-drawer></div>
+                <div class="fixed inset-0 flex justify-end pointer-events-none">
+                    <div class="w-[85vw] max-w-sm h-[100dvh] bg-white flex flex-col shadow-2xl pointer-events-auto">
+                        <div class="px-5 py-5 flex justify-between items-center border-b border-stone-100 shrink-0">
+                            <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-stone-900">Filter By</h2>
+                            <button type="button" data-close-filter-drawer class="text-stone-400 hover:text-rose-600 transition p-1 bg-stone-50 rounded-full">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                            </button>
+                        </div>
+
+                        <div class="flex-1 overflow-y-auto px-5 py-6 custom-scroll">
+                            <div class="mb-8">
+                                <h4 class="text-[10px] font-bold uppercase tracking-widest text-stone-400 mb-4">Styles</h4>
+                                <div class="space-y-4">
+                                    <label class="flex items-center cursor-pointer"><input type="radio" name="mobile_filter_category" value="" checked data-filter-category class="form-radio text-rose-400 border-stone-300 h-4 w-4"><span class="ml-3 text-xs text-stone-700 font-medium">All Styles</span></label>
+                                    <label class="flex items-center cursor-pointer"><input type="radio" name="mobile_filter_category" value="hoodies" data-filter-category class="form-radio text-rose-400 border-stone-300 h-4 w-4"><span class="ml-3 text-xs text-stone-700 font-medium">Hoodies</span></label>
+                                    <label class="flex items-center cursor-pointer"><input type="radio" name="mobile_filter_category" value="shirts" data-filter-category class="form-radio text-rose-400 border-stone-300 h-4 w-4"><span class="ml-3 text-xs text-stone-700 font-medium">Shirts</span></label>
+                                    <label class="flex items-center cursor-pointer"><input type="radio" name="mobile_filter_category" value="trousers" data-filter-category class="form-radio text-rose-400 border-stone-300 h-4 w-4"><span class="ml-3 text-xs text-stone-700 font-medium">Trousers</span></label>
+                                    <label class="flex items-center cursor-pointer"><input type="radio" name="mobile_filter_category" value="polos" data-filter-category class="form-radio text-rose-400 border-stone-300 h-4 w-4"><span class="ml-3 text-xs text-stone-700 font-medium">Polos</span></label>
+                                </div>
+                            </div>
+
+                            <div class="mb-8">
+                                <h4 class="text-[10px] font-bold uppercase tracking-widest text-stone-400 mb-4">Size</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <label class="cursor-pointer"><input type="radio" name="mobile_filter_size" value="M" data-filter-size class="sr-only peer"><div class="w-10 h-10 flex items-center justify-center border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white transition">M</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="mobile_filter_size" value="L" data-filter-size class="sr-only peer"><div class="w-10 h-10 flex items-center justify-center border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white transition">L</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="mobile_filter_size" value="XL" data-filter-size class="sr-only peer"><div class="w-10 h-10 flex items-center justify-center border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white transition">XL</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="mobile_filter_size" value="XXL" data-filter-size class="sr-only peer"><div class="w-10 h-10 flex items-center justify-center border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white transition">XXL</div></label>
+                                </div>
+                            </div>
+
+                            <div class="mb-8">
+                                <h4 class="text-[10px] font-bold uppercase tracking-widest text-stone-400 mb-4">Color</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <label class="cursor-pointer"><input type="radio" name="mobile_filter_color" value="Black" data-filter-color class="sr-only peer"><div class="px-4 py-2 border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white transition">Black</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="mobile_filter_color" value="Navy" data-filter-color class="sr-only peer"><div class="px-4 py-2 border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white transition">Navy</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="mobile_filter_color" value="Olive" data-filter-color class="sr-only peer"><div class="px-4 py-2 border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white transition">Olive</div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="mobile_filter_color" value="Beige" data-filter-color class="sr-only peer"><div class="px-4 py-2 border border-stone-200 text-xs font-medium text-stone-600 peer-checked:bg-stone-900 peer-checked:text-white transition">Beige</div></label>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <h4 class="text-[10px] font-bold uppercase tracking-widest text-stone-400 mb-4">Price Range</h4>
+                                <div class="flex items-center gap-2">
+                                    <div class="relative flex-1">
+                                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm">৳</span>
+                                        <input type="number" data-filter-min placeholder="Min" class="w-full bg-stone-50 border border-stone-200 pl-7 pr-2 py-3 text-xs focus:border-rose-300 focus:ring-0 text-stone-800">
+                                    </div>
+                                    <span class="text-stone-300">-</span>
+                                    <div class="relative flex-1">
+                                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm">৳</span>
+                                        <input type="number" data-filter-max placeholder="Max" class="w-full bg-stone-50 border border-stone-200 pl-7 pr-2 py-3 text-xs focus:border-rose-300 focus:ring-0 text-stone-800">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-stone-100 p-4 flex gap-3 bg-white shrink-0">
+                            <button type="button" data-clear-filters data-close-filter-drawer class="flex-1 bg-stone-100 text-stone-900 py-3.5 text-[10px] font-bold uppercase tracking-widest hover:bg-stone-200 transition">Clear</button>
+                            <button type="button" data-close-filter-drawer class="flex-1 bg-stone-900 text-white py-3.5 text-[10px] font-bold uppercase tracking-widest hover:bg-rose-900 transition">Apply</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-800 text-white text-center py-6 mt-12">
+        <p>&copy; 2026 Marvique. All rights reserved.</p>
+    </footer>
+
+    <script src="assets/js/storefront.js"></script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+/* ==========================================
+   Marvique / Storefront Custom Styles
+   ========================================== */
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Custom Scrollbar (Shop, Category, Checkout, Gallery) */
+.custom-scroll::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+    background: #f5f5f4;
+    border-radius: 4px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+    background: #d6d3d1;
+    border-radius: 4px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+    background: #a8a29e;
+}
+
+/* Hide Scrollbar (Home Category Tabs) */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Rich Text Content Styles (Product Details Description) */
+.rich-text-content ul {
+    list-style-type: disc !important;
+    padding-left: 1.5rem !important;
+    margin-bottom: 1rem !important;
+}
+
+.rich-text-content ol {
+    list-style-type: decimal !important;
+    padding-left: 1.5rem !important;
+    margin-bottom: 1rem !important;
+}
+
+.rich-text-content li {
+    margin-bottom: 0.5rem !important;
+    display: list-item !important;
+}
+
+.rich-text-content h1 {
+    font-size: 1.75rem !important;
+    font-weight: 700 !important;
+    color: #1c1917 !important;
+    margin-top: 1.5rem !important;
+    margin-bottom: 1rem !important;
+    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif !important;
+}
+
+.rich-text-content h2 {
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+    color: #1c1917 !important;
+    margin-top: 1.5rem !important;
+    margin-bottom: 1rem !important;
+    font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif !important;
+}
+
+.rich-text-content h3 {
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    color: #1c1917 !important;
+    margin-top: 1.25rem !important;
+    margin-bottom: 0.75rem !important;
+}
+
+.rich-text-content p {
+    margin-bottom: 1rem !important;
+}
+
+.rich-text-content strong,
+.rich-text-content b {
+    font-weight: 700 !important;
+    color: #1c1917 !important;
+}
+
+.rich-text-content a {
+    color: #e11d48 !important;
+    text-decoration: underline !important;
+}
+
+.rich-text-content blockquote {
+    border-left: 4px solid #e5e7eb !important;
+    padding-left: 1rem !important;
+    font-style: italic !important;
+    color: #57534e !important;
+}
+
+/* Hoodie Size Chart Trigger Button Animations */
+@keyframes sizeChartPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(190, 18, 60, 0.22);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(190, 18, 60, 0);
+    }
+}
+
+@keyframes sizeChartShimmer {
+    0% {
+        transform: translateX(-120%) skewX(-18deg);
+    }
+    100% {
+        transform: translateX(220%) skewX(-18deg);
+    }
+}
+
+.size-chart-btn-glow {
+    animation: sizeChartPulse 2.4s infinite;
+}
+
+.size-chart-btn-shimmer {
+    animation: sizeChartShimmer 2.8s ease-in-out infinite;
+}
+
+/* Additional Utilities for Hoodie Size Chart Drawer & Mobile Search */
+.z-\[999\] {
+    z-index: 999;
+}
+.top-3\.5 {
+    top: 0.875rem;
+}
+.bg-stone-950\/60 {
+    background-color: rgb(12 10 9 / 0.6);
+}
+.backdrop-blur-\[1px\] {
+    -webkit-backdrop-filter: blur(1px);
+    backdrop-filter: blur(1px);
+}
+.border-stone-800 {
+    border-color: rgb(41 37 36 / 1);
+}
+.underline-offset-4 {
+    text-underline-offset: 4px;
+}
+.decoration-amber-300\/80 {
+    text-decoration-color: rgb(252 211 77 / 0.8);
+}
+.hover\:bg-rose-700:hover {
+    background-color: rgb(190 18 60 / 1);
+}
+.hover\:bg-stone-800:hover {
+    background-color: rgb(41 37 36 / 1);
+}
+.hover\:border-rose-700:hover {
+    border-color: rgb(190 18 60 / 1);
+}
+.hover\:-translate-y-0\.5:hover {
+    transform: translateY(-0.125rem);
+}
+.active\:translate-y-0:active {
+    transform: translateY(0px);
+}
+.group:hover .group-hover\:text-white {
+    color: rgb(255 255 255 / 1);
+}
+.group:hover .group-hover\:decoration-white {
+    text-decoration-color: #ffffff;
+}
+.group:hover .group-hover\:rotate-12 {
+    transform: rotate(12deg);
+}
+.group:hover .group-hover\:scale-110 {
+    transform: scale(1.1);
+}
+.group:hover .group-hover\:rotate-12.group-hover\:scale-110 {
+    transform: rotate(12deg) scale(1.1);
+}
+
+/* ==========================================
+   Marvique Luxury Auth Portal Styles
+   ========================================== */
+.auth-portal-wrap {
+    background: radial-gradient(circle at top right, rgba(251, 191, 36, 0.08), transparent 45%),
+                radial-gradient(circle at bottom left, rgba(28, 25, 23, 0.05), transparent 45%),
+                #FAF9F6;
+}
+
+.auth-portal-card {
+    box-shadow: 0 25px 60px -20px rgba(15, 23, 42, 0.16), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+}
+
+.auth-visual-panel {
+    background-color: #0f172a;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-visual-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(155deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.72) 55%, rgba(28, 25, 23, 0.94) 100%);
+    z-index: 1;
+}
+
+.auth-input-wrap {
+    position: relative;
+}
+
+.auth-input {
+    width: 100%;
+    background-color: #fafaf9;
+    border: 1px solid #e7e5e4;
+    padding: 0.85rem 1rem 0.85rem 2.75rem;
+    font-size: 0.8125rem;
+    color: #0f172a;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+}
+
+.auth-input:focus {
+    background-color: #ffffff;
+    border-color: #1c1917;
+    box-shadow: 0 0 0 3px rgba(28, 25, 23, 0.07);
+}
+
+.auth-input-icon {
+    position: absolute;
+    left: 0.95rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #a8a29e;
+    pointer-events: none;
+    transition: color 0.2s ease;
+}
+
+.auth-input-wrap:focus-within .auth-input-icon {
+    color: #1c1917;
+}
+
+.auth-pwd-toggle {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #78716c;
+    background: transparent;
+    border: none;
+    padding: 0.25rem;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.auth-pwd-toggle:hover {
+    color: #0f172a;
+}
+
+.auth-role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fde68a;
+    backdrop-filter: blur(6px);
+}
+
+.auth-submit-btn {
+    background: linear-gradient(135deg, #1c1917 0%, #0f172a 100%);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.auth-submit-btn:hover {
+    background: linear-gradient(135deg, #881337 0%, #1c1917 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -10px rgba(136, 19, 55, 0.45);
+}
+
+.auth-submit-btn:active {
+    transform: translateY(0);
+}
