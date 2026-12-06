@@ -188,6 +188,37 @@
     </div>
 
     <hr>
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <h5 class="fw-bold mb-0"><i class="bi bi-rulers me-2 text-primary"></i>Size Chart <small class="text-muted fw-normal">(Optional)</small></h5>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-3" id="loadStandardSizeChart">
+          <i class="bi bi-magic me-1"></i> Load Standard (M–XXL)
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-primary rounded-3" id="addSizeChartRow">
+          <i class="bi bi-plus-lg me-1"></i> Add Size Row
+        </button>
+      </div>
+    </div>
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+      <div class="card-body p-4">
+        <div id="sizeChartContainer">
+          @forelse(old('size_chart', []) as $sci => $scRow)
+            <div class="size-chart-row d-flex gap-2 mb-2">
+              <input type="text" name="size_chart[{{ $sci }}][size]" class="form-control" value="{{ $scRow['size'] ?? '' }}" placeholder="Size (e.g. M)">
+              <input type="text" name="size_chart[{{ $sci }}][chest]" class="form-control" value="{{ $scRow['chest'] ?? '' }}" placeholder="Chest in inches (e.g. 41)">
+              <input type="text" name="size_chart[{{ $sci }}][length]" class="form-control" value="{{ $scRow['length'] ?? '' }}" placeholder="Length in inches (e.g. 27)">
+              <button type="button" class="btn btn-outline-danger size-chart-remove-btn px-3"><i class="bi bi-trash"></i></button>
+            </div>
+          @empty
+            <div class="text-muted small py-2" id="sizeChartEmptyHint">
+              No size chart added. Leave empty to hide the Size Chart button on this product, or click <strong>Add Size Row</strong> / <strong>Load Standard (M–XXL)</strong>.
+            </div>
+          @endforelse
+        </div>
+      </div>
+    </div>
+
+    <hr>
     <div class="d-flex align-items-center justify-content-between mb-3">
       <h5 class="fw-bold mb-0"><i class="bi bi-grid-3x3-gap-fill me-2 text-primary"></i>Product Attributes & Variants</h5>
       <span class="badge bg-primary-subtle text-primary rounded-pill fs-6 px-3" id="variantCountBadge" style="display:none;"></span>
@@ -467,6 +498,47 @@
       }
     }
   });
+
+  // ── Dynamic Size Chart Rows ────────────────────────────────────────
+  let sizeChartIndex = {{ count(old('size_chart', [])) }};
+  const sizeChartContainer = document.getElementById('sizeChartContainer');
+  function appendSizeChartRow(size = '', chest = '', length = '') {
+    const emptyHint = document.getElementById('sizeChartEmptyHint');
+    if (emptyHint) emptyHint.remove();
+    const row = document.createElement('div');
+    row.className = 'size-chart-row d-flex gap-2 mb-2';
+    row.innerHTML = `
+      <input type="text" name="size_chart[${sizeChartIndex}][size]" class="form-control" value="${size}" placeholder="Size (e.g. M)">
+      <input type="text" name="size_chart[${sizeChartIndex}][chest]" class="form-control" value="${chest}" placeholder="Chest in inches (e.g. 41)">
+      <input type="text" name="size_chart[${sizeChartIndex}][length]" class="form-control" value="${length}" placeholder="Length in inches (e.g. 27)">
+      <button type="button" class="btn btn-outline-danger size-chart-remove-btn px-3"><i class="bi bi-trash"></i></button>
+    `;
+    sizeChartContainer.appendChild(row);
+    sizeChartIndex++;
+  }
+  const addSizeChartBtn = document.getElementById('addSizeChartRow');
+  if (addSizeChartBtn && sizeChartContainer) {
+    addSizeChartBtn.addEventListener('click', () => appendSizeChartRow());
+  }
+  const loadStdSizeChartBtn = document.getElementById('loadStandardSizeChart');
+  if (loadStdSizeChartBtn && sizeChartContainer) {
+    loadStdSizeChartBtn.addEventListener('click', () => {
+      sizeChartContainer.innerHTML = '';
+      [
+        { size: 'M', chest: '41', length: '27' },
+        { size: 'L', chest: '43', length: '28' },
+        { size: 'XL', chest: '45', length: '29' },
+        { size: 'XXL', chest: '47', length: '30' },
+      ].forEach(r => appendSizeChartRow(r.size, r.chest, r.length));
+    });
+  }
+  if (sizeChartContainer) {
+    sizeChartContainer.addEventListener('click', function(e) {
+      if (e.target.closest('.size-chart-remove-btn')) {
+        e.target.closest('.size-chart-row').remove();
+      }
+    });
+  }
 
   // ─── Dynamic Subcategories Filtering ───────────────────────────────
   const subCategoriesData = @json($subCategories);

@@ -140,5 +140,67 @@ test('variant product without main image uses uploaded variant image on storefro
     $this->get(route('product.details', $product->slug))
         ->assertSuccessful()
         ->assertSee('data-selected-label="Color"', false)
-        ->assertSee('data-selected-label="Size"', false);
+        ->assertSee('data-selected-label="Size"', false)
+        ->assertSee('View Size Chart');
+});
+
+test('admin can save dynamic size chart on product and render it on product details', function () {
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.products.store'), [
+            'name' => 'Tailored Zip Jacket',
+            'category_id' => $this->category->id,
+            'brand_id' => $this->brand->id,
+            'price' => 2400,
+            'stock' => 15,
+            'is_active' => '1',
+            'size_chart' => [
+                ['size' => 'S', 'chest' => '39', 'length' => '26'],
+                ['size' => 'M', 'chest' => '41', 'length' => '27.5'],
+                ['size' => '', 'chest' => '', 'length' => ''],
+            ],
+        ])
+        ->assertRedirect(route('admin.products.index'));
+
+    $product = Product::where('name', 'Tailored Zip Jacket')->firstOrFail();
+
+    expect($product->size_chart)->toHaveCount(2);
+
+    $this->get(route('product.details', $product->slug))
+        ->assertSuccessful()
+        ->assertSee('View Size Chart')
+        ->assertSee('27.5')
+        ->assertSee('39');
+});
+
+test('admin can manage category size chart from Size Charts menu and reflect on product details', function () {
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.size-charts.update'), [
+            'scope' => 'category_'.$this->category->id,
+            'rows' => [
+                ['size' => 'S', 'chest' => '38', 'length' => '25.5'],
+                ['size' => 'M', 'chest' => '40', 'length' => '26.5'],
+            ],
+        ])
+        ->assertRedirect(route('admin.size-charts.index', ['scope' => 'category_'.$this->category->id]))
+        ->assertSessionHas('success');
+
+    $product = Product::create([
+        'name' => 'Category Chart Hoodie',
+        'slug' => 'category-chart-hoodie',
+        'category_id' => $this->category->id,
+        'brand_id' => $this->brand->id,
+        'price' => 1700,
+        'stock' => 10,
+        'is_active' => true,
+        'variants' => [
+            ['combo' => ['Size' => 'S'], 'price' => 1700, 'stock' => 5, 'active' => true],
+            ['combo' => ['Size' => 'M'], 'price' => 1700, 'stock' => 5, 'active' => true],
+        ],
+    ]);
+
+    $this->get(route('product.details', $product->slug))
+        ->assertSuccessful()
+        ->assertSee('View Size Chart')
+        ->assertSee('25.5')
+        ->assertSee('26.5');
 });

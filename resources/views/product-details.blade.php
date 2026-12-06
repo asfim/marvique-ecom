@@ -11,6 +11,8 @@
     $galleryUrls = $product->gallery_image_urls;
     $attrGroups = $product->attribute_groups;
     $hasSizeAttr = array_key_exists('Size', $attrGroups);
+    $sizeChartRows = \App\Http\Controllers\Admin\SizeChartController::resolveForProduct($product, $hasSizeAttr);
+    $hasSizeChart = count($sizeChartRows) > 0;
     $categoryName = $product->category?->name ?? 'Collection';
 
     $variantImageMap = [];
@@ -136,8 +138,8 @@
                         </div>
                     @endif
 
-                    @if($hasSizeAttr)
-                        <!-- Hoodie Size Chart Trigger Button -->
+                    @if($hasSizeChart)
+                        <!-- Dynamic Size Chart Trigger Button -->
                         <div class="mb-4">
                             <button
                                 type="button"
@@ -361,8 +363,8 @@
 
     </div>
 
-    @if($hasSizeAttr)
-        <!-- HOODIE SIZE CHART DRAWER -->
+    @if($hasSizeChart)
+        <!-- DYNAMIC SIZE CHART DRAWER -->
         <div id="size-chart-drawer" class="hidden fixed inset-0 z-[999] flex justify-end" role="dialog" aria-modal="true" aria-label="Size Chart">
             <div data-close-size-chart class="fixed inset-0 bg-stone-950/60 backdrop-blur-[1px]"></div>
             <div class="relative z-10 w-full max-w-md bg-white h-full shadow-2xl border-l border-stone-200 flex flex-col justify-between overflow-y-auto">
@@ -390,26 +392,13 @@
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-stone-200">
-                                    <tr data-hoodie-size="M" class="cursor-pointer transition bg-rose-50 text-rose-900 font-bold">
-                                        <td class="py-3 px-3 font-bold">M</td>
-                                        <td class="py-3 px-3">41</td>
-                                        <td class="py-3 px-3">27</td>
-                                    </tr>
-                                    <tr data-hoodie-size="L" class="cursor-pointer transition bg-white text-stone-800 hover:bg-stone-100">
-                                        <td class="py-3 px-3 font-bold">L</td>
-                                        <td class="py-3 px-3">43</td>
-                                        <td class="py-3 px-3">28</td>
-                                    </tr>
-                                    <tr data-hoodie-size="XL" class="cursor-pointer transition bg-white text-stone-800 hover:bg-stone-100">
-                                        <td class="py-3 px-3 font-bold">XL</td>
-                                        <td class="py-3 px-3">45</td>
-                                        <td class="py-3 px-3">29</td>
-                                    </tr>
-                                    <tr data-hoodie-size="XXL" class="cursor-pointer transition bg-white text-stone-800 hover:bg-stone-100">
-                                        <td class="py-3 px-3 font-bold">XXL</td>
-                                        <td class="py-3 px-3">47</td>
-                                        <td class="py-3 px-3">30</td>
-                                    </tr>
+                                    @foreach($sizeChartRows as $rowIdx => $scRow)
+                                        <tr data-hoodie-size="{{ $scRow['size'] }}" class="cursor-pointer transition {{ $rowIdx === 0 ? 'bg-rose-50 text-rose-900 font-bold' : 'bg-white text-stone-800 hover:bg-stone-100' }}">
+                                            <td class="py-3 px-3 font-bold">{{ $scRow['size'] }}</td>
+                                            <td class="py-3 px-3">{{ $scRow['chest'] ?? '—' }}</td>
+                                            <td class="py-3 px-3">{{ $scRow['length'] ?? '—' }}</td>
+                                        </tr>
+                                    @endforeach
                                 </tbody>
                             </table>
                         </div>

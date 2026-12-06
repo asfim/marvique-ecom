@@ -40,6 +40,10 @@ beforeEach(function () {
         'is_free_shipping' => true,
         'short_description' => '<p>400 GSM Heavyweight Fleece Hoodie</p>',
         'description' => '<p>Full product specifications</p>',
+        'size_chart' => [
+            ['size' => 'M', 'chest' => '41', 'length' => '27'],
+            ['size' => 'L', 'chest' => '43', 'length' => '28'],
+        ],
         'variants' => [
             [
                 'combo' => ['Size' => 'M'],

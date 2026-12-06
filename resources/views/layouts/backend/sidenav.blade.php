@@ -87,6 +87,12 @@
                     </a>
                 @endcan
             </div>
+            @can('view-products')
+                <a href="{{ route('admin.size-charts.index') }}" class="nav-link-item {{ request()->routeIs('admin.size-charts.*') ? 'active' : '' }}">
+                    <i class="bi bi-rulers"></i>
+                    <span>Size Charts</span>
+                </a>
+            @endcan
         @endcanany
 
         @canany(['view-orders', 'view-coupons', 'view-reviews', 'view-blogs', 'view-pages', 'view-reports'])

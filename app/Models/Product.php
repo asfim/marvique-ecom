@@ -14,7 +14,7 @@ class Product extends Model
         'discount_type', 'discount_value', 'discount_start_date', 'discount_expiry_date',
         'stock', 'sales_count', 'slug', 'sku', 'variants', 'image', 'images',
         'is_active', 'is_featured', 'is_new_arrival', 'is_free_shipping',
-        'short_description', 'description', 'specifications',
+        'short_description', 'description', 'specifications', 'size_chart',
     ];
 
     protected function casts(): array
@@ -23,6 +23,7 @@ class Product extends Model
             'variants' => 'array',
             'images' => 'array',
             'specifications' => 'array',
+            'size_chart' => 'array',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
             'is_new_arrival' => 'boolean',

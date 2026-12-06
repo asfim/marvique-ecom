@@ -115,6 +115,10 @@ class ProductController extends Controller implements HasMiddleware
             'specifications' => 'nullable|array',
             'specifications.*.label' => 'nullable|string|max:255',
             'specifications.*.value' => 'nullable|string|max:500',
+            'size_chart' => 'nullable|array',
+            'size_chart.*.size' => 'nullable|string|max:50',
+            'size_chart.*.chest' => 'nullable|string|max:50',
+            'size_chart.*.length' => 'nullable|string|max:50',
         ]);
 
         $variants = [];
@@ -155,6 +159,7 @@ class ProductController extends Controller implements HasMiddleware
         $validated['images'] = $images ?: null;
         $validated['description'] = $request->input('description');
         $validated['specifications'] = $request->input('specifications') ? array_values(array_filter($request->input('specifications'), fn ($s) => ! empty($s['label']))) : null;
+        $validated['size_chart'] = $this->sanitizeSizeChart($request->input('size_chart'));
 
         Product::create($validated);
 
@@ -211,6 +216,10 @@ class ProductController extends Controller implements HasMiddleware
             'specifications' => 'nullable|array',
             'specifications.*.label' => 'nullable|string|max:255',
             'specifications.*.value' => 'nullable|string|max:500',
+            'size_chart' => 'nullable|array',
+            'size_chart.*.size' => 'nullable|string|max:50',
+            'size_chart.*.chest' => 'nullable|string|max:50',
+            'size_chart.*.length' => 'nullable|string|max:50',
         ]);
 
         $variants = [];
@@ -295,6 +304,7 @@ class ProductController extends Controller implements HasMiddleware
 
         $validated['description'] = $request->input('description');
         $validated['specifications'] = $request->input('specifications') ? array_values(array_filter($request->input('specifications'), fn ($s) => ! empty($s['label']))) : null;
+        $validated['size_chart'] = $this->sanitizeSizeChart($request->input('size_chart'));
 
         $product->update($validated);
 
@@ -359,5 +369,34 @@ class ProductController extends Controller implements HasMiddleware
             'is_new_arrival' => $product->is_new_arrival,
             'message' => $product->is_new_arrival ? 'Product marked as new arrival.' : 'Product removed from new arrivals.',
         ]);
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>|null  $rows
+     * @return list<array{size: string, chest: string, length: string}>|null
+     */
+    private function sanitizeSizeChart(?array $rows): ?array
+    {
+        if (! is_array($rows)) {
+            return null;
+        }
+
+        $cleaned = [];
+        foreach ($rows as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $size = trim((string) ($row['size'] ?? ''));
+            if ($size === '') {
+                continue;
+            }
+            $cleaned[] = [
+                'size' => $size,
+                'chest' => trim((string) ($row['chest'] ?? '')),
+                'length' => trim((string) ($row['length'] ?? '')),
+            ];
+        }
+
+        return $cleaned !== [] ? $cleaned : null;
     }
 }

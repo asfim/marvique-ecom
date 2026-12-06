@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductLandingPageController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RoleController as AdminRoleController;
+use App\Http\Controllers\Admin\SizeChartController;
 use App\Http\Controllers\Admin\SmsSettingController;
 use App\Http\Controllers\Admin\SubCategoryController as AdminSubCategoryController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -154,6 +155,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('products/{product}/landing-page', [ProductLandingPageController::class, 'store'])->name('products.landing-page.store');
             Route::get('products/{product}/landing-page/edit', [ProductLandingPageController::class, 'edit'])->name('products.landing-page.edit');
             Route::put('products/{product}/landing-page', [ProductLandingPageController::class, 'update'])->name('products.landing-page.update');
+
+            // Size Charts
+            Route::get('size-charts', [SizeChartController::class, 'index'])->name('size-charts.index');
+            Route::post('size-charts', [SizeChartController::class, 'update'])->name('size-charts.update');
         });
 
         Route::middleware('permission:view-orders|edit-orders|delete-orders,admin')->group(function () {
