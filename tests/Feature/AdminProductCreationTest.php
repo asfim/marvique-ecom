@@ -204,3 +204,87 @@ test('admin can manage category size chart from Size Charts menu and reflect on 
         ->assertSee('25.5')
         ->assertSee('26.5');
 });
+
+test('product with uploaded video or youtube link autoplays video first on product details', function () {
+    Storage::fake('public');
+
+    $videoFile = UploadedFile::fake()->create('promo.mp4', 100, 'video/mp4');
+
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.products.store'), [
+            'name' => 'Video Uploaded Hoodie',
+            'category_id' => $this->category->id,
+            'brand_id' => $this->brand->id,
+            'price' => 2200,
+            'stock' => 10,
+            'is_active' => '1',
+            'video_file' => $videoFile,
+        ])
+        ->assertRedirect(route('admin.products.index'));
+
+    $uploadedProduct = Product::where('name', 'Video Uploaded Hoodie')->firstOrFail();
+
+    expect($uploadedProduct->has_video)->toBeTrue()
+        ->and($uploadedProduct->video_url)->toContain('products/videos/');
+
+    $this->get(route('product.details', $uploadedProduct->slug))
+        ->assertSuccessful()
+        ->assertSee('id="pd-main-video"', false)
+        ->assertSee('id="pd-video-thumb-preview"', false)
+        ->assertSee('autoplay muted loop playsinline', false)
+        ->assertSee('data-gallery-video="true"', false);
+
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.products.store'), [
+            'name' => 'YouTube Showcase Jacket',
+            'category_id' => $this->category->id,
+            'brand_id' => $this->brand->id,
+            'price' => 2800,
+            'stock' => 12,
+            'is_active' => '1',
+            'youtube_url' => 'https://youtu.be/dQw4w9WgXcQ',
+        ])
+        ->assertRedirect(route('admin.products.index'));
+
+    $ytProduct = Product::where('name', 'YouTube Showcase Jacket')->firstOrFail();
+
+    expect($ytProduct->has_video)->toBeTrue()
+        ->and($ytProduct->youtube_video_id)->toBe('dQw4w9WgXcQ')
+        ->and($ytProduct->youtube_embed_url)->toContain('autoplay=1&mute=1&loop=1&playlist=dQw4w9WgXcQ');
+
+    $this->get(route('product.details', $ytProduct->slug))
+        ->assertSuccessful()
+        ->assertSee('id="pd-main-youtube"', false)
+        ->assertSee('youtube.com/embed/dQw4w9WgXcQ?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=dQw4w9WgXcQ', false)
+        ->assertSee('data-gallery-video="true"', false);
+});
+
+test('customer review submitted on product details appears in admin reviews panel', function () {
+    $product = Product::create([
+        'name' => 'Reviewable Fleece Hoodie',
+        'slug' => 'reviewable-fleece-hoodie',
+        'category_id' => $this->category->id,
+        'brand_id' => $this->brand->id,
+        'price' => 1850,
+        'stock' => 10,
+        'is_active' => true,
+    ]);
+
+    $this->post(route('product.review.store', $product), [
+        'name' => 'Rakib Hasan',
+        'rating' => 5,
+        'comment' => 'Awesome fabric and stitching quality!',
+    ])->assertRedirect()->assertSessionHas('success');
+
+    $this->get(route('product.details', $product->slug))
+        ->assertSuccessful()
+        ->assertSee('Rakib Hasan')
+        ->assertSee('Awesome fabric and stitching quality!');
+
+    $this->actingAs($this->admin, 'admin')
+        ->get(route('admin.reviews.index'))
+        ->assertSuccessful()
+        ->assertSee('Reviewable Fleece Hoodie')
+        ->assertSee('Rakib Hasan')
+        ->assertSee('Awesome fabric and stitching quality!');
+});

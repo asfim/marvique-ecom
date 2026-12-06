@@ -851,7 +851,68 @@
         const pricePrefixEl = document.getElementById('pd-price-prefix');
         const skuDisplayEl = document.getElementById('pd-sku-display');
         const mainImg = document.getElementById('pd-main-image');
+        const mainVideoWrap = document.getElementById('pd-main-video-wrap');
+        const mainVideoEl = document.getElementById('pd-main-video');
+        const mainYoutubeEl = document.getElementById('pd-main-youtube');
+        const videoThumbBtn = document.querySelector('[data-gallery-video]');
+        const videoThumbPreview = document.getElementById('pd-video-thumb-preview');
         const thumbButtons = Array.from(document.querySelectorAll('[data-gallery-thumb]'));
+
+        // Capture 1st/2nd frame (~0.5s) as the uploaded video thumbnail preview
+        if (videoThumbPreview) {
+            videoThumbPreview.addEventListener('loadedmetadata', () => {
+                try {
+                    const seekTo = videoThumbPreview.duration && videoThumbPreview.duration > 0.6 ? 0.5 : 0.1;
+                    videoThumbPreview.currentTime = seekTo;
+                } catch (e) {
+                    // ignore seek restrictions
+                }
+            });
+        }
+
+        function setActiveThumb(activeEl) {
+            if (videoThumbBtn) {
+                const active = videoThumbBtn === activeEl;
+                videoThumbBtn.classList.toggle('border-stone-900', active);
+                videoThumbBtn.classList.toggle('border-stone-200', !active);
+            }
+            thumbButtons.forEach((b) => {
+                const active = b === activeEl;
+                b.classList.toggle('border-stone-900', active);
+                b.classList.toggle('border-stone-200', !active);
+            });
+        }
+
+        function showMainVideo() {
+            if (!mainVideoWrap) return;
+            mainVideoWrap.classList.remove('hidden');
+            if (mainImg) mainImg.classList.add('hidden');
+            if (mainVideoEl) {
+                mainVideoEl.play().catch(() => {});
+            }
+            if (mainYoutubeEl && mainYoutubeEl.dataset.embedSrc) {
+                if (mainYoutubeEl.getAttribute('src') !== mainYoutubeEl.dataset.embedSrc) {
+                    mainYoutubeEl.setAttribute('src', mainYoutubeEl.dataset.embedSrc);
+                }
+            }
+            if (videoThumbBtn) setActiveThumb(videoThumbBtn);
+        }
+
+        function showMainImage(url) {
+            if (mainVideoWrap) {
+                mainVideoWrap.classList.add('hidden');
+            }
+            if (mainVideoEl) {
+                mainVideoEl.pause();
+            }
+            if (mainYoutubeEl) {
+                mainYoutubeEl.setAttribute('src', '');
+            }
+            if (mainImg) {
+                if (url) mainImg.src = url;
+                mainImg.classList.remove('hidden');
+            }
+        }
 
         function resolveVariantImageUrl(imgPath) {
             if (!imgPath) return '';
@@ -878,11 +939,7 @@
                 if (isMatch && !matchedBtn) matchedBtn = b;
             });
             if (!matchedBtn) return;
-            thumbButtons.forEach((b) => {
-                const active = b === matchedBtn;
-                b.classList.toggle('border-stone-900', active);
-                b.classList.toggle('border-stone-200', !active);
-            });
+            setActiveThumb(matchedBtn);
         }
 
         // Quantity Sync (Desktop + Mobile Sticky Bar)
@@ -1046,7 +1103,7 @@
             });
         }
 
-        function updateVariantDisplay() {
+        function updateVariantDisplay(isInitialLoad = false) {
             const { selected, missing } = readSelectedAttrs();
             updateSelectedLabels(selected);
             if (missing.length > 0) return;
@@ -1075,25 +1132,27 @@
                 const imgUrl = resolveVariantImageUrl(matched.image);
                 if (imgUrl) {
                     currentImage = imgUrl;
-                    if (mainImg) mainImg.src = imgUrl;
-                    highlightThumbnailByUrl(imgUrl);
+                    if (!isInitialLoad || !mainVideoWrap) {
+                        showMainImage(imgUrl);
+                        highlightThumbnailByUrl(imgUrl);
+                    }
                 }
             }
+        }
+
+        if (videoThumbBtn) {
+            videoThumbBtn.addEventListener('click', showMainVideo);
         }
 
         // Gallery thumbnails (clicking a variant image selects its attributes & price/SKU too)
         thumbButtons.forEach((btn) => {
             btn.addEventListener('click', () => {
                 const thumbUrl = btn.dataset.galleryThumb || '';
-                if (mainImg && thumbUrl) {
-                    mainImg.src = thumbUrl;
+                if (thumbUrl) {
                     currentImage = thumbUrl;
+                    showMainImage(thumbUrl);
                 }
-                thumbButtons.forEach((b) => {
-                    const active = b === btn;
-                    b.classList.toggle('border-stone-900', active);
-                    b.classList.toggle('border-stone-200', !active);
-                });
+                setActiveThumb(btn);
 
                 let combo = null;
                 if (btn.dataset.variantCombo) {
@@ -1118,12 +1177,12 @@
         document.querySelectorAll('#variation-selector-box input[type="radio"]').forEach((radio) => {
             radio.addEventListener('change', () => {
                 syncAttributeCompatibility();
-                updateVariantDisplay();
+                updateVariantDisplay(false);
             });
         });
 
         syncAttributeCompatibility();
-        updateVariantDisplay();
+        updateVariantDisplay(true);
 
         // Size Chart Drawer
         const sizeDrawer = document.getElementById('size-chart-drawer');

@@ -108,6 +108,8 @@ class ProductController extends Controller implements HasMiddleware
             'image' => 'nullable|image|max:10240',
             'images' => 'nullable|array',
             'images.*' => 'image|max:10240',
+            'video_file' => 'nullable|file|mimes:mp4,webm,ogg,mov,m4v|max:51200',
+            'youtube_url' => 'nullable|string|max:500',
             'is_active' => 'boolean',
             'is_new_arrival' => 'boolean',
             'variants' => 'nullable|array',
@@ -157,6 +159,11 @@ class ProductController extends Controller implements HasMiddleware
             }
         }
         $validated['images'] = $images ?: null;
+        if ($request->hasFile('video_file')) {
+            $validated['video_path'] = $request->file('video_file')->store('products/videos', 'public');
+        }
+        unset($validated['video_file']);
+        $validated['youtube_url'] = trim((string) $request->input('youtube_url', '')) ?: null;
         $validated['description'] = $request->input('description');
         $validated['specifications'] = $request->input('specifications') ? array_values(array_filter($request->input('specifications'), fn ($s) => ! empty($s['label']))) : null;
         $validated['size_chart'] = $this->sanitizeSizeChart($request->input('size_chart'));
@@ -209,6 +216,8 @@ class ProductController extends Controller implements HasMiddleware
             'image' => 'nullable|image|max:10240',
             'images' => 'nullable|array',
             'images.*' => 'image|max:10240',
+            'video_file' => 'nullable|file|mimes:mp4,webm,ogg,mov,m4v|max:51200',
+            'youtube_url' => 'nullable|string|max:500',
             'is_active' => 'boolean',
             'is_new_arrival' => 'boolean',
             'variants' => 'nullable|array',
@@ -301,6 +310,21 @@ class ProductController extends Controller implements HasMiddleware
         } else {
             unset($validated['images']);
         }
+
+        if ($request->has('remove_video') && $request->input('remove_video') == '1') {
+            if ($product->video_path && Storage::disk('public')->exists($product->video_path)) {
+                Storage::disk('public')->delete($product->video_path);
+            }
+            $validated['video_path'] = null;
+        }
+        if ($request->hasFile('video_file')) {
+            if ($product->video_path && Storage::disk('public')->exists($product->video_path)) {
+                Storage::disk('public')->delete($product->video_path);
+            }
+            $validated['video_path'] = $request->file('video_file')->store('products/videos', 'public');
+        }
+        unset($validated['video_file']);
+        $validated['youtube_url'] = trim((string) $request->input('youtube_url', '')) ?: null;
 
         $validated['description'] = $request->input('description');
         $validated['specifications'] = $request->input('specifications') ? array_values(array_filter($request->input('specifications'), fn ($s) => ! empty($s['label']))) : null;

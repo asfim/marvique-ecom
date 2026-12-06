@@ -4,30 +4,21 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class ReviewController extends Controller
 {
-    public function store(Request $request, Product $product)
+    public function store(Request $request, Product $product): JsonResponse|RedirectResponse
     {
-        if (! auth()->check()) {
-            if ($request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You must be logged in to write a review.',
-                ], 401);
-            }
-
-            return redirect()->route('user.login')->with('error', 'Please log in to write a review.');
-        }
-
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'required|string|max:1000',
         ]);
 
-        $validated['name'] = auth()->user()->name;
+        $validated['name'] = trim($validated['name']) ?: (auth()->user()?->name ?? 'Customer');
 
         $review = $product->reviews()->create($validated);
 

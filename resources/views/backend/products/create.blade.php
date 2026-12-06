@@ -158,6 +158,35 @@
 
     <hr>
     <div class="d-flex align-items-center justify-content-between mb-3">
+      <h5 class="fw-bold mb-0"><i class="bi bi-camera-video me-2 text-primary"></i>Product Video <small class="text-muted fw-normal">(Optional)</small></h5>
+    </div>
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+      <div class="card-body p-4">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold"><i class="bi bi-film me-1 text-primary"></i>Upload Video from Media</label>
+            <input type="file" name="video_file" id="productVideoInput" class="form-control" accept="video/mp4,video/webm,video/ogg,video/quicktime">
+            <div class="form-text text-muted">MP4, WebM, OGG or MOV (max 50MB). Auto-plays first on Product Details.</div>
+            <div id="productVideoPreview" class="mt-2" style="display:none;">
+              <video id="productVideoPlayer" controls muted playsinline class="rounded border w-100" style="max-height: 200px; background:#000;"></video>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold"><i class="bi bi-youtube me-1 text-danger"></i>Or YouTube Video Link</label>
+            <input type="url" name="youtube_url" id="youtubeUrlInput" class="form-control" value="{{ old('youtube_url') }}" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/...">
+            <div class="form-text text-muted">Paste any YouTube watch, share, or Shorts link. Auto-plays first on Product Details.</div>
+            <div id="youtubePreviewWrap" class="mt-2" style="display:none;">
+              <div class="ratio ratio-16x9 rounded overflow-hidden border">
+                <iframe id="youtubePreviewFrame" src="" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr>
+    <div class="d-flex align-items-center justify-content-between mb-3">
       <h5 class="fw-bold mb-0"><i class="bi bi-card-text me-2 text-primary"></i>Description</h5>
     </div>
     <div class="card border-0 shadow-sm rounded-4 mb-3">
@@ -1121,6 +1150,46 @@
         }
     }
   })();
+
+  // ─── Video & YouTube Previews ──────────────────────────────────────
+  const productVideoInput = document.getElementById('productVideoInput');
+  const productVideoPreview = document.getElementById('productVideoPreview');
+  const productVideoPlayer = document.getElementById('productVideoPlayer');
+  if (productVideoInput && productVideoPreview && productVideoPlayer) {
+    productVideoInput.addEventListener('change', function () {
+      const file = this.files[0];
+      if (file) {
+        productVideoPlayer.src = URL.createObjectURL(file);
+        productVideoPreview.style.display = 'block';
+      } else {
+        productVideoPlayer.removeAttribute('src');
+        productVideoPreview.style.display = 'none';
+      }
+    });
+  }
+
+  const youtubeUrlInput = document.getElementById('youtubeUrlInput');
+  const youtubePreviewWrap = document.getElementById('youtubePreviewWrap');
+  const youtubePreviewFrame = document.getElementById('youtubePreviewFrame');
+  function extractYoutubeId(url) {
+    const m = String(url || '').trim().match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/|v\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+    return m ? m[1] : null;
+  }
+  function updateYoutubePreview() {
+    if (!youtubeUrlInput || !youtubePreviewWrap || !youtubePreviewFrame) return;
+    const vid = extractYoutubeId(youtubeUrlInput.value);
+    if (vid) {
+      youtubePreviewFrame.src = `https://www.youtube.com/embed/${vid}?rel=0&modestbranding=1`;
+      youtubePreviewWrap.style.display = 'block';
+    } else {
+      youtubePreviewFrame.src = '';
+      youtubePreviewWrap.style.display = 'none';
+    }
+  }
+  if (youtubeUrlInput) {
+    youtubeUrlInput.addEventListener('input', updateYoutubePreview);
+    updateYoutubePreview();
+  }
 
   // ─── Image Previews ───────────────────────────────────────────────
   const mainImageInput = document.getElementById('mainImageInput');

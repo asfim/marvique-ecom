@@ -12,7 +12,7 @@ class Product extends Model
     protected $fillable = [
         'name', 'category_id', 'sub_category_id', 'brand_id', 'buy_price', 'price',
         'discount_type', 'discount_value', 'discount_start_date', 'discount_expiry_date',
-        'stock', 'sales_count', 'slug', 'sku', 'variants', 'image', 'images',
+        'stock', 'sales_count', 'slug', 'sku', 'variants', 'image', 'images', 'video_path', 'youtube_url',
         'is_active', 'is_featured', 'is_new_arrival', 'is_free_shipping',
         'short_description', 'description', 'specifications', 'size_chart',
     ];
@@ -329,6 +329,55 @@ class Product extends Model
         }
 
         return $urls;
+    }
+
+    public function getVideoUrlAttribute(): ?string
+    {
+        if (empty($this->video_path)) {
+            return null;
+        }
+
+        return $this->resolveImageUrl((string) $this->video_path);
+    }
+
+    public function getYoutubeVideoIdAttribute(): ?string
+    {
+        $url = trim((string) ($this->youtube_url ?? ''));
+        if ($url === '') {
+            return null;
+        }
+
+        if (preg_match('/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/|v\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i', $url, $matches)) {
+            return $matches[1];
+        }
+
+        if (preg_match('/^[A-Za-z0-9_-]{11}$/', $url)) {
+            return $url;
+        }
+
+        return null;
+    }
+
+    public function getYoutubeEmbedUrlAttribute(): ?string
+    {
+        $id = $this->youtube_video_id;
+        if (! $id) {
+            return null;
+        }
+
+        return "https://www.youtube.com/embed/{$id}?autoplay=1&mute=1&loop=1&playlist={$id}&playsinline=1&rel=0&modestbranding=1";
+    }
+
+    public function getYoutubeThumbnailUrlAttribute(): ?string
+    {
+        $id = $this->youtube_video_id;
+
+        return $id ? "https://img.youtube.com/vi/{$id}/hqdefault.jpg" : null;
+    }
+
+    public function getHasVideoAttribute(): bool
+    {
+        return $this->video_url !== null || $this->youtube_embed_url !== null;
     }
 
     private function resolveImageUrl(string $path): string

@@ -14,6 +14,12 @@
     $sizeChartRows = \App\Http\Controllers\Admin\SizeChartController::resolveForProduct($product, $hasSizeAttr);
     $hasSizeChart = count($sizeChartRows) > 0;
     $categoryName = $product->category?->name ?? 'Collection';
+    $hasVideo = $product->has_video;
+    $productVideoUrl = $product->video_url;
+    $youtubeEmbedUrl = $product->youtube_embed_url;
+    $videoThumbPoster = $productVideoUrl
+        ? $product->primary_image_url
+        : ($product->youtube_thumbnail_url ?: $product->primary_image_url);
 
     $variantImageMap = [];
     if (is_array($product->variants)) {
@@ -72,11 +78,30 @@
         <!-- Main Product Section -->
         <div class="flex flex-col lg:flex-row gap-8 lg:gap-16 bg-white p-1 md:p-10 border border-stone-200 shadow-sm">
 
-            <!-- Left: Image Gallery -->
+            <!-- Left: Media Gallery (Video First if Available, then Images) -->
             <div class="w-full lg:w-1/2">
                 <div class="mb-4 bg-stone-50 overflow-hidden border border-stone-100 aspect-[4/5] flex items-center justify-center relative">
-                    <img id="pd-main-image" src="{{ $galleryUrls[0] }}" alt="{{ $product->name }}" class="w-full h-full object-cover object-center mix-blend-multiply transition duration-500">
-                    <div class="absolute top-3 left-3 flex flex-col gap-1 z-10">
+                    @if($hasVideo)
+                        <div id="pd-main-video-wrap" class="w-full h-full bg-black">
+                            @if($productVideoUrl)
+                                <video id="pd-main-video" autoplay muted loop playsinline controls class="w-full h-full object-cover">
+                                    <source src="{{ $productVideoUrl }}">
+                                </video>
+                            @elseif($youtubeEmbedUrl)
+                                <iframe
+                                    id="pd-main-youtube"
+                                    src="{{ $youtubeEmbedUrl }}"
+                                    data-embed-src="{{ $youtubeEmbedUrl }}"
+                                    title="{{ $product->name }} Video"
+                                    class="w-full h-full border-0"
+                                    allow="autoplay; encrypted-media; picture-in-picture"
+                                    allowfullscreen
+                                ></iframe>
+                            @endif
+                        </div>
+                    @endif
+                    <img id="pd-main-image" src="{{ $galleryUrls[0] }}" alt="{{ $product->name }}" class="{{ $hasVideo ? 'hidden ' : '' }}w-full h-full object-cover object-center mix-blend-multiply transition duration-500">
+                    <div class="absolute top-3 left-3 flex flex-col gap-1 z-10 pointer-events-none">
                         @if(!$inStock)
                             <span class="bg-stone-900/90 text-white text-[9px] font-bold px-2.5 py-1 uppercase tracking-widest shadow">Sold Out</span>
                         @elseif($isOnSale)
@@ -85,8 +110,39 @@
                     </div>
                 </div>
 
-                @if(count($galleryItems) > 1)
-                    <div class="flex gap-2.5 overflow-x-auto py-1 custom-scroll px-2 md:px-0">
+                @if($hasVideo || count($galleryItems) > 1)
+                    <div class="flex items-start gap-2.5 overflow-x-auto py-1 custom-scroll px-2 md:px-0">
+                        @if($hasVideo)
+                            <button
+                                type="button"
+                                data-gallery-video="true"
+                                title="Play Product Video"
+                                class="flex-shrink-0 w-20 border border-stone-900 hover:border-stone-900 overflow-hidden transition flex flex-col bg-white"
+                            >
+                                <div class="w-full h-20 overflow-hidden bg-stone-900 relative flex items-center justify-center">
+                                    @if($productVideoUrl)
+                                        <video
+                                            id="pd-video-thumb-preview"
+                                            src="{{ $productVideoUrl }}#t=0.5"
+                                            muted
+                                            playsinline
+                                            preload="metadata"
+                                            class="w-full h-full object-cover opacity-85 pointer-events-none"
+                                        ></video>
+                                    @else
+                                        <img src="{{ $videoThumbPoster }}" alt="Product Video" class="w-full h-full object-cover opacity-80">
+                                    @endif
+                                    <span class="absolute inset-0 flex items-center justify-center">
+                                        <span class="w-7 h-7 rounded-full bg-black/75 text-white flex items-center justify-center shadow">
+                                            <svg class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                        </span>
+                                    </span>
+                                </div>
+                                <span class="block w-full text-[9px] font-bold uppercase tracking-wider text-white bg-stone-900 border-t border-stone-800 px-1 py-0.5 truncate text-center">
+                                    Video
+                                </span>
+                            </button>
+                        @endif
                         @foreach($galleryItems as $index => $item)
                             <button
                                 type="button"
@@ -95,7 +151,7 @@
                                     data-variant-combo='@json($item['combo'])'
                                     title="{{ $item['label'] }}"
                                 @endif
-                                class="flex-shrink-0 w-20 border {{ $index === 0 ? 'border-stone-900' : 'border-stone-200' }} hover:border-stone-900 overflow-hidden transition flex flex-col bg-white"
+                                class="flex-shrink-0 w-20 border {{ (!$hasVideo && $index === 0) ? 'border-stone-900' : 'border-stone-200' }} hover:border-stone-900 overflow-hidden transition flex flex-col bg-white"
                             >
                                 <div class="w-full h-20 overflow-hidden bg-stone-50">
                                     <img src="{{ $item['url'] }}" alt="{{ $item['label'] ?: ('Thumbnail ' . ($index + 1)) }}" class="w-full h-full object-cover mix-blend-multiply">
@@ -150,7 +206,7 @@
                                 <svg class="w-4 h-4 relative z-10 text-amber-300 group-hover:text-white group-hover:rotate-12 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h10"></path>
                                 </svg>
-                                <span class="relative z-10 underline underline-offset-4 decoration-amber-300/80 group-hover:decoration-white">
+                                <span class="relative z-10 no-underline">
                                     View Size Chart
                                 </span>
                             </button>
@@ -268,7 +324,7 @@
         @endif
 
         <!-- CUSTOMER REVIEWS SECTION -->
-        <div class="mt-8 bg-white p-6 md:p-10 border border-stone-200 shadow-sm">
+        <div id="reviews" class="mt-8 bg-white p-6 md:p-10 border border-stone-200 shadow-sm">
             <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 mb-6 border-b border-stone-100 pb-3">
                 Customer Reviews ({{ $product->reviews->count() }})
             </h2>
@@ -276,6 +332,16 @@
             @if(session('success'))
                 <div class="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold px-4 py-3">
                     {{ session('success') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="mb-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-4 py-3">
+                    <ul class="list-disc pl-4 space-y-1">
+                        @foreach($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
                 </div>
             @endif
 
