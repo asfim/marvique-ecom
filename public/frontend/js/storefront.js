@@ -487,9 +487,11 @@
 
         const toast = document.createElement('div');
         toast.id = 'storefront-toast';
-        toast.className = 'fixed bottom-5 right-5 bg-slate-900 text-white px-6 py-4 z-50 flex items-center text-xs font-bold uppercase tracking-widest shadow-xl rounded-sm';
+        toast.className = 'fixed bottom-5 right-5 text-white px-6 py-4 z-50 flex items-center text-xs font-bold uppercase tracking-widest shadow-xl rounded-sm';
+        toast.style.backgroundColor = '#0B0B0B';
+        toast.style.borderLeft = '4px solid #ED1B24';
         toast.innerHTML =
-            '<svg class="w-5 h-5 mr-3 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
+            '<svg class="w-5 h-5 mr-3" style="color:#ED1B24;" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
             '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>' +
             '<span></span>';
         toast.querySelector('span').textContent = message;
@@ -524,6 +526,7 @@
         // Live Search backed by Laravel /products/search-api
         document.querySelectorAll('[data-live-search]').forEach((wrapper) => {
             const input = wrapper.querySelector('input');
+            const triggerBtn = wrapper.querySelector('[data-search-trigger]');
             const dropdown = wrapper.querySelector('[data-search-results]');
             if (!input || !dropdown) return;
 
@@ -532,12 +535,15 @@
 
             function performSearch() {
                 const q = input.value.trim();
-                if (q.length < 2) {
+                if (q.length < 1) {
                     dropdown.classList.add('hidden');
                     return;
                 }
 
                 const reqId = ++activeRequestId;
+                dropdown.innerHTML = '<div style="padding:18px;text-align:center;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#737373;">Searching...</div>';
+                dropdown.classList.remove('hidden');
+
                 fetch(`${CFG.searchUrl}?q=${encodeURIComponent(q)}`, {
                     headers: { Accept: 'application/json' },
                 })
@@ -545,16 +551,17 @@
                     .then((matches) => {
                         if (reqId !== activeRequestId) return;
                         if (!Array.isArray(matches) || matches.length === 0) {
-                            dropdown.innerHTML = '<div class="px-4 py-6 text-[10px] text-slate-400 text-center uppercase tracking-widest">No styles found</div>';
+                            dropdown.innerHTML = '<div style="padding:22px 16px;text-align:center;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#737373;">No products found</div>';
                         } else {
                             dropdown.innerHTML = matches
                                 .map(
                                     (p) =>
-                                        `<a href="${escapeHtml(p.url)}" class="flex items-center px-4 py-3 hover:bg-slate-50 transition border-b border-slate-50">` +
-                                        `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-10 h-12 object-cover mr-4 bg-slate-100">` +
-                                        `<div class="flex-1 min-w-0">` +
-                                        `<p class="text-[10px] font-bold text-slate-900 uppercase tracking-widest line-clamp-1">${escapeHtml(p.name)}</p>` +
-                                        `<p class="text-[10px] text-slate-500 mt-1">৳${escapeHtml(p.formatted_price || p.price)}</p>` +
+                                        `<a href="${escapeHtml(p.url)}" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #f5f5f4;text-decoration:none;transition:background 0.15s;" onmouseover="this.style.background='#FEF2F2'" onmouseout="this.style.background='#fff'">` +
+                                        `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" style="width:44px;height:52px;object-fit:cover;border-radius:8px;background:#f5f5f4;flex-shrink:0;">` +
+                                        `<div style="flex:1;min-width:0;">` +
+                                        `<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:#737373;">${escapeHtml(p.category || 'Collection')}</div>` +
+                                        `<div style="font-size:12px;font-weight:700;color:#0B0B0B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${escapeHtml(p.name)}</div>` +
+                                        `<div style="font-size:12px;font-weight:800;color:#ED1B24;margin-top:2px;">৳${escapeHtml(p.formatted_price || p.price)}</div>` +
                                         `</div></a>`
                                 )
                                 .join('');
@@ -568,13 +575,29 @@
 
             input.addEventListener('input', () => {
                 clearTimeout(debounceTimer);
-                debounceTimer = setTimeout(performSearch, 200);
+                debounceTimer = setTimeout(performSearch, 180);
             });
             input.addEventListener('focus', () => {
-                if (input.value.trim().length >= 2) {
+                if (input.value.trim().length >= 1) {
                     performSearch();
                 }
             });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    performSearch();
+                } else if (e.key === 'Escape') {
+                    dropdown.classList.add('hidden');
+                }
+            });
+            if (triggerBtn) {
+                triggerBtn.addEventListener('click', () => {
+                    input.focus();
+                    if (input.value.trim().length >= 1) {
+                        performSearch();
+                    }
+                });
+            }
             document.addEventListener('click', (e) => {
                 if (!wrapper.contains(e.target)) {
                     dropdown.classList.add('hidden');
