@@ -1403,7 +1403,6 @@
 
         // Add to Bag + Buy Now
         const errorBox = document.getElementById('pd-error-alert');
-        const successBox = document.getElementById('pd-success-alert');
 
         function validateAndGetVariations() {
             if (!attrGroups.length) {
@@ -1416,7 +1415,6 @@
                     errorBox.textContent = 'Please select ' + missing.join(' and ') + ' before continuing.';
                     errorBox.classList.remove('hidden');
                 }
-                if (successBox) successBox.classList.add('hidden');
                 const box = document.getElementById('variation-selector-box');
                 if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return null;
@@ -1426,7 +1424,6 @@
                     errorBox.textContent = 'Selected variant combination is not available.';
                     errorBox.classList.remove('hidden');
                 }
-                if (successBox) successBox.classList.add('hidden');
                 return null;
             }
             if (errorBox) errorBox.classList.add('hidden');
@@ -1454,7 +1451,6 @@
                 addToCartItem(item, false);
                 const pdTrack = window.MARVIQUE_PAGE_TRACKING?.product;
                 trackAddToCart(pdTrack?.id || item.id, item.name, pdTrack?.category || 'Menswear', item.price, item.quantity);
-                if (successBox) successBox.classList.remove('hidden');
                 showToast('Added to bag');
             });
         });

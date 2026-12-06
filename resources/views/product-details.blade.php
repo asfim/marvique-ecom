@@ -248,10 +248,6 @@
                 <!-- Add to Cart & Buy Now Form Actions -->
                 <div class="mt-4 border-t border-stone-100 pt-5">
                     <div id="pd-error-alert" class="hidden text-rose-600 text-xs font-bold mb-3 bg-rose-50 p-2.5 border border-rose-100"></div>
-                    <div id="pd-success-alert" class="hidden text-emerald-700 text-xs font-bold mb-3 bg-emerald-50 p-2.5 border border-emerald-100 flex items-center justify-between">
-                        <span>Added to your shopping bag!</span>
-                        <a href="{{ route('cart') }}" class="underline font-black uppercase tracking-wider text-[10px] ml-2">View Bag →</a>
-                    </div>
 
                     @if($inStock)
                         <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
