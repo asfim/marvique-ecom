@@ -23,26 +23,8 @@
                     <span class="italic text-amber-300 font-normal">One Destination.</span>
                 </h2>
                 <p class="text-xs md:text-sm text-slate-300 font-light leading-relaxed max-w-xs">
-                    Sign in seamlessly to track your orders, manage your wardrobe, or access the administration suite.
+                    Sign in seamlessly to track your orders, manage your wardrobe, and enjoy effortless checkout.
                 </p>
-            </div>
-
-            <div class="relative z-10 mt-8 pt-6 border-t border-white/15">
-                <p class="text-[9px] uppercase tracking-[0.25em] text-slate-400 font-bold mb-3">Unified Sign-In For</p>
-                <div class="flex flex-wrap gap-2">
-                    <span class="auth-role-pill">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                        Customer
-                    </span>
-                    <span class="auth-role-pill">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                        Admin
-                    </span>
-                    <span class="auth-role-pill">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                        Super Admin
-                    </span>
-                </div>
             </div>
         </div>
 
@@ -52,7 +34,7 @@
                 <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-amber-700 mb-2">Welcome Back</p>
                 <h1 class="text-3xl font-serif text-stone-900 mb-2">Sign In</h1>
                 <p class="text-xs text-stone-500 font-light leading-relaxed">
-                    Enter your email and password. You will be redirected automatically to your Customer Account or Admin Dashboard.
+                    Enter your email and password to continue to your account.
                 </p>
             </div>
 
@@ -152,9 +134,6 @@
                         Create Customer Account
                     </a>
                 </div>
-                <p class="text-[10px] text-stone-400 text-center mt-4 tracking-wide">
-                    Admin &amp; Super Admin accounts are provisioned internally and can sign in directly above.
-                </p>
             </div>
         </div>
 

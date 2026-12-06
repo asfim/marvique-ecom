@@ -251,6 +251,11 @@ test('super admin, admin, and customer can all log in from /account/login', func
     ])->assertSessionHasErrors('email');
 });
 
+test('admin login route redirects to unified /account/login page', function () {
+    $this->get(route('admin.login'))
+        ->assertRedirect(route('user.login'));
+});
+
 test('registration from /account/register creates a customer account only', function () {
     $this->seed(RolePermissionSeeder::class);
 
