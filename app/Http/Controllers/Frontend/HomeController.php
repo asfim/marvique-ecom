@@ -114,7 +114,10 @@ class HomeController extends Controller
         }
         $maxDiscountPercent = round($maxDiscountPercent);
 
-        $hotCategories = Category::where('is_active', true)->take(8)->get();
+        $hotCategories = Category::where('is_active', true)
+            ->withCount(['products' => fn ($query) => $query->frontendActive()])
+            ->take(8)
+            ->get();
         $trendingCategories = Category::where('is_trending', true)->get();
         $featuredProducts = Product::where('is_featured', true)
             ->frontendActive()

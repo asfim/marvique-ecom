@@ -138,34 +138,85 @@
         </div>
     </section>
 
-    <!-- 2. CATEGORY SECTION -->
-    <div class="py-16 md:py-24 bg-white">
-        <div class="container mx-auto px-4 md:px-8">
-            <div class="flex justify-between items-end mb-10">
-                <h2 class="text-3xl md:text-4xl font-serif text-slate-900">Shop By Category</h2>
+    <!-- 2. CATEGORY SECTION (Editorial Obsidian & Crimson Showcase) -->
+    @php
+        $featuredCategories = $hotCategories->take(6)->values();
+        $featuredCatCount = $featuredCategories->count();
+    @endphp
+    <section class="mv-cat-section" aria-labelledby="mv-cat-heading">
+        <div class="mv-cat-container">
+            <div class="mv-cat-header">
+                <div class="mv-cat-header-left">
+                    <span class="mv-cat-eyebrow">
+                        <span class="mv-cat-eyebrow-dot"></span>
+                        Curated Collections
+                    </span>
+                    <h2 id="mv-cat-heading" class="mv-cat-heading">Shop By Category</h2>
+                    <div class="mv-cat-heading-bar" aria-hidden="true"></div>
+                    <p class="mv-cat-subtitle">
+                        Signature streetwear silhouettes engineered for heavyweight comfort, clean proportions, and bold everyday presence.
+                    </p>
+                </div>
+
+                <div class="mv-cat-header-right">
+                    <a href="{{ route('categories.index') }}" class="mv-cat-all-btn">
+                        <span>View All Categories</span>
+                        <span class="mv-cat-all-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-                @foreach($hotCategories->take(6) as $category)
+            <div class="mv-cat-grid" data-cat-count="{{ $featuredCatCount }}">
+                @foreach($featuredCategories as $catIdx => $category)
                     @php
-                        $catImage = $category->image
-                            ? asset('storage/' . $category->image)
+                        $catImage = !empty($category->image)
+                            ? (str_starts_with((string) $category->image, 'http') ? $category->image : asset('storage/' . ltrim((string) $category->image, '/')))
                             : asset('frontend/images/hodie-1.jpeg');
+                        $catCount = (int) ($category->products_count ?? 0);
+                        $catNumber = str_pad((string) ($catIdx + 1), 2, '0', STR_PAD_LEFT);
+                        $catDesc = $category->description ?: ('Explore our signature ' . strtolower($category->name) . ' crafted for uncompromising comfort and bold style.');
                     @endphp
-                    <a href="{{ route('category.products', $category->id) }}" class="group relative h-72 md:h-[400px] overflow-hidden bg-slate-100 flex items-end">
-                        <img src="{{ $catImage }}" alt="{{ $category->name }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/20 to-transparent opacity-80"></div>
-                        <div class="relative z-10 p-8 w-full flex justify-between items-end">
-                            <h3 class="text-white text-2xl font-serif tracking-wide">{{ $category->name }}</h3>
-                            <div class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-white group-hover:text-slate-900 text-white transition-all">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    <a href="{{ route('category.products', $category->id) }}" class="mv-cat-card">
+                        <img src="{{ $catImage }}" alt="{{ $category->name }}" class="mv-cat-card-img" loading="lazy">
+                        <div class="mv-cat-card-scrim" aria-hidden="true"></div>
+                        <div class="mv-cat-card-glow" aria-hidden="true"></div>
+                        <div class="mv-cat-card-border" aria-hidden="true"></div>
+
+                        <div class="mv-cat-card-top">
+                            <div class="mv-cat-card-meta">
+                                <span class="mv-cat-index">{{ $catNumber }}</span>
+                                <span class="mv-cat-count-pill">
+                                    {{ $catCount }} {{ \Illuminate\Support\Str::plural('Style', $catCount) }}
+                                </span>
+                            </div>
+
+                            @if($category->is_trending)
+                                <span class="mv-cat-trending-pill">
+                                    <span class="mv-cat-trending-dot"></span>
+                                    Trending
+                                </span>
+                            @endif
+                        </div>
+
+                        <div class="mv-cat-card-bottom">
+                            <span class="mv-cat-card-line" aria-hidden="true"></span>
+                            <h3 class="mv-cat-card-title">{{ $category->name }}</h3>
+                            <p class="mv-cat-card-desc">{{ $catDesc }}</p>
+
+                            <div class="mv-cat-card-footer">
+                                <span class="mv-cat-card-cta-label">Explore Collection</span>
+                                <span class="mv-cat-card-arrow" aria-hidden="true">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 12h14m-6-6l6 6-6 6"></path>
+                                    </svg>
+                                </span>
                             </div>
                         </div>
                     </a>
                 @endforeach
             </div>
         </div>
-    </div>
+    </section>
 
     <!-- 3. MAIN PRODUCT GRID -->
     <div class="container mx-auto px-4 md:px-8 py-16" id="shop">
