@@ -83,3 +83,13 @@
     </div>
 </div>
 @endsection
+
+@push('tracking')
+<script>
+    window.MARVIQUE_PAGE_TRACKING = {
+        page: 'cart',
+        pvEventId: @json('pv_cart_' . uniqid() . '_' . time()),
+        vcEventId: @json('vcart_' . uniqid() . '_' . time())
+    };
+</script>
+@endpush

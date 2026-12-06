@@ -7,7 +7,9 @@ use App\Models\BlockedIp;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Services\BizmationService;
 use App\Services\BulkSmsService;
+use App\Services\MetaCapiService;
 use App\Services\MultiCourierFraudService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -35,6 +37,12 @@ class OrderController extends Controller
         }
 
         $sms = new BulkSmsService;
+
+        // Normalize Bangladeshi phone numbers (+880, spaces, Bangla digits -> 01XXXXXXXXX)
+        $normalizedPhone = BizmationService::normalizePhone11($request->input('customer_phone'));
+        if ($normalizedPhone) {
+            $request->merge(['customer_phone' => $normalizedPhone]);
+        }
 
         $validated = $request->validate([
             'customer_name' => 'required|string|max:255',
@@ -95,8 +103,13 @@ class OrderController extends Controller
             );
         }
 
+        $utmSource = $validated['utm_source'] ?? session('utm_source');
+        $utmMedium = $validated['utm_medium'] ?? session('utm_medium');
+        $utmCampaign = $validated['utm_campaign'] ?? session('utm_campaign');
+        $utmContent = $validated['utm_content'] ?? session('utm_content');
+
         // Create order in transaction
-        $order = DB::transaction(function () use ($validated, $couponCode, $discountAmount, $tax, $total, $clientIp, $isFraud, $fraudReason) {
+        $order = DB::transaction(function () use ($validated, $couponCode, $discountAmount, $tax, $total, $clientIp, $isFraud, $fraudReason, $utmSource, $utmMedium, $utmCampaign, $utmContent) {
             $order = Order::create([
                 'user_id' => auth()->id(),
                 'ip_address' => $clientIp,
@@ -117,10 +130,10 @@ class OrderController extends Controller
                 'subtotal' => $validated['subtotal'],
                 'tax' => $tax,
                 'total' => $total,
-                'utm_source' => $validated['utm_source'] ?? null,
-                'utm_medium' => $validated['utm_medium'] ?? null,
-                'utm_campaign' => $validated['utm_campaign'] ?? null,
-                'utm_content' => $validated['utm_content'] ?? null,
+                'utm_source' => $utmSource,
+                'utm_medium' => $utmMedium,
+                'utm_campaign' => $utmCampaign,
+                'utm_content' => $utmContent,
             ]);
 
             foreach ($validated['items'] as $item) {
@@ -139,6 +152,30 @@ class OrderController extends Controller
 
             return $order;
         });
+
+        // Clear session UTM values after saving order and remember guest for Meta CAPI EMQ
+        session()->forget(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']);
+        MetaCapiService::rememberGuestCustomer([
+            'name' => $order->customer_name,
+            'phone' => $order->customer_phone,
+            'email' => auth()->user()->email ?? null,
+            'city' => $order->shipping_method === 'inside_dhaka' ? 'Dhaka' : 'Outside Dhaka',
+            'address' => $order->customer_address,
+        ]);
+
+        // Sync confirmed order to BizMation CRM
+        try {
+            $bizItems = array_map(fn ($item) => [
+                'name' => $item['product_name'],
+                'price' => (float) $item['price'],
+                'quantity' => (int) $item['quantity'],
+                'attributes' => $item['variants'] ?? [],
+            ], $validated['items']);
+
+            BizmationService::sendCreateOrder($order, $bizItems, url('/checkout'));
+        } catch (\Throwable $e) {
+            Log::error('BizMation order sync error: '.$e->getMessage(), ['order_id' => $order->id]);
+        }
 
         // Post-order actions: SMS and payment gateway
         try {

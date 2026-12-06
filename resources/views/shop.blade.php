@@ -256,3 +256,31 @@
 
 </div>
 @endsection
+
+@push('tracking')
+@php
+    $shopContentIds = [];
+    $shopDlItems = [];
+    foreach ($products as $idx => $pItem) {
+        $pId = (string) ($pItem->sku ?: $pItem->id);
+        $shopContentIds[] = $pId;
+        $shopDlItems[] = [
+            'item_id' => $pId,
+            'item_name' => $pItem->name,
+            'item_category' => $pItem->category?->name ?? 'Menswear',
+            'price' => (float) $pItem->effective_price,
+            'index' => $idx + 1,
+        ];
+    }
+@endphp
+<script>
+    window.MARVIQUE_PAGE_TRACKING = {
+        page: 'shop',
+        pvEventId: @json('pv_shop_' . uniqid() . '_' . time()),
+        listEventId: @json('vlist_shop_' . uniqid() . '_' . time()),
+        listName: 'All Collection',
+        contentIds: @json($shopContentIds),
+        dlItems: @json($shopDlItems)
+    };
+</script>
+@endpush

@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\HomepageSetting;
 use App\Models\Product;
 use App\Models\SubCategory;
+use App\Services\BizmationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -340,9 +341,7 @@ class HomeController extends Controller
 
     public function checkout(): View|RedirectResponse
     {
-        // if (! auth()->check()) {
-        //     return redirect()->route('user.login');
-        // }
+        BizmationService::getBrowserUid();
 
         return view('checkout');
     }

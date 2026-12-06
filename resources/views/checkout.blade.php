@@ -180,3 +180,13 @@
     </div>
 </div>
 @endsection
+
+@push('tracking')
+<script>
+    window.MARVIQUE_PAGE_TRACKING = {
+        page: 'checkout',
+        pvEventId: @json('pv_chk_' . uniqid() . '_' . time()),
+        icEventId: @json('ic_' . uniqid() . '_' . time())
+    };
+</script>
+@endpush

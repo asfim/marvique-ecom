@@ -10,14 +10,42 @@
         $favicon = !empty($companySettings['favicon'])
             ? asset('storage/' . $companySettings['favicon'])
             : asset('frontend/images/fab-marvique.jpeg');
+
+        $mktSettings = \App\Models\MarketingSetting::current();
+        $pixelId = trim((string) ($mktSettings->pixel_id ?? ''));
+        $gtmId = trim((string) ($mktSettings->gtm_id ?? ''));
+        $pixelEnabled = (bool) ($mktSettings->is_pixel_enabled ?? true);
+        $capiEnabled = (bool) ($mktSettings->is_capi_enabled ?? true);
+        $dlEnabled = (bool) ($mktSettings->is_datalayer_enabled ?? true);
+        $bizEnabled = (bool) ($mktSettings->is_bizmation_enabled ?? true)
+            && !empty($mktSettings->bizmation_token)
+            && !empty($mktSettings->bizmation_inventory_id);
+        $bizUid = \App\Services\BizmationService::getBrowserUid();
     @endphp
     <title>@hasSection('title')@yield('title') — @endif{{ $siteName }}</title>
     <link rel="icon" type="image/png" href="{{ $favicon }}">
     <link rel="stylesheet" href="{{ asset('frontend/css/tailwind.css') }}">
     <link rel="stylesheet" href="{{ asset('frontend/css/custom.css') }}?v={{ filemtime(public_path('frontend/css/custom.css')) }}">
+
+    @if($dlEnabled && $gtmId !== '')
+        <!-- Google Tag Manager -->
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+            })(window,document,'script','dataLayer',@js($gtmId));
+        </script>
+    @endif
+
     @stack('styles')
 </head>
 <body class="font-sans antialiased bg-gray-50 text-gray-900">
+
+    @if($dlEnabled && $gtmId !== '')
+        <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ urlencode($gtmId) }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    @endif
 
     @include('layouts.header.header')
 
@@ -28,6 +56,7 @@
     @include('layouts.footer.footer')
 
     <script>
+        window.dataLayer = window.dataLayer || [];
         window.STOREFRONT_CONFIG = {
             csrfToken: @json(csrf_token()),
             searchUrl: @json(route('products.search-api')),
@@ -35,9 +64,20 @@
             checkoutUrl: @json(route('checkout')),
             shopUrl: @json(route('shop')),
             orderStoreUrl: @json(route('order.store')),
-            couponApplyUrl: @json(route('coupon.apply'))
+            couponApplyUrl: @json(route('coupon.apply')),
+            marketing: {
+                pixelId: @json($pixelId),
+                pixelEnabled: @json($pixelEnabled),
+                capiEnabled: @json($capiEnabled),
+                dlEnabled: @json($dlEnabled),
+                bizEnabled: @json($bizEnabled),
+                bizUid: @json($bizUid),
+                capiUrl: @json(route('meta.capi.track')),
+                bizFailedUrl: @json(route('bizmation.failed.order'))
+            }
         };
     </script>
+    @stack('tracking')
     <script src="{{ asset('frontend/js/storefront.js') }}?v={{ filemtime(public_path('frontend/js/storefront.js')) }}"></script>
     @stack('scripts')
 </body>

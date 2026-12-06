@@ -93,5 +93,9 @@
   @endcan
   @can('manage-company-settings')
     <a href="{{ route('admin.settings.sms') }}" class="{{ request()->routeIs('admin.settings.sms') ? 'active' : '' }}"><i class="bi bi-chat-left-text"></i> SMS Settings</a>
+    <a href="{{ route('admin.marketing.settings') }}" class="{{ request()->routeIs('admin.marketing.settings*') ? 'active' : '' }}"><i class="bi bi-bullseye"></i> Meta Pixel &amp; CAPI</a>
   @endcan
+  @canany(['view-reports', 'manage-company-settings'])
+    <a href="{{ route('admin.marketing-data') }}" class="{{ request()->routeIs('admin.marketing-data') ? 'active' : '' }}"><i class="bi bi-megaphone"></i> Campaign Data (UTM)</a>
+  @endcanany
 </div>

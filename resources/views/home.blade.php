@@ -219,3 +219,12 @@
 
 </div>
 @endsection
+
+@push('tracking')
+<script>
+    window.MARVIQUE_PAGE_TRACKING = {
+        page: 'home',
+        pvEventId: @json('pv_home_' . uniqid() . '_' . time())
+    };
+</script>
+@endpush

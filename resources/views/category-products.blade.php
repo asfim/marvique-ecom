@@ -206,3 +206,31 @@
 
 </div>
 @endsection
+
+@push('tracking')
+@php
+    $catContentIds = [];
+    $catDlItems = [];
+    foreach ($products as $idx => $pItem) {
+        $pId = (string) ($pItem->sku ?: $pItem->id);
+        $catContentIds[] = $pId;
+        $catDlItems[] = [
+            'item_id' => $pId,
+            'item_name' => $pItem->name,
+            'item_category' => $category->name,
+            'price' => (float) $pItem->effective_price,
+            'index' => $idx + 1,
+        ];
+    }
+@endphp
+<script>
+    window.MARVIQUE_PAGE_TRACKING = {
+        page: 'category',
+        pvEventId: @json('pv_cat_' . $category->id . '_' . time()),
+        listEventId: @json('vcat_' . $category->id . '_' . time()),
+        listName: @json($category->name),
+        contentIds: @json($catContentIds),
+        dlItems: @json($catDlItems)
+    };
+</script>
+@endpush

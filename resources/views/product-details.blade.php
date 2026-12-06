@@ -407,3 +407,19 @@
     @endif
 </div>
 @endsection
+
+@push('tracking')
+<script>
+    window.MARVIQUE_PAGE_TRACKING = {
+        page: 'product',
+        pvEventId: @json('pv_' . uniqid() . '_' . time()),
+        vcEventId: @json('vc_' . $product->id . '_' . uniqid()),
+        product: {
+            id: @json((string) ($product->sku ?: $product->id)),
+            name: @json($product->name),
+            category: @json($categoryName),
+            price: Number({{ (float) $effectivePrice }})
+        }
+    };
+</script>
+@endpush

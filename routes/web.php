@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\CompanySettingController as AdminCompanySettingCo
 use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\CourierSettingController;
 use App\Http\Controllers\Admin\HomepageSettingController as AdminHomepageSettingController;
+use App\Http\Controllers\Admin\MarketingDataController;
+use App\Http\Controllers\Admin\MarketingSettingController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PaymentSettingController;
@@ -30,6 +32,7 @@ use App\Http\Controllers\Frontend\CustomerOrderController;
 use App\Http\Controllers\Frontend\DashboardController as UserDashboardController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\LandingPageController;
+use App\Http\Controllers\Frontend\MarketingTrackingController;
 use App\Http\Controllers\Frontend\OrderController;
 use App\Http\Controllers\Frontend\PageController as FrontendPageController;
 use App\Http\Controllers\Frontend\ReviewController;
@@ -67,6 +70,18 @@ Route::controller(SslcommerzController::class)
         Route::post('ipn', 'ipn')->name('ipn');
     });
 Route::post('/product/{product}/review', [ReviewController::class, 'store'])->name('product.review.store');
+
+/* ========== Meta CAPI & BizMation Real-Time Tracking ========== */
+Route::post('/meta-capi/track', [MarketingTrackingController::class, 'trackMetaCapi'])
+    ->withoutMiddleware([
+        \Illuminate\Session\Middleware\StartSession::class,
+        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    ])
+    ->name('meta.capi.track');
+
+Route::post('/bizmation/failed-order', [MarketingTrackingController::class, 'trackBizmationFailedOrder'])
+    ->name('bizmation.failed.order');
 
 /* ========== Frontend (User) ========== */
 Route::prefix('account')->name('user.')->group(function () {
@@ -113,6 +128,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('settings/payment', [PaymentSettingController::class, 'update'])->name('settings.payment.update');
             Route::get('settings/sms', [SmsSettingController::class, 'index'])->name('settings.sms');
             Route::post('settings/sms', [SmsSettingController::class, 'update'])->name('settings.sms.update');
+            Route::get('marketing-settings', [MarketingSettingController::class, 'index'])->name('marketing.settings');
+            Route::post('marketing-settings', [MarketingSettingController::class, 'update'])->name('marketing.settings.update');
+            Route::post('marketing-settings/test-capi', [MarketingSettingController::class, 'testMetaCapi'])->name('marketing.settings.test-capi');
+            Route::post('marketing-settings/test-bizmation', [MarketingSettingController::class, 'testBizmation'])->name('marketing.settings.test-bizmation');
+        });
+
+        Route::middleware('permission:view-reports|manage-company-settings,admin')->group(function () {
+            Route::get('marketing-data', [MarketingDataController::class, 'index'])->name('marketing-data');
         });
 
         Route::middleware('permission:view-brands|create-brands|edit-brands|delete-brands,admin')->group(function () {

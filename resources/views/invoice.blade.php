@@ -95,3 +95,84 @@
 
 </div>
 @endsection
+
+@push('tracking')
+@php
+    $rawName = trim((string) ($order->customer_name ?? ''));
+    $nameParts = preg_split('/\s+/', strtolower($rawName), 2);
+    $firstName = $nameParts[0] ?? '';
+    $lastName = $nameParts[1] ?? '';
+    $rawPhone = trim((string) ($order->customer_phone ?? ''));
+    $normalizedPhone = \App\Services\MetaCapiService::normalizeBdPhone($rawPhone) ?? $rawPhone;
+    $customerEmail = strtolower(trim((string) (auth()->user()?->email ?? '')));
+    $customerCity = $order->shipping_method === 'inside_dhaka' ? 'dhaka' : 'outside dhaka';
+    $externalId = auth()->check() ? 'user_' . auth()->id() : ('guest_' . ($normalizedPhone ?: $order->invoice_no));
+
+    \App\Services\MetaCapiService::rememberGuestCustomer([
+        'name' => $rawName,
+        'phone' => $normalizedPhone,
+        'email' => $customerEmail,
+        'city' => $customerCity,
+    ]);
+
+    $metaContentIds = [];
+    $metaContents = [];
+    $dlItems = [];
+    $productNames = [];
+    $totalQty = 0;
+
+    foreach ($order->items as $item) {
+        $itemId = (string) ($item->product_id ?? $item->id);
+        $itemQty = max(1, (int) ($item->quantity ?? 1));
+        $unitPrice = (float) ($item->price ?? 0);
+        $itemName = (string) ($item->product_name ?? 'Product');
+
+        $metaContentIds[] = $itemId;
+        $productNames[] = $itemName;
+        $metaContents[] = [
+            'id' => $itemId,
+            'quantity' => $itemQty,
+            'item_price' => round($unitPrice, 2),
+        ];
+        $dlItems[] = [
+            'item_id' => $itemId,
+            'item_name' => $itemName,
+            'price' => round($unitPrice, 2),
+            'quantity' => $itemQty,
+        ];
+        $totalQty += $itemQty;
+    }
+
+    $metaContentIds = array_values(array_unique($metaContentIds));
+@endphp
+<script>
+    window.MARVIQUE_PAGE_TRACKING = {
+        page: 'order_success',
+        pvEventId: @json('pv_ty_' . $order->invoice_no . '_' . time()),
+        purchaseEventId: @json('pur_' . $order->invoice_no),
+        customerInfo: {
+            name: @json($rawName),
+            fn: @json($firstName),
+            ln: @json($lastName),
+            phone: @json($normalizedPhone),
+            email: @json($customerEmail),
+            city: @json($customerCity),
+            address: @json((string) ($order->customer_address ?? '')),
+            country: 'bd',
+            external_id: @json($externalId)
+        },
+        orderData: {
+            orderNumber: @json((string) $order->invoice_no),
+            value: Number({{ (float) $order->total }}),
+            shipping: Number({{ (float) $order->shipping_cost }}),
+            currency: 'BDT',
+            contentName: @json(implode(', ', $productNames)),
+            contentIds: @json($metaContentIds),
+            contents: @json($metaContents),
+            dlItems: @json($dlItems),
+            numItems: Number({{ $totalQty }}),
+            paymentMethod: @json((string) ($order->payment_method ?? 'cod'))
+        }
+    };
+</script>
+@endpush

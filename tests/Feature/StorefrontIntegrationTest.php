@@ -251,6 +251,52 @@ test('super admin, admin, and customer can all log in from /account/login', func
     ])->assertSessionHasErrors('email');
 });
 
+test('admin dashboard renders full executive summary cleanly', function () {
+    $this->seed(RolePermissionSeeder::class);
+
+    $admin = Admin::create([
+        'email' => 'dashadmin@example.com',
+        'password' => bcrypt('password123'),
+    ]);
+    $admin->assignRole('Super Admin');
+
+    $order = Order::create([
+        'invoice_no' => 'ORD-DASH001',
+        'customer_name' => 'Dashboard Buyer',
+        'customer_phone' => '01700000001',
+        'customer_address' => 'Dhanmondi, Dhaka',
+        'shipping_method' => 'inside_dhaka',
+        'shipping_cost' => 0,
+        'payment_method' => 'cod',
+        'payment_status' => 'pending',
+        'order_status' => 'pending',
+        'subtotal' => 1599,
+        'tax' => 0,
+        'total' => 1599,
+        'utm_source' => 'fb',
+    ]);
+
+    $order->items()->create([
+        'product_id' => $this->product->id,
+        'product_name' => $this->product->name,
+        'price' => 1599,
+        'original_price' => 1899,
+        'quantity' => 2,
+        'line_total' => 3198,
+    ]);
+
+    $this->actingAs($admin, 'admin')
+        ->get(route('admin.dashboard'))
+        ->assertSuccessful()
+        ->assertSee('Executive Summary')
+        ->assertSee('Order Pipeline Summary')
+        ->assertSee('14-Day Sales')
+        ->assertSee('Recent Orders')
+        ->assertSee('ORD-DASH001')
+        ->assertSee('Top Selling Products')
+        ->assertSee('Order Sources (UTM)');
+});
+
 test('admin login route redirects to unified /account/login page', function () {
     $this->get(route('admin.login'))
         ->assertRedirect(route('user.login'));

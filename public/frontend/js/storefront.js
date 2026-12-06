@@ -16,6 +16,370 @@
 
     const CART_STORAGE_KEY = 'marvique_cart_v1';
     const UTM_STORAGE_KEY = 'marvique_utm_v1';
+    const MKT = CFG.marketing || {};
+
+    // ------------------------------------------
+    // 0. Real-Time Meta Pixel + CAPI + DataLayer + BizMation Engine
+    // ------------------------------------------
+    function getCookie(name) {
+        const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+        return match ? decodeURIComponent(match[2]) : null;
+    }
+
+    function ensureFbc() {
+        const params = new URLSearchParams(window.location.search);
+        const fbclid = params.get('fbclid');
+        if (fbclid && !getCookie('_fbc')) {
+            const val = 'fb.1.' + Date.now() + '.' + fbclid;
+            document.cookie = '_fbc=' + val + '; path=/; max-age=' + 90 * 86400 + '; SameSite=Lax';
+            return val;
+        }
+        return getCookie('_fbc');
+    }
+
+    function normalizeBdPhone11(raw) {
+        const banglaMap = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
+        const ascii = String(raw || '').replace(/[০-৯]/g, (m) => banglaMap[m] || m);
+        let digits = ascii.replace(/\D/g, '');
+        if (digits.startsWith('008801') && digits.length === 15) {
+            digits = digits.substring(4);
+        } else if (digits.startsWith('88001') && digits.length === 14) {
+            digits = digits.substring(3);
+        } else if (digits.startsWith('8801') && digits.length === 13) {
+            digits = digits.substring(2);
+        } else if (digits.startsWith('1') && digits.length === 10) {
+            digits = '0' + digits;
+        }
+        return /^01[3-9]\d{8}$/.test(digits) ? digits : null;
+    }
+
+    function initMetaPixel(advancedMatching) {
+        if (!MKT.pixelEnabled || !MKT.pixelId) return;
+        if (typeof window.fbq === 'undefined') {
+            !(function (f, b, e, v, n, t, s) {
+                if (f.fbq) return;
+                n = f.fbq = function () {
+                    n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+                };
+                if (!f._fbq) f._fbq = n;
+                n.push = n;
+                n.loaded = !0;
+                n.version = '2.0';
+                n.queue = [];
+                t = b.createElement(e);
+                t.async = !0;
+                t.src = v;
+                s = b.getElementsByTagName(e)[0];
+                s.parentNode.insertBefore(t, s);
+            })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+        }
+        if (advancedMatching) {
+            window.fbq('init', MKT.pixelId, advancedMatching);
+        } else if (!window.__marviquePixelInited) {
+            window.__marviquePixelInited = true;
+            window.fbq('init', MKT.pixelId);
+        }
+    }
+
+    function trackEvent(eventName, eventId, customData, options) {
+        const opts = options || {};
+        const isCustom = Boolean(opts.isCustom);
+        const dlEventName = opts.dlEventName || null;
+        const dlEcommerce = opts.dlEcommerce || null;
+        const customerData = opts.customerData || {};
+        const dlUserData = opts.dlUserData || null;
+
+        if (MKT.pixelEnabled && MKT.pixelId && typeof window.fbq === 'function') {
+            window.fbq(isCustom ? 'trackCustom' : 'track', eventName, customData || {}, { eventID: eventId });
+        }
+
+        if (MKT.dlEnabled && dlEventName) {
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({ ecommerce: null });
+            const dlPayload = {
+                event: dlEventName,
+                event_id: eventId,
+                ecommerce: dlEcommerce,
+            };
+            if (dlUserData) {
+                dlPayload.user_data = dlUserData;
+            }
+            window.dataLayer.push(dlPayload);
+        }
+
+        if (MKT.capiEnabled && MKT.capiUrl && MKT.pixelId) {
+            fetch(MKT.capiUrl, {
+                method: 'POST',
+                keepalive: true,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': CFG.csrfToken,
+                    Accept: 'application/json',
+                },
+                body: JSON.stringify({
+                    event_name: eventName,
+                    event_id: eventId,
+                    custom_data: customData || {},
+                    customer_data: customerData,
+                    fbp: getCookie('_fbp'),
+                    fbc: ensureFbc(),
+                    source_url: window.location.href,
+                }),
+            }).catch(() => {});
+        }
+    }
+
+    function trackAddToCart(itemId, itemName, itemCategory, unitPrice, qty) {
+        const price = Number(unitPrice || 0);
+        const quantity = Math.max(1, Number(qty || 1));
+        const totalVal = Number((price * quantity).toFixed(2));
+        const atcId = 'atc_' + itemId + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+
+        trackEvent(
+            'AddToCart',
+            atcId,
+            {
+                content_name: itemName,
+                content_category: itemCategory || 'Menswear',
+                content_ids: [String(itemId)],
+                content_type: 'product',
+                contents: [{ id: String(itemId), quantity: quantity, item_price: price }],
+                value: totalVal,
+                currency: 'BDT',
+                num_items: quantity,
+            },
+            {
+                dlEventName: 'add_to_cart',
+                dlEcommerce: {
+                    currency: 'BDT',
+                    value: totalVal,
+                    items: [
+                        {
+                            item_id: String(itemId),
+                            item_name: itemName,
+                            item_category: itemCategory || 'Menswear',
+                            price: price,
+                            quantity: quantity,
+                        },
+                    ],
+                },
+            }
+        );
+    }
+
+    function buildCartTrackingPayload(cart) {
+        const contentIds = [];
+        const contents = [];
+        const dlItems = [];
+        let value = 0;
+        let numItems = 0;
+
+        cart.forEach((item) => {
+            const id = String(item.id);
+            const qty = Math.max(1, Number(item.quantity || 1));
+            const price = Number(item.price || 0);
+            if (!contentIds.includes(id)) contentIds.push(id);
+            contents.push({ id: id, quantity: qty, item_price: price });
+            dlItems.push({ item_id: id, item_name: item.name, price: price, quantity: qty });
+            value += price * qty;
+            numItems += qty;
+        });
+
+        return { contentIds, contents, dlItems, value: Number(value.toFixed(2)), numItems };
+    }
+
+    function initPageMarketingTracking() {
+        const pageData = window.MARVIQUE_PAGE_TRACKING;
+        if (!pageData) {
+            initMetaPixel();
+            return;
+        }
+
+        if (pageData.page === 'order_success' && pageData.customerInfo) {
+            const c = pageData.customerInfo;
+            initMetaPixel({
+                ph: c.phone || undefined,
+                fn: c.fn || undefined,
+                ln: c.ln || undefined,
+                ct: c.city || undefined,
+                em: c.email || undefined,
+                country: 'bd',
+                external_id: c.external_id || undefined,
+            });
+        } else {
+            initMetaPixel();
+        }
+
+        setTimeout(() => {
+            if (pageData.page === 'home') {
+                trackEvent('PageView', pageData.pvEventId, {});
+            } else if (pageData.page === 'shop' || pageData.page === 'category') {
+                trackEvent('PageView', pageData.pvEventId, {});
+                if (pageData.contentIds && pageData.contentIds.length) {
+                    trackEvent(
+                        'ViewCategory',
+                        pageData.listEventId,
+                        {
+                            content_category: pageData.listName || 'Collection',
+                            content_ids: pageData.contentIds,
+                            content_type: 'product',
+                        },
+                        {
+                            isCustom: true,
+                            dlEventName: 'view_item_list',
+                            dlEcommerce: {
+                                item_list_name: pageData.listName || 'Collection',
+                                items: pageData.dlItems || [],
+                            },
+                        }
+                    );
+                }
+            } else if (pageData.page === 'product' && pageData.product) {
+                const p = pageData.product;
+                trackEvent('PageView', pageData.pvEventId, {});
+                trackEvent(
+                    'ViewContent',
+                    pageData.vcEventId,
+                    {
+                        content_name: p.name,
+                        content_category: p.category,
+                        content_ids: [String(p.id)],
+                        content_type: 'product',
+                        contents: [{ id: String(p.id), quantity: 1, item_price: Number(p.price) }],
+                        value: Number(p.price),
+                        currency: 'BDT',
+                    },
+                    {
+                        dlEventName: 'view_item',
+                        dlEcommerce: {
+                            currency: 'BDT',
+                            value: Number(p.price),
+                            items: [
+                                {
+                                    item_id: String(p.id),
+                                    item_name: p.name,
+                                    item_category: p.category,
+                                    price: Number(p.price),
+                                    quantity: 1,
+                                },
+                            ],
+                        },
+                    }
+                );
+            } else if (pageData.page === 'cart') {
+                trackEvent('PageView', pageData.pvEventId, {});
+                const cart = getCart();
+                if (cart.length) {
+                    const summary = buildCartTrackingPayload(cart);
+                    trackEvent(
+                        'ViewCart',
+                        pageData.vcEventId,
+                        {
+                            content_ids: summary.contentIds,
+                            content_type: 'product',
+                            contents: summary.contents,
+                            value: summary.value,
+                            currency: 'BDT',
+                            num_items: summary.numItems,
+                        },
+                        {
+                            isCustom: true,
+                            dlEventName: 'view_cart',
+                            dlEcommerce: {
+                                currency: 'BDT',
+                                value: summary.value,
+                                items: summary.dlItems,
+                            },
+                        }
+                    );
+                }
+            } else if (pageData.page === 'checkout') {
+                trackEvent('PageView', pageData.pvEventId, {});
+                const cart = getCart();
+                if (cart.length) {
+                    const summary = buildCartTrackingPayload(cart);
+                    trackEvent(
+                        'InitiateCheckout',
+                        pageData.icEventId,
+                        {
+                            content_ids: summary.contentIds,
+                            content_type: 'product',
+                            contents: summary.contents,
+                            value: summary.value,
+                            currency: 'BDT',
+                            num_items: summary.numItems,
+                        },
+                        {
+                            dlEventName: 'begin_checkout',
+                            dlEcommerce: {
+                                currency: 'BDT',
+                                value: summary.value,
+                                items: summary.dlItems,
+                            },
+                        }
+                    );
+                }
+            } else if (pageData.page === 'order_success' && pageData.orderData) {
+                const o = pageData.orderData;
+                const c = pageData.customerInfo || {};
+                trackEvent('PageView', pageData.pvEventId, {}, { customerData: c });
+
+                const storageKey = 'marvique_purchased_' + o.orderNumber;
+                let alreadyTracked = false;
+                try {
+                    alreadyTracked = localStorage.getItem(storageKey) === '1';
+                } catch (e) {}
+                if (alreadyTracked) return;
+                try {
+                    localStorage.setItem(storageKey, '1');
+                } catch (e) {}
+
+                trackEvent(
+                    'Purchase',
+                    pageData.purchaseEventId,
+                    {
+                        order_id: o.orderNumber,
+                        content_name: o.contentName,
+                        content_ids: o.contentIds,
+                        content_type: 'product',
+                        contents: o.contents,
+                        value: Number(o.value),
+                        currency: 'BDT',
+                        num_items: Number(o.numItems),
+                    },
+                    {
+                        customerData: {
+                            name: c.name,
+                            phone: c.phone,
+                            email: c.email,
+                            city: c.city,
+                        },
+                        dlEventName: 'purchase',
+                        dlUserData: {
+                            customer_name: c.name,
+                            first_name: c.fn,
+                            last_name: c.ln,
+                            phone_number: c.phone,
+                            email: c.email,
+                            address: {
+                                street: c.address,
+                                city: c.city,
+                                country: 'BD',
+                            },
+                        },
+                        dlEcommerce: {
+                            transaction_id: o.orderNumber,
+                            value: Number(o.value),
+                            shipping: Number(o.shipping),
+                            currency: 'BDT',
+                            payment_type: o.paymentMethod,
+                            items: o.dlItems,
+                        },
+                    }
+                );
+            }
+        }, 300);
+    }
 
     function formatBdt(amount) {
         return '৳' + Number(amount || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
@@ -233,6 +597,7 @@
                     freeShipping: btn.dataset.freeShipping === 'true',
                 };
                 addToCartItem(item, false);
+                trackAddToCart(item.id, item.name, btn.dataset.productCategory || 'Menswear', item.price, 1);
                 showToast('Added to bag: ' + item.name);
             });
         });
@@ -677,7 +1042,10 @@
             btn.addEventListener('click', () => {
                 const attrs = validateAndGetVariations();
                 if (attrs === null) return;
-                addToCartItem(buildCurrentItem(attrs), false);
+                const item = buildCurrentItem(attrs);
+                addToCartItem(item, false);
+                const pdTrack = window.MARVIQUE_PAGE_TRACKING?.product;
+                trackAddToCart(pdTrack?.id || item.id, item.name, pdTrack?.category || 'Menswear', item.price, item.quantity);
                 if (successBox) successBox.classList.remove('hidden');
                 showToast('Added to bag');
             });
@@ -687,7 +1055,10 @@
             btn.addEventListener('click', () => {
                 const attrs = validateAndGetVariations();
                 if (attrs === null) return;
-                addToCartItem(buildCurrentItem(attrs), true);
+                const item = buildCurrentItem(attrs);
+                addToCartItem(item, true);
+                const pdTrack = window.MARVIQUE_PAGE_TRACKING?.product;
+                trackAddToCart(pdTrack?.id || item.id, item.name, pdTrack?.category || 'Menswear', item.price, item.quantity);
                 window.location.href = CFG.checkoutUrl;
             });
         });
@@ -786,6 +1157,7 @@
                     if (updated[i]) {
                         updated[i].quantity += 1;
                         saveCart(updated);
+                        trackAddToCart(updated[i].id, updated[i].name, 'Menswear', updated[i].price, 1);
                         renderCart();
                     }
                 });
@@ -795,6 +1167,26 @@
                 b.addEventListener('click', () => {
                     const i = Number(b.dataset.cartRemove);
                     const updated = getCart();
+                    const removed = updated[i];
+                    if (removed && MKT.dlEnabled) {
+                        window.dataLayer = window.dataLayer || [];
+                        window.dataLayer.push({ ecommerce: null });
+                        window.dataLayer.push({
+                            event: 'remove_from_cart',
+                            ecommerce: {
+                                currency: 'BDT',
+                                value: Number((Number(removed.price) * Number(removed.quantity)).toFixed(2)),
+                                items: [
+                                    {
+                                        item_id: String(removed.id),
+                                        item_name: removed.name,
+                                        price: Number(removed.price),
+                                        quantity: Number(removed.quantity),
+                                    },
+                                ],
+                            },
+                        });
+                    }
                     updated.splice(i, 1);
                     saveCart(updated);
                     renderCart();
@@ -903,9 +1295,106 @@
         }
 
         if (citySelect) {
-            citySelect.addEventListener('change', updateTotals);
+            citySelect.addEventListener('change', () => {
+                updateTotals();
+                syncCheckoutGuestAndBizmation();
+            });
         }
         updateTotals();
+
+        // Real-Time Guest Phone -> Meta AddPaymentInfo + BizMation Failed/Incomplete Order Sync
+        let submittingFinalOrder = false;
+        let lastBizmationSig = null;
+        let guestPhoneTracked = false;
+        let syncDebounce = null;
+
+        function syncCheckoutGuestAndBizmation() {
+            const nameInput = document.getElementById('chk_guest_name');
+            const phoneInput = document.getElementById('chk_guest_phone');
+            const addressInput = document.getElementById('chk_guest_address');
+            if (!phoneInput) return;
+
+            const normalizedPhone = normalizeBdPhone11(phoneInput.value);
+            if (!normalizedPhone) return;
+
+            const city = citySelect ? citySelect.value : 'Dhaka';
+            const { shipping } = updateTotals();
+            const guest = {
+                name: nameInput ? nameInput.value.trim() : '',
+                phone: normalizedPhone,
+                city: city,
+                address: addressInput ? addressInput.value.trim() : '',
+            };
+
+            if (!guestPhoneTracked) {
+                guestPhoneTracked = true;
+                const summary = buildCartTrackingPayload(cart);
+                const apiEventId = 'api_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                trackEvent(
+                    'AddPaymentInfo',
+                    apiEventId,
+                    {
+                        content_ids: summary.contentIds,
+                        content_type: 'product',
+                        contents: summary.contents,
+                        value: summary.value,
+                        currency: 'BDT',
+                        num_items: summary.numItems,
+                    },
+                    {
+                        customerData: guest,
+                        dlEventName: 'add_shipping_info',
+                        dlUserData: guest,
+                        dlEcommerce: {
+                            currency: 'BDT',
+                            value: summary.value,
+                            shipping_tier: city,
+                            items: summary.dlItems,
+                        },
+                    }
+                );
+            }
+
+            if (MKT.bizEnabled && MKT.bizFailedUrl && !submittingFinalOrder) {
+                const sig = [normalizedPhone, guest.name, guest.city, guest.address, shipping].join('|');
+                if (lastBizmationSig === sig) return;
+                lastBizmationSig = sig;
+
+                fetch(MKT.bizFailedUrl, {
+                    method: 'POST',
+                    keepalive: true,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': CFG.csrfToken,
+                        Accept: 'application/json',
+                    },
+                    body: JSON.stringify({
+                        uid: MKT.bizUid,
+                        name: guest.name,
+                        phone: normalizedPhone,
+                        city: guest.city,
+                        address: guest.address,
+                        shipping_charge: shipping,
+                        items: cart.map((item) => ({
+                            name: item.name,
+                            price: Number(item.price),
+                            quantity: Number(item.quantity),
+                            attributes: item.attributes || {},
+                        })),
+                    }),
+                }).catch(() => {});
+            }
+        }
+
+        ['chk_guest_name', 'chk_guest_phone', 'chk_guest_address'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('blur', syncCheckoutGuestAndBizmation);
+            el.addEventListener('input', () => {
+                clearTimeout(syncDebounce);
+                syncDebounce = setTimeout(syncCheckoutGuestAndBizmation, 600);
+            });
+        });
 
         // Coupon Apply
         if (applyCouponBtn && couponInput) {
@@ -965,7 +1454,7 @@
             const notesInput = document.getElementById('chk_order_notes');
             const paymentInput = form.querySelector('input[name="payment_method"]:checked');
 
-            const cleanPhone = phoneInput.value.replace(/\D/g, '');
+            const cleanPhone = normalizeBdPhone11(phoneInput.value) || phoneInput.value.replace(/\D/g, '');
             const checks = [
                 { el: nameInput, errId: 'err-name', valid: nameInput.value.trim().length >= 2, msg: 'Full name is required.' },
                 { el: phoneInput, errId: 'err-phone', valid: /^01[3-9]\d{8}$/.test(cleanPhone), msg: 'Please enter a valid 11-digit BD phone number (01XXXXXXXXX).' },
@@ -997,6 +1486,7 @@
                 return;
             }
 
+            submittingFinalOrder = true;
             const { shipping, total } = updateTotals();
             const cityVal = citySelect ? citySelect.value : 'Dhaka';
             const shippingMethod = cityVal === 'Dhaka' ? 'inside_dhaka' : 'outside_dhaka';
@@ -1080,6 +1570,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         captureUtmParams();
         updateCartBadges();
+        initPageMarketingTracking();
         initNavbar();
         initHomePage();
         initCatalogFilters();
