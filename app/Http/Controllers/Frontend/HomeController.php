@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Frontend;
 
+use App\Http\Controllers\Admin\HomepageSettingController;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\HomepageSetting;
@@ -55,6 +56,23 @@ class HomeController extends Controller
     public function index(): View|JsonResponse
     {
         $heroBanners = HomepageSetting::get('hero_banners', []);
+        $heroConfig = HomepageSettingController::heroConfig();
+        $heroSlides = [];
+        if (is_array($heroBanners)) {
+            foreach ($heroBanners as $bannerPath) {
+                if (is_string($bannerPath) && trim($bannerPath) !== '') {
+                    $heroSlides[] = str_starts_with($bannerPath, 'http://') || str_starts_with($bannerPath, 'https://')
+                        ? $bannerPath
+                        : asset('storage/'.ltrim($bannerPath, '/'));
+                }
+            }
+        }
+        if ($heroSlides === []) {
+            $heroSlides = [
+                asset('frontend/images/hero-hoodie.png'),
+                asset('frontend/images/hero-hoodie-2.png'),
+            ];
+        }
         $bestSellingBanners = HomepageSetting::get('best_selling_banners', []);
         $discountedProductsBanner = HomepageSetting::get('discounted_products_banner', []);
         $maxDiscountPercent = 0;
@@ -207,6 +225,8 @@ class HomeController extends Controller
 
         return view('home', compact(
             'heroBanners',
+            'heroConfig',
+            'heroSlides',
             'hotCategories',
             'trendingCategories',
             'featuredProducts',

@@ -808,6 +808,154 @@
                 showToast('Welcome to The Gentleman\'s Club!');
             });
         }
+
+        // Dynamic N-Slide Hero Scroll-Stepping Showcase
+        // Scroll down steps through slide 0 -> 1 -> ... -> N-1, then next scroll releases page normally.
+        const heroSection = document.getElementById('mv-hero-section');
+        const heroSlides = Array.from(document.querySelectorAll('#mv-hero-deck [data-hero-slide]'));
+        const lookDots = Array.from(document.querySelectorAll('[data-hero-look]'));
+        const scrollHintEl = document.getElementById('mv-hero-scroll-hint');
+
+        if (heroSection && heroSlides.length > 1) {
+            const totalSlides = heroSlides.length;
+            let currentIndex = 0;
+            let cooldownUntil = 0;
+            const STEP_COOLDOWN_MS = 620;
+
+            const updateHeroSlides = (targetIdx) => {
+                currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIdx));
+
+                heroSlides.forEach((slideEl, idx) => {
+                    slideEl.classList.remove('is-current', 'is-next', 'is-prev', 'is-hidden-right', 'is-hidden-left');
+                    if (idx === currentIndex) {
+                        slideEl.classList.add('is-current');
+                    } else if (idx === currentIndex + 1) {
+                        slideEl.classList.add('is-next');
+                    } else if (idx === currentIndex - 1) {
+                        slideEl.classList.add('is-prev');
+                    } else if (idx > currentIndex + 1) {
+                        slideEl.classList.add('is-hidden-right');
+                    } else {
+                        slideEl.classList.add('is-hidden-left');
+                    }
+                });
+
+                lookDots.forEach((dot) => {
+                    dot.classList.toggle('is-active', Number(dot.dataset.heroLook) === currentIndex);
+                });
+
+                if (scrollHintEl) {
+                    scrollHintEl.textContent = currentIndex < totalSlides - 1 ? 'Scroll ↓' : 'Next ↓';
+                }
+            };
+
+            const isHeroPinnedAtTop = () => {
+                const rect = heroSection.getBoundingClientRect();
+                return window.scrollY <= 24 && rect.top >= -30 && rect.bottom > 220;
+            };
+
+            // Mouse wheel / trackpad step-by-step scroll handler
+            window.addEventListener(
+                'wheel',
+                (e) => {
+                    if (!isHeroPinnedAtTop()) return;
+                    if (Math.abs(e.deltaY) < 6) return;
+
+                    const now = Date.now();
+                    const goingDown = e.deltaY > 0;
+                    const goingUp = e.deltaY < 0;
+
+                    if (goingDown) {
+                        if (now < cooldownUntil) {
+                            // Absorb trackpad inertia right after stepping a slide so it never skips ahead
+                            e.preventDefault();
+                            return;
+                        }
+                        if (currentIndex < totalSlides - 1) {
+                            e.preventDefault();
+                            updateHeroSlides(currentIndex + 1);
+                            cooldownUntil = now + STEP_COOLDOWN_MS;
+                        }
+                        // When already on the last slide and cooldown passed: allow normal downward page scroll!
+                    } else if (goingUp) {
+                        if (now < cooldownUntil) {
+                            e.preventDefault();
+                            return;
+                        }
+                        if (currentIndex > 0) {
+                            e.preventDefault();
+                            updateHeroSlides(currentIndex - 1);
+                            cooldownUntil = now + STEP_COOLDOWN_MS;
+                        }
+                    }
+                },
+                { passive: false }
+            );
+
+            // Mobile touch swipe step-by-step handler on Hero
+            let touchStartY = null;
+            heroSection.addEventListener(
+                'touchstart',
+                (e) => {
+                    if (e.touches && e.touches.length === 1) {
+                        touchStartY = e.touches[0].clientY;
+                    }
+                },
+                { passive: true }
+            );
+
+            heroSection.addEventListener(
+                'touchmove',
+                (e) => {
+                    if (touchStartY === null || !isHeroPinnedAtTop()) return;
+                    const dy = touchStartY - e.touches[0].clientY;
+                    if (Math.abs(dy) < 28) return;
+
+                    const now = Date.now();
+                    if (dy > 0 && currentIndex < totalSlides - 1) {
+                        e.preventDefault();
+                        if (now >= cooldownUntil) {
+                            updateHeroSlides(currentIndex + 1);
+                            cooldownUntil = now + STEP_COOLDOWN_MS;
+                            touchStartY = e.touches[0].clientY;
+                        }
+                    } else if (dy < 0 && currentIndex > 0) {
+                        e.preventDefault();
+                        if (now >= cooldownUntil) {
+                            updateHeroSlides(currentIndex - 1);
+                            cooldownUntil = now + STEP_COOLDOWN_MS;
+                            touchStartY = e.touches[0].clientY;
+                        }
+                    }
+                },
+                { passive: false }
+            );
+
+            heroSection.addEventListener(
+                'touchend',
+                () => {
+                    touchStartY = null;
+                },
+                { passive: true }
+            );
+
+            // Clicking peeking slide or look switcher dot
+            heroSlides.forEach((slideEl, idx) => {
+                slideEl.addEventListener('click', () => {
+                    if (idx !== currentIndex) {
+                        updateHeroSlides(idx);
+                    }
+                });
+            });
+
+            lookDots.forEach((dot) => {
+                dot.addEventListener('click', () => {
+                    updateHeroSlides(Number(dot.dataset.heroLook));
+                });
+            });
+
+            updateHeroSlides(0);
+        }
     }
 
     // ------------------------------------------

@@ -3,11 +3,14 @@
 use App\Models\Admin;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\HomepageSetting;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->withoutMiddleware(ValidateCsrfToken::class);
@@ -331,4 +334,41 @@ test('registration from /account/register creates a customer account only', func
     expect($user)->not->toBeNull()
         ->and($user->hasRole('Customer'))->toBeTrue();
     expect(Admin::where('email', 'newcustomer@example.com')->exists())->toBeFalse();
+});
+
+test('admin homepage settings provides auto hero background adaptation and publishes uploaded slides to home', function () {
+    $this->seed(RolePermissionSeeder::class);
+    Storage::fake('public');
+
+    $admin = Admin::create([
+        'email' => 'heroadmin@example.com',
+        'password' => bcrypt('password123'),
+    ]);
+    $admin->assignRole('Super Admin');
+
+    $this->actingAs($admin, 'admin')
+        ->get(route('admin.settings.homepage'))
+        ->assertSuccessful()
+        ->assertSee('heroBgModeSelect', false)
+        ->assertSee('bgToleranceSlider', false)
+        ->assertSee('heroProcessedPreviewWrap', false)
+        ->assertSee('hero-stage.jpg', false);
+
+    $tinyPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=');
+    $file = UploadedFile::fake()->createWithContent('hoodie-cutout.png', $tinyPng);
+
+    $this->actingAs($admin, 'admin')
+        ->post(route('admin.settings.homepage.update', 'hero_banners'), [
+            'images' => [$file],
+        ])
+        ->assertRedirect(route('admin.settings.homepage', ['tab' => 'hero_banners']));
+
+    $saved = HomepageSetting::get('hero_banners', []);
+    expect($saved)->toBeArray()->toHaveCount(1);
+    Storage::disk('public')->assertExists($saved[0]);
+
+    $this->get(route('home'))
+        ->assertSuccessful()
+        ->assertSee($saved[0], false)
+        ->assertSee('data-hero-count="1"', false);
 });

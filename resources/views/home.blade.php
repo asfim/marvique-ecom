@@ -5,8 +5,8 @@
 @section('content')
 <div class="bg-[#FAF9F6] min-h-screen font-sans">
 
-    <!-- 1. HERO SECTION -->
-    <section class="mv-hero">
+    <!-- 1. DYNAMIC HERO SECTION (Scroll-Stepping N-Product Showcase) -->
+    <section class="mv-hero" id="mv-hero-section" data-hero-count="{{ count($heroSlides) }}">
         <div class="mv-hero-bg-shapes"></div>
         <div class="mv-hero-grid-overlay" aria-hidden="true"></div>
         <div class="mv-hero-sparks" aria-hidden="true">
@@ -19,32 +19,36 @@
         </div>
 
         <div class="mv-hero-inner">
-            <!-- Left Content Column -->
+            <!-- Left Content Column (100% Dynamic from Admin -> Homepage Settings) -->
             <div class="mv-hero-left">
-                <div class="mv-hero-pill">
-                    <span class="mv-hero-pill-dot"></span>
-                    <span>New Collection {{ date('Y') }}</span>
-                </div>
+                @if(!empty($heroConfig['badge_text']))
+                    <div class="mv-hero-pill">
+                        <span class="mv-hero-pill-dot"></span>
+                        <span>{{ $heroConfig['badge_text'] }}</span>
+                    </div>
+                @endif
 
                 <h1 class="mv-hero-title">
-                    <span class="mv-hero-title-top">Wear Your</span>
-                    <span class="mv-hero-title-accent">Attitude.</span>
+                    <span class="mv-hero-title-top">{{ $heroConfig['title_line_1'] ?? 'Wear Your' }}</span>
+                    <span class="mv-hero-title-accent">{{ $heroConfig['title_line_2'] ?? 'Attitude.' }}</span>
                 </h1>
 
-                <p class="mv-hero-desc">
-                    Elevate your everyday style with heavyweight oversized hoodies crafted for fearless streetwear presence. Designed for comfort, built for confidence.
-                </p>
+                @if(!empty($heroConfig['subtitle']))
+                    <p class="mv-hero-desc">{{ $heroConfig['subtitle'] }}</p>
+                @endif
 
                 <div class="mv-hero-actions">
-                    <a href="{{ route('shop') }}" class="mv-hero-btn-primary">
+                    <a href="{{ $heroConfig['primary_btn_url'] ?? route('shop') }}" class="mv-hero-btn-primary">
                         <span class="mv-hero-btn-shimmer" aria-hidden="true"></span>
-                        <span>Shop Collection</span>
+                        <span>{{ $heroConfig['primary_btn_text'] ?? 'Shop Collection' }}</span>
                         <span class="mv-hero-btn-arrow">&rarr;</span>
                     </a>
-                    <a href="#shop" class="mv-hero-btn-outline">
-                        <span>Explore More</span>
-                        <span class="mv-hero-btn-arrow">&rarr;</span>
-                    </a>
+                    @if(!empty($heroConfig['secondary_btn_text']))
+                        <a href="{{ $heroConfig['secondary_btn_url'] ?? '#shop' }}" class="mv-hero-btn-outline">
+                            <span>{{ $heroConfig['secondary_btn_text'] }}</span>
+                            <span class="mv-hero-btn-arrow">&rarr;</span>
+                        </a>
+                    @endif
                 </div>
 
                 <div class="mv-hero-trust">
@@ -55,8 +59,8 @@
                             </svg>
                         </span>
                         <div>
-                            <div class="mv-hero-trust-top">100%</div>
-                            <div class="mv-hero-trust-sub">Premium Quality</div>
+                            <div class="mv-hero-trust-top">{{ $heroConfig['trust_1_title'] ?? '100%' }}</div>
+                            <div class="mv-hero-trust-sub">{{ $heroConfig['trust_1_sub'] ?? 'Premium Quality' }}</div>
                         </div>
                     </div>
 
@@ -67,8 +71,8 @@
                             </svg>
                         </span>
                         <div>
-                            <div class="mv-hero-trust-top">Fast</div>
-                            <div class="mv-hero-trust-sub">Nationwide Delivery</div>
+                            <div class="mv-hero-trust-top">{{ $heroConfig['trust_2_title'] ?? 'Fast' }}</div>
+                            <div class="mv-hero-trust-sub">{{ $heroConfig['trust_2_sub'] ?? 'Nationwide Delivery' }}</div>
                         </div>
                     </div>
 
@@ -79,16 +83,16 @@
                             </svg>
                         </span>
                         <div>
-                            <div class="mv-hero-trust-top">Easy</div>
-                            <div class="mv-hero-trust-sub">Returns</div>
+                            <div class="mv-hero-trust-top">{{ $heroConfig['trust_3_title'] ?? 'Easy' }}</div>
+                            <div class="mv-hero-trust-sub">{{ $heroConfig['trust_3_sub'] ?? 'Returns' }}</div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Visual Showcase Column -->
+            <!-- Right Dynamic Showcase Column -->
             <div class="mv-hero-right">
-                <div class="mv-hero-stage">
+                <div class="mv-hero-stage" id="mv-hero-stage">
                     <div class="mv-hero-aura" aria-hidden="true"></div>
                     <img
                         src="{{ asset('frontend/images/hero-stage.jpg') }}"
@@ -96,25 +100,39 @@
                         class="mv-hero-stage-bg"
                     >
 
-                    <img
-                        src="{{ asset('frontend/images/hero-hoodie.png') }}"
-                        alt="Marvique Featured Streetwear Hoodie"
-                        class="mv-hero-hoodie"
-                    >
-
-                    <div class="mv-hero-float-featured">
-                        <div class="mv-hero-float-featured-inner">
-                            <span class="mv-hero-float-star">&#9733;</span>
-                            <span>Featured<br>Drop</span>
-                        </div>
+                    <!-- Dynamic Layered Product Slides (Each scroll advances to next uploaded image; last scroll releases page) -->
+                    <div class="mv-hero-hoodie-deck" id="mv-hero-deck">
+                        @foreach($heroSlides as $slideIdx => $slideUrl)
+                            <div
+                                class="mv-hero-hoodie-layer {{ $slideIdx === 0 ? 'is-current' : ($slideIdx === 1 ? 'is-next' : 'is-hidden-right') }}"
+                                data-hero-slide="{{ $slideIdx }}"
+                            >
+                                <img
+                                    src="{{ $slideUrl }}"
+                                    alt="Featured Showcase {{ $slideIdx + 1 }}"
+                                    class="mv-hero-hoodie"
+                                >
+                            </div>
+                        @endforeach
                     </div>
 
-                    <div class="mv-hero-float-spec">
-                        <div class="mv-hero-float-spec-inner">
-                            <span class="mv-hero-spec-dot"></span>
-                            <span>400 GSM Heavyweight</span>
+                    @if(!empty($heroConfig['featured_tag']))
+                        <div class="mv-hero-float-featured">
+                            <div class="mv-hero-float-featured-inner">
+                                <span class="mv-hero-float-star">&#9733;</span>
+                                <span>{!! nl2br(e(str_replace(' ', "\n", trim($heroConfig['featured_tag'])))) !!}</span>
+                            </div>
                         </div>
-                    </div>
+                    @endif
+
+                    @if(!empty($heroConfig['spec_tag']))
+                        <div class="mv-hero-float-spec">
+                            <div class="mv-hero-float-spec-inner">
+                                <span class="mv-hero-spec-dot"></span>
+                                <span>{{ $heroConfig['spec_tag'] }}</span>
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

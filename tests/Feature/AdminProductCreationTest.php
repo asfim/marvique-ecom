@@ -288,3 +288,51 @@ test('customer review submitted on product details appears in admin reviews pane
         ->assertSee('Rakib Hasan')
         ->assertSee('Awesome fabric and stitching quality!');
 });
+
+test('admin can manage dynamic hero text and multiple scroll showcase images', function () {
+    Storage::fake('public');
+
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.settings.homepage.update', 'hero_config'), [
+            'badge_text' => 'Winter Drop 2026',
+            'title_line_1' => 'Own The',
+            'title_line_2' => 'Streets.',
+            'subtitle' => 'Custom dynamic hero subtitle from admin settings.',
+            'primary_btn_text' => 'Shop Now',
+            'primary_btn_url' => '/shop',
+            'secondary_btn_text' => 'Categories',
+            'secondary_btn_url' => '/categories',
+            'featured_tag' => 'Limited Drop',
+            'spec_tag' => '450 GSM Fleece',
+            'trust_1_title' => '100%',
+            'trust_1_sub' => 'Cotton Fleece',
+            'trust_2_title' => '24H',
+            'trust_2_sub' => 'Express Dispatch',
+            'trust_3_title' => 'Easy',
+            'trust_3_sub' => '7-Day Exchange',
+        ])
+        ->assertRedirect(route('admin.settings.homepage', ['tab' => 'hero_config']))
+        ->assertSessionHas('success');
+
+    $tinyPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+    $img1 = UploadedFile::fake()->createWithContent('hoodie-1.png', $tinyPng);
+    $img2 = UploadedFile::fake()->createWithContent('hoodie-2.png', $tinyPng);
+    $img3 = UploadedFile::fake()->createWithContent('hoodie-3.png', $tinyPng);
+
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.settings.homepage.update', 'hero_banners'), [
+            'images' => [$img1, $img2, $img3],
+        ])
+        ->assertRedirect(route('admin.settings.homepage', ['tab' => 'hero_banners']))
+        ->assertSessionHas('success');
+
+    $this->get(route('home'))
+        ->assertSuccessful()
+        ->assertSee('Winter Drop 2026')
+        ->assertSee('Own The')
+        ->assertSee('Streets.')
+        ->assertSee('data-hero-count="3"', false)
+        ->assertSee('data-hero-slide="0"', false)
+        ->assertSee('data-hero-slide="1"', false)
+        ->assertSee('data-hero-slide="2"', false);
+});
