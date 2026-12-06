@@ -60,33 +60,61 @@
 </div>
 
 <!-- Metrics Cards -->
-<div class="d-flex flex-wrap gap-3 mb-4">
-  <div class="flex-grow-1" style="min-width: 220px; flex-basis: 0;">
-    <div class="stat-card h-100" style="border-left: 4px solid #0d6efd;">
-      <p class="text-uppercase tracking-wider small fw-bold text-muted">Total Revenue</p>
-      <h2 class="mt-2">৳{{ number_format($totalRevenue, 2) }}</h2>
-      <div class="small text-muted mt-1">Product subtotal sales</div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="dash-kpi-card">
+      <div class="d-flex align-items-start justify-content-between gap-2">
+        <div>
+          <div class="dash-kpi-label">Total Revenue</div>
+          <div class="dash-kpi-value">৳{{ number_format($totalRevenue, 2) }}</div>
+          <div class="dash-kpi-meta">Product subtotal sales</div>
+        </div>
+        <div class="dash-kpi-icon" style="background:#eff6ff; color:#2563eb;">
+          <i class="bi bi-cash-stack"></i>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="flex-grow-1" style="min-width: 220px; flex-basis: 0;">
-    <div class="stat-card h-100" style="border-left: 4px solid #f0ad4e;">
-      <p class="text-uppercase tracking-wider small fw-bold text-muted">Total Cost</p>
-      <h2 class="mt-2">৳{{ number_format($totalCost, 2) }}</h2>
-      <div class="small text-muted mt-1">Product buying cost</div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="dash-kpi-card">
+      <div class="d-flex align-items-start justify-content-between gap-2">
+        <div>
+          <div class="dash-kpi-label">Total Cost</div>
+          <div class="dash-kpi-value">৳{{ number_format($totalCost, 2) }}</div>
+          <div class="dash-kpi-meta">Product buying cost</div>
+        </div>
+        <div class="dash-kpi-icon" style="background:#fffbeb; color:#d97706;">
+          <i class="bi bi-wallet2"></i>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="flex-grow-1" style="min-width: 220px; flex-basis: 0;">
-    <div class="stat-card h-100" style="border-left: 4px solid #198754;">
-      <p class="text-uppercase tracking-wider small fw-bold text-muted">Net Profit</p>
-      <h2 class="mt-2 {{ $netProfit < 0 ? 'text-danger' : 'text-success' }}">৳{{ number_format($netProfit, 2) }}</h2>
-      <div class="small text-muted mt-1">Discounts: -৳{{ number_format($totalDiscount, 2) }}</div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="dash-kpi-card">
+      <div class="d-flex align-items-start justify-content-between gap-2">
+        <div>
+          <div class="dash-kpi-label">Net Profit</div>
+          <div class="dash-kpi-value {{ $netProfit < 0 ? 'text-danger' : 'text-success' }}">৳{{ number_format($netProfit, 2) }}</div>
+          <div class="dash-kpi-meta">Discounts: -৳{{ number_format($totalDiscount, 2) }}</div>
+        </div>
+        <div class="dash-kpi-icon" style="background:#ecfdf5; color:#059669;">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="flex-grow-1" style="min-width: 220px; flex-basis: 0;">
-    <div class="stat-card h-100" style="border-left: 4px solid #20c997;">
-      <p class="text-uppercase tracking-wider small fw-bold text-muted">Profit Margin</p>
-      <h2 class="mt-2">{{ number_format($profitMargin, 1) }}%</h2>
-      <div class="small text-muted mt-1">Net profit relative to sales</div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="dash-kpi-card">
+      <div class="d-flex align-items-start justify-content-between gap-2">
+        <div>
+          <div class="dash-kpi-label">Profit Margin</div>
+          <div class="dash-kpi-value">{{ number_format($profitMargin, 1) }}%</div>
+          <div class="dash-kpi-meta">Net profit relative to sales</div>
+        </div>
+        <div class="dash-kpi-icon" style="background:#f0fdfa; color:#0d9488;">
+          <i class="bi bi-percent"></i>
+        </div>
+      </div>
     </div>
   </div>
 </div>

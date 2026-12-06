@@ -79,17 +79,27 @@
       <textarea name="message_template" class="form-control" rows="4" required placeholder="Enter SMS message template">{{ old('message_template', $settings['message_template'] ?? '') }}</textarea>
       @error('message_template') <div class="text-danger small">{{ $message }}</div> @enderror
       
-      <div class="card bg-light border-0 mt-2">
-        <div class="card-body p-3">
-          <h6 class="fw-bold mb-2 small"><i class="bi bi-info-circle text-primary me-1"></i> Available Dynamic Variables</h6>
-          <div class="d-flex flex-wrap gap-2">
-            <span class="badge bg-secondary text-white"><code>{customer_name}</code> - Customer's Full Name</span>
-            <span class="badge bg-secondary text-white"><code>{invoice_no}</code> - Order Invoice Code</span>
-            <span class="badge bg-secondary text-white"><code>{total_amount}</code> - Total Paid Amount</span>
-            <span class="badge bg-secondary text-white"><code>{order_status}</code> - Order status (e.g., delivered)</span>
-          </div>
-          <div class="form-text text-muted mt-2 small">These placeholders will be dynamically replaced when sending the message.</div>
+      <div class="p-3 rounded-3 mt-2" style="background:#f8fafc; border:1px solid #e2e8f0;">
+        <h6 class="fw-bold mb-2 small text-dark"><i class="bi bi-info-circle text-primary me-1"></i> Available Dynamic Variables</h6>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill bg-white border small text-dark" style="border-color:#cbd5e1 !important; font-size:12px;">
+            <code class="px-2 py-0 rounded fw-bold" style="background:#eff6ff; color:#1d4ed8;">{customer_name}</code>
+            <span class="text-secondary">— Customer's Full Name</span>
+          </span>
+          <span class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill bg-white border small text-dark" style="border-color:#cbd5e1 !important; font-size:12px;">
+            <code class="px-2 py-0 rounded fw-bold" style="background:#eff6ff; color:#1d4ed8;">{invoice_no}</code>
+            <span class="text-secondary">— Order Invoice Code</span>
+          </span>
+          <span class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill bg-white border small text-dark" style="border-color:#cbd5e1 !important; font-size:12px;">
+            <code class="px-2 py-0 rounded fw-bold" style="background:#eff6ff; color:#1d4ed8;">{total_amount}</code>
+            <span class="text-secondary">— Total Paid Amount</span>
+          </span>
+          <span class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill bg-white border small text-dark" style="border-color:#cbd5e1 !important; font-size:12px;">
+            <code class="px-2 py-0 rounded fw-bold" style="background:#eff6ff; color:#1d4ed8;">{order_status}</code>
+            <span class="text-secondary">— Order status (e.g., delivered)</span>
+          </span>
         </div>
+        <div class="form-text text-muted mt-2 mb-0 small">These placeholders will be dynamically replaced when sending the message.</div>
       </div>
     </div>
 

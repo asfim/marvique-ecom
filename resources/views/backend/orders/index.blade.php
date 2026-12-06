@@ -75,42 +75,43 @@
     </div>
 
     <!-- Status Filter Tabs -->
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <div class="d-flex gap-2">
-            <a href="{{ route('admin.orders.index') }}"
-                class="btn btn-sm {{ !request('status') ? 'btn-dark' : 'btn-outline-secondary' }}">
-                All <span class="badge bg-secondary ms-1">{{ $statusCounts['all'] }}</span>
-            </a>
-            <a href="{{ route('admin.orders.index', ['status' => 'pending']) }}"
-                class="btn btn-sm {{ request('status') === 'pending' ? 'btn-warning' : 'btn-outline-warning' }}">
-                Pending <span class="badge bg-warning text-dark ms-1">{{ $statusCounts['pending'] }}</span>
-            </a>
-            <a href="{{ route('admin.orders.index', ['status' => 'confirmed']) }}"
-                class="btn btn-sm {{ request('status') === 'confirmed' ? 'btn-primary' : 'btn-outline-primary' }}">
-                Confirmed <span class="badge bg-primary ms-1">{{ $statusCounts['confirmed'] }}</span>
-            </a>
-            <a href="{{ route('admin.orders.index', ['status' => 'delivered']) }}"
-                class="btn btn-sm {{ request('status') === 'delivered' ? 'btn-success' : 'btn-outline-success' }}">
-                Delivered <span class="badge bg-success ms-1">{{ $statusCounts['delivered'] }}</span>
-            </a>
-            <a href="{{ route('admin.orders.index', ['status' => 'cancelled']) }}"
-                class="btn btn-sm {{ request('status') === 'cancelled' ? 'btn-danger' : 'btn-outline-danger' }}">
-                Cancelled <span class="badge bg-danger ms-1">{{ $statusCounts['cancelled'] }}</span>
-            </a>
-            <a href="{{ route('admin.orders.index', ['status' => 'returned']) }}"
-                class="btn btn-sm {{ request('status') === 'returned' ? 'btn-secondary' : 'btn-outline-secondary' }}">
-                Returned <span class="badge bg-secondary ms-1">{{ $statusCounts['returned'] }}</span>
-            </a>
-            <a href="{{ route('admin.orders.index', ['status' => 'fraud']) }}"
-                class="btn btn-sm {{ request('status') === 'fraud' ? 'btn-danger' : 'btn-outline-danger' }}">
-                <i class="bi bi-shield-x me-1"></i> Fraud <span class="badge bg-danger ms-1">{{ $statusCounts['fraud'] }}</span>
-            </a>
-        </div>
-        <div class="d-flex gap-2">
-            <button type="button" id="bulkPrintBtn" class="btn btn-sm btn-info text-white"
-                style="display: none; background-color: #0dcaf0 !important; border-color: #0dcaf0 !important;">
-                <i class="bi bi-printer me-1"></i> Print Selected Invoices (<span id="selectedCount">0</span>)
-            </button>
+    <div class="stat-card py-3 px-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('admin.orders.index') }}"
+                    class="btn btn-sm {{ !request('status') ? 'btn-dark' : 'btn-outline-secondary' }}">
+                    All <span class="badge bg-secondary ms-1">{{ $statusCounts['all'] }}</span>
+                </a>
+                <a href="{{ route('admin.orders.index', ['status' => 'pending']) }}"
+                    class="btn btn-sm {{ request('status') === 'pending' ? 'btn-warning' : 'btn-outline-warning' }}">
+                    Pending <span class="badge bg-warning text-dark ms-1">{{ $statusCounts['pending'] }}</span>
+                </a>
+                <a href="{{ route('admin.orders.index', ['status' => 'confirmed']) }}"
+                    class="btn btn-sm {{ request('status') === 'confirmed' ? 'btn-primary' : 'btn-outline-primary' }}">
+                    Confirmed <span class="badge bg-primary ms-1">{{ $statusCounts['confirmed'] }}</span>
+                </a>
+                <a href="{{ route('admin.orders.index', ['status' => 'delivered']) }}"
+                    class="btn btn-sm {{ request('status') === 'delivered' ? 'btn-success' : 'btn-outline-success' }}">
+                    Delivered <span class="badge bg-success ms-1">{{ $statusCounts['delivered'] }}</span>
+                </a>
+                <a href="{{ route('admin.orders.index', ['status' => 'cancelled']) }}"
+                    class="btn btn-sm {{ request('status') === 'cancelled' ? 'btn-danger' : 'btn-outline-danger' }}">
+                    Cancelled <span class="badge bg-danger ms-1">{{ $statusCounts['cancelled'] }}</span>
+                </a>
+                <a href="{{ route('admin.orders.index', ['status' => 'returned']) }}"
+                    class="btn btn-sm {{ request('status') === 'returned' ? 'btn-secondary' : 'btn-outline-secondary' }}">
+                    Returned <span class="badge bg-secondary ms-1">{{ $statusCounts['returned'] }}</span>
+                </a>
+                <a href="{{ route('admin.orders.index', ['status' => 'fraud']) }}"
+                    class="btn btn-sm {{ request('status') === 'fraud' ? 'btn-danger' : 'btn-outline-danger' }}">
+                    <i class="bi bi-shield-x"></i> Fraud <span class="badge bg-danger ms-1">{{ $statusCounts['fraud'] }}</span>
+                </a>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" id="bulkPrintBtn" class="btn btn-sm btn-info text-white" style="display: none;">
+                    <i class="bi bi-printer"></i> Print Selected Invoices (<span id="selectedCount">0</span>)
+                </button>
+            </div>
         </div>
     </div>
 

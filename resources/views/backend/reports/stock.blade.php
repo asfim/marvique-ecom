@@ -28,32 +28,60 @@
 
 <!-- Stock Metrics Cards -->
 <div class="row g-3 mb-4">
-  <div class="col-md-6">
-    <div class="stat-card h-100" style="border-top: 4px solid #0d6efd;">
-      <p class="text-uppercase tracking-wider small fw-bold text-muted">Total Products</p>
-      <h2 class="mt-2">{{ number_format($totalProducts) }}</h2>
-      <div class="small text-muted mt-1">Unique items</div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="dash-kpi-card">
+      <div class="d-flex align-items-start justify-content-between gap-2">
+        <div>
+          <div class="dash-kpi-label">Total Products</div>
+          <div class="dash-kpi-value">{{ number_format($totalProducts) }}</div>
+          <div class="dash-kpi-meta">Unique catalog items</div>
+        </div>
+        <div class="dash-kpi-icon" style="background:#eff6ff; color:#2563eb;">
+          <i class="bi bi-box-seam-fill"></i>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="col-md-6">
-    <div class="stat-card h-100" style="border-top: 4px solid #17a2b8;">
-      <p class="text-uppercase tracking-wider small fw-bold text-muted">Total Stock Qty</p>
-      <h2 class="mt-2">{{ number_format($totalStockQty) }}</h2>
-      <div class="small text-muted mt-1">Total physical units</div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="dash-kpi-card">
+      <div class="d-flex align-items-start justify-content-between gap-2">
+        <div>
+          <div class="dash-kpi-label">Total Stock Qty</div>
+          <div class="dash-kpi-value">{{ number_format($totalStockQty) }}</div>
+          <div class="dash-kpi-meta">Total physical units</div>
+        </div>
+        <div class="dash-kpi-icon" style="background:#ecfeff; color:#0891b2;">
+          <i class="bi bi-layers-fill"></i>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="col-md-6">
-    <div class="stat-card h-100" style="border-top: 4px solid #198754;">
-      <p class="text-uppercase tracking-wider small fw-bold text-muted">Stock Value (Retail)</p>
-      <h2 class="mt-2">৳{{ number_format($stockValueRetail, 2) }}</h2>
-      <div class="small text-muted mt-1">At selling price</div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="dash-kpi-card">
+      <div class="d-flex align-items-start justify-content-between gap-2">
+        <div>
+          <div class="dash-kpi-label">Stock Value (Retail)</div>
+          <div class="dash-kpi-value">৳{{ number_format($stockValueRetail, 2) }}</div>
+          <div class="dash-kpi-meta">At selling price</div>
+        </div>
+        <div class="dash-kpi-icon" style="background:#ecfdf5; color:#059669;">
+          <i class="bi bi-tag-fill"></i>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="col-md-6">
-    <div class="stat-card h-100" style="border-top: 4px solid #20c997;">
-      <p class="text-uppercase tracking-wider small fw-bold text-muted">Potential Profit</p>
-      <h2 class="mt-2">৳{{ number_format($potentialProfit, 2) }}</h2>
-      <div class="small text-muted mt-1">Retail Value - Cost Value</div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="dash-kpi-card">
+      <div class="d-flex align-items-start justify-content-between gap-2">
+        <div>
+          <div class="dash-kpi-label">Potential Profit</div>
+          <div class="dash-kpi-value" style="color:#059669;">৳{{ number_format($potentialProfit, 2) }}</div>
+          <div class="dash-kpi-meta">Retail Value - Cost Value</div>
+        </div>
+        <div class="dash-kpi-icon" style="background:#f0fdfa; color:#0d9488;">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+      </div>
     </div>
   </div>
 </div>

@@ -3,20 +3,40 @@
 @section('title', 'Meta Pixel, CAPI & BizMation API')
 
 @section('content')
-<div class="container-fluid px-0 pb-5" style="max-width: 980px;">
-    <!-- Header -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+@php $adminEmail = Auth::guard('admin')->user()->email; @endphp
+<div class="container-fluid px-0 pb-5">
+    <!-- Executive Header -->
+    <div class="dash-topbar d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div>
             <h4 class="fw-bold text-dark mb-1">Meta Pixel, CAPI &amp; BizMation API</h4>
             <p class="text-muted small mb-0">Configure Meta tracking, GTM Data Layer, and BizMation Order &amp; Incomplete/Failed Order sync.</p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-            <button type="submit" form="marketingSettingsForm" formaction="{{ route('admin.marketing.settings.test-capi') }}" class="btn btn-sm fw-bold px-3 py-2" style="background-color:#7c3aed !important; border-color:#7c3aed !important;">
-                <i class="bi bi-lightning-charge-fill me-1"></i> Test Meta CAPI
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <button type="submit" form="marketingSettingsForm" formaction="{{ route('admin.marketing.settings.test-capi') }}" class="btn btn-sm fw-bold px-3 py-2 text-white" style="background-color:#7c3aed; border-color:#7c3aed;">
+                <i class="bi bi-lightning-charge-fill"></i> Test Meta CAPI
             </button>
-            <button type="submit" form="marketingSettingsForm" formaction="{{ route('admin.marketing.settings.test-bizmation') }}" class="btn btn-sm fw-bold px-3 py-2" style="background-color:#059669 !important; border-color:#059669 !important;">
-                <i class="bi bi-box-seam me-1"></i> Test BizMation API
+            <button type="submit" form="marketingSettingsForm" formaction="{{ route('admin.marketing.settings.test-bizmation') }}" class="btn btn-sm btn-success fw-bold px-3 py-2">
+                <i class="bi bi-box-seam"></i> Test BizMation API
             </button>
+            <div class="dropdown ms-1">
+                <a href="#" class="user-chip dropdown-toggle" data-bs-toggle="dropdown">
+                    <img src="https://placehold.co/32x32/0f172a/fff?text={{ strtoupper(substr($adminEmail, 0, 1)) }}" class="rounded-circle" alt="Admin">
+                    <span>
+                        <span class="name d-block">{{ $adminEmail }}</span>
+                        <span class="role">Administrator</span>
+                    </span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{{ route('home') }}"><i class="bi bi-globe me-2"></i>Visit Site</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form method="POST" action="{{ route('admin.logout') }}">
+                            @csrf
+                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
         </div>
     </div>
 
@@ -156,8 +176,8 @@
             </div>
 
             <div class="pt-3 border-top d-flex justify-content-end">
-                <button type="submit" class="btn px-4 py-2 fw-bold">
-                    <i class="bi bi-save me-1"></i> Save All Settings
+                <button type="submit" class="btn btn-primary px-4 py-2 fw-bold">
+                    <i class="bi bi-save"></i> Save All Settings
                 </button>
             </div>
         </div>

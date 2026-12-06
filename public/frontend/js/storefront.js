@@ -1123,7 +1123,7 @@
                                 <span class="w-full h-full text-center flex items-center justify-center text-stone-900 text-xs font-bold">${item.quantity}</span>
                                 <button type="button" data-cart-inc="${idx}" class="w-9 h-full text-stone-600 hover:bg-stone-100 font-bold transition flex items-center justify-center">+</button>
                             </div>
-                            <div class="text-right min-w-[70px]">
+                            <div class="text-right min-w-17.5">
                                 <p class="text-xs md:text-sm font-bold text-stone-900">${formatBdt(lineTotal)}</p>
                             </div>
                             <button type="button" data-cart-remove="${idx}" class="text-stone-400 hover:text-rose-600 transition p-1" title="Remove item">

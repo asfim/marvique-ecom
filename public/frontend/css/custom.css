@@ -290,3 +290,7 @@
 .auth-submit-btn:active {
     transform: translateY(0);
 }
+
+.min-w-17\.5 {
+    min-width: 4.375rem;
+}
