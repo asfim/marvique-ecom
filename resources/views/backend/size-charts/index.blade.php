@@ -4,8 +4,10 @@
 
 @push('styles')
 <style>
-    .sc-editor-table thead th,
-    .sc-preview-table thead th {
+    table.table.sc-editor-table thead th,
+    table.table.sc-preview-table thead th {
+        --bs-table-bg: #1c1917;
+        --bs-table-color: #ffffff;
         background-color: #1c1917 !important;
         color: #ffffff !important;
         text-align: center;
@@ -14,8 +16,8 @@
         font-size: 11px;
         letter-spacing: 0.08em;
     }
-    .sc-editor-table thead th small,
-    .sc-preview-table thead th small {
+    table.table.sc-editor-table thead th small,
+    table.table.sc-preview-table thead th small {
         display: block;
         font-weight: 400;
         color: #d6d3d1;
@@ -23,7 +25,8 @@
         margin-top: 2px;
         letter-spacing: 0.04em;
     }
-    .sc-preview-table tbody tr:first-child td {
+    table.table.sc-preview-table tbody tr:first-child td {
+        --bs-table-bg: #fff1f2;
         background-color: #fff1f2 !important;
         color: #881337 !important;
         font-weight: 700;

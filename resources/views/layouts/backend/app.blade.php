@@ -637,7 +637,7 @@
             letter-spacing: 0.06em;
             color: #64748b;
             font-weight: 700;
-            background-color: #f8fafc !important;
+            background-color: #f8fafc;
             border-bottom: 1px solid #e2e8f0 !important;
             border-color: #eef0f4 !important;
             padding: 12px 14px;

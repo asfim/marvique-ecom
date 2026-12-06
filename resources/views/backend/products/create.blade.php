@@ -200,20 +200,34 @@
       </div>
     </div>
     <div class="card border-0 shadow-sm rounded-4 mb-3">
-      <div class="card-body p-4">
-        <div id="sizeChartContainer">
-          @forelse(old('size_chart', []) as $sci => $scRow)
-            <div class="size-chart-row d-flex gap-2 mb-2">
-              <input type="text" name="size_chart[{{ $sci }}][size]" class="form-control" value="{{ $scRow['size'] ?? '' }}" placeholder="Size (e.g. M)">
-              <input type="text" name="size_chart[{{ $sci }}][chest]" class="form-control" value="{{ $scRow['chest'] ?? '' }}" placeholder="Chest in inches (e.g. 41)">
-              <input type="text" name="size_chart[{{ $sci }}][length]" class="form-control" value="{{ $scRow['length'] ?? '' }}" placeholder="Length in inches (e.g. 27)">
-              <button type="button" class="btn btn-outline-danger size-chart-remove-btn px-3"><i class="bi bi-trash"></i></button>
-            </div>
-          @empty
-            <div class="text-muted small py-2" id="sizeChartEmptyHint">
-              No size chart added. Leave empty to hide the Size Chart button on this product, or click <strong>Add Size Row</strong> / <strong>Load Standard (M–XXL)</strong>.
-            </div>
-          @endforelse
+      <div class="card-body p-3">
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle mb-0 sc-product-table">
+            <thead>
+              <tr>
+                <th style="width: 24%;">SIZE</th>
+                <th style="width: 31%;">CHEST<small>(INCHES)</small></th>
+                <th style="width: 31%;">LENGTH<small>(INCHES)</small></th>
+                <th style="width: 14%;">ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="sizeChartContainer">
+              @forelse(old('size_chart', []) as $sci => $scRow)
+                <tr class="size-chart-row">
+                  <td><input type="text" name="size_chart[{{ $sci }}][size]" class="form-control form-control-sm text-center fw-bold" value="{{ $scRow['size'] ?? '' }}" placeholder="M"></td>
+                  <td><input type="text" name="size_chart[{{ $sci }}][chest]" class="form-control form-control-sm text-center" value="{{ $scRow['chest'] ?? '' }}" placeholder="41"></td>
+                  <td><input type="text" name="size_chart[{{ $sci }}][length]" class="form-control form-control-sm text-center" value="{{ $scRow['length'] ?? '' }}" placeholder="27"></td>
+                  <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger size-chart-remove-btn"><i class="bi bi-trash"></i></button></td>
+                </tr>
+              @empty
+                <tr id="sizeChartEmptyHint">
+                  <td colspan="4" class="text-center text-muted small py-3">
+                    No size chart added. Leave empty to use the category/default chart, or click <strong>Add Size Row</strong> / <strong>Load Standard (M–XXL)</strong>.
+                  </td>
+                </tr>
+              @endforelse
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -346,6 +360,38 @@
 
 @push('styles')
 <style>
+  /* ── Size Chart Table Pattern ─────────────────────────────────── */
+  table.table.sc-product-table thead th {
+    --bs-table-bg: #1c1917;
+    --bs-table-color: #ffffff;
+    background-color: #1c1917 !important;
+    color: #ffffff !important;
+    text-align: center;
+    border-color: #292524 !important;
+    padding: 12px 10px !important;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  table.table.sc-product-table thead th small {
+    display: block;
+    font-weight: 400;
+    color: #d6d3d1;
+    font-size: 10px;
+    margin-top: 2px;
+  }
+  table.table.sc-product-table tbody tr.size-chart-row:first-child td {
+    --bs-table-bg: #fff1f2;
+    background-color: #fff1f2 !important;
+  }
+  table.table.sc-product-table tbody tr.size-chart-row:first-child input {
+    color: #881337;
+    font-weight: 700;
+  }
+  table.table.sc-product-table tbody td {
+    vertical-align: middle;
+    padding: 9px 12px !important;
+  }
+
   /* ── Variant Chip Selectors ────────────────────────────────────── */
   .variant-chip {
     display: inline-flex;
@@ -505,13 +551,13 @@
   function appendSizeChartRow(size = '', chest = '', length = '') {
     const emptyHint = document.getElementById('sizeChartEmptyHint');
     if (emptyHint) emptyHint.remove();
-    const row = document.createElement('div');
-    row.className = 'size-chart-row d-flex gap-2 mb-2';
+    const row = document.createElement('tr');
+    row.className = 'size-chart-row';
     row.innerHTML = `
-      <input type="text" name="size_chart[${sizeChartIndex}][size]" class="form-control" value="${size}" placeholder="Size (e.g. M)">
-      <input type="text" name="size_chart[${sizeChartIndex}][chest]" class="form-control" value="${chest}" placeholder="Chest in inches (e.g. 41)">
-      <input type="text" name="size_chart[${sizeChartIndex}][length]" class="form-control" value="${length}" placeholder="Length in inches (e.g. 27)">
-      <button type="button" class="btn btn-outline-danger size-chart-remove-btn px-3"><i class="bi bi-trash"></i></button>
+      <td><input type="text" name="size_chart[${sizeChartIndex}][size]" class="form-control form-control-sm text-center fw-bold" value="${size}" placeholder="M"></td>
+      <td><input type="text" name="size_chart[${sizeChartIndex}][chest]" class="form-control form-control-sm text-center" value="${chest}" placeholder="41"></td>
+      <td><input type="text" name="size_chart[${sizeChartIndex}][length]" class="form-control form-control-sm text-center" value="${length}" placeholder="27"></td>
+      <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger size-chart-remove-btn"><i class="bi bi-trash"></i></button></td>
     `;
     sizeChartContainer.appendChild(row);
     sizeChartIndex++;
