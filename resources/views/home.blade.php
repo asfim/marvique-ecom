@@ -6,63 +6,119 @@
 <div class="bg-[#FAF9F6] min-h-screen font-sans">
 
     <!-- 1. HERO SECTION -->
-    <div class="relative w-full h-[75vh] sm:h-[80vh] lg:h-[85vh] flex items-center justify-start overflow-hidden bg-slate-950">
+    <section class="mv-hero">
+        <div class="mv-hero-bg-shapes"></div>
+        <div class="mv-hero-grid-overlay" aria-hidden="true"></div>
+        <div class="mv-hero-sparks" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="mv-hero-corner-stripes" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
 
-        <!-- Desktop Background Video (Hidden on Mobile) -->
-        <video
-            autoplay
-            loop
-            muted
-            playsinline
-            preload="auto"
-            poster="{{ asset('frontend/images/hodie-1.jpeg') }}"
-            class="hidden md:block absolute inset-0 w-full h-full object-cover object-center opacity-85 pointer-events-none"
-        >
-            <source src="{{ asset('frontend/videos/marvique_website_desktop.mp4') }}" type="video/mp4">
-            Your browser does not support the video tag.
-        </video>
+        <div class="mv-hero-inner">
+            <!-- Left Content Column -->
+            <div class="mv-hero-left">
+                <div class="mv-hero-pill">
+                    <span class="mv-hero-pill-dot"></span>
+                    <span>New Collection {{ date('Y') }}</span>
+                </div>
 
-        <!-- Mobile Background Video (Hidden on Desktop) -->
-        <video
-            autoplay
-            loop
-            muted
-            playsinline
-            preload="auto"
-            poster="{{ asset('frontend/images/hodie-1.jpeg') }}"
-            class="block md:hidden absolute inset-0 w-full h-full object-cover object-center opacity-85 pointer-events-none"
-        >
-            <source src="{{ asset('frontend/videos/marvique_website_mobile.mp4') }}" type="video/mp4">
-            Your browser does not support the video tag.
-        </video>
+                <h1 class="mv-hero-title">
+                    <span class="mv-hero-title-top">Wear Your</span>
+                    <span class="mv-hero-title-accent">Attitude.</span>
+                </h1>
 
-        <!-- Luxury Overlays for Readability -->
-        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/75 to-slate-950/30"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/30"></div>
+                <p class="mv-hero-desc">
+                    Elevate your everyday style with heavyweight oversized hoodies crafted for fearless streetwear presence. Designed for comfort, built for confidence.
+                </p>
 
-        <!-- Hero Content -->
-        <div class="relative z-10 px-6 sm:px-10 md:px-16 lg:px-24 w-full flex flex-col items-start max-w-4xl">
-            <div class="bg-amber-400/15 border border-amber-400/30 backdrop-blur-md text-amber-300 text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] px-4 py-1.5 mb-6 inline-block rounded-sm">
-                New Menswear Collection
+                <div class="mv-hero-actions">
+                    <a href="{{ route('shop') }}" class="mv-hero-btn-primary">
+                        <span class="mv-hero-btn-shimmer" aria-hidden="true"></span>
+                        <span>Shop Collection</span>
+                        <span class="mv-hero-btn-arrow">&rarr;</span>
+                    </a>
+                    <a href="#shop" class="mv-hero-btn-outline">
+                        <span>Explore More</span>
+                        <span class="mv-hero-btn-arrow">&rarr;</span>
+                    </a>
+                </div>
+
+                <div class="mv-hero-trust">
+                    <div class="mv-hero-trust-item">
+                        <span class="mv-hero-trust-icon">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                            </svg>
+                        </span>
+                        <div>
+                            <div class="mv-hero-trust-top">100%</div>
+                            <div class="mv-hero-trust-sub">Premium Quality</div>
+                        </div>
+                    </div>
+
+                    <div class="mv-hero-trust-item">
+                        <span class="mv-hero-trust-icon">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"></path>
+                            </svg>
+                        </span>
+                        <div>
+                            <div class="mv-hero-trust-top">Fast</div>
+                            <div class="mv-hero-trust-sub">Nationwide Delivery</div>
+                        </div>
+                    </div>
+
+                    <div class="mv-hero-trust-item">
+                        <span class="mv-hero-trust-icon">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                        </span>
+                        <div>
+                            <div class="mv-hero-trust-top">Easy</div>
+                            <div class="mv-hero-trust-sub">Returns</div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <h1 class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif text-white mb-5 leading-[1.08] drop-shadow-md">
-                Defined by <br>
-                <span class="italic text-amber-400 font-normal">Character.</span>
-            </h1>
+            <!-- Right Visual Showcase Column -->
+            <div class="mv-hero-right">
+                <div class="mv-hero-stage">
+                    <div class="mv-hero-aura" aria-hidden="true"></div>
+                    <img
+                        src="{{ asset('frontend/images/hero-stage.jpg') }}"
+                        alt="Crimson Neon Stage"
+                        class="mv-hero-stage-bg"
+                    >
 
-            <p class="text-sm sm:text-base md:text-lg text-slate-300 mb-9 font-light max-w-lg leading-relaxed tracking-wide">
-                Contemporary menswear crafted for uncompromising sophistication and effortless style.
-            </p>
+                    <img
+                        src="{{ asset('frontend/images/hero-hoodie.png') }}"
+                        alt="Marvique Featured Streetwear Hoodie"
+                        class="mv-hero-hoodie"
+                    >
 
-            <a href="{{ route('shop') }}" class="group relative inline-flex items-center justify-center bg-white text-slate-950 px-10 sm:px-12 py-4 font-bold uppercase tracking-[0.2em] text-xs hover:bg-amber-400 hover:text-slate-950 transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
-                <span>Explore Collection</span>
-                <svg class="w-4 h-4 ml-3 transform group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-                </svg>
-            </a>
+                    <div class="mv-hero-float-featured">
+                        <div class="mv-hero-float-featured-inner">
+                            <span class="mv-hero-float-star">&#9733;</span>
+                            <span>Featured<br>Drop</span>
+                        </div>
+                    </div>
+
+                    <div class="mv-hero-float-spec">
+                        <div class="mv-hero-float-spec-inner">
+                            <span class="mv-hero-spec-dot"></span>
+                            <span>400 GSM Heavyweight</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
+    </section>
 
     <!-- 2. CATEGORY SECTION -->
     <div class="py-16 md:py-24 bg-white">

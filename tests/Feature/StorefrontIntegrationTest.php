@@ -72,7 +72,9 @@ beforeEach(function () {
 test('all core Marvique storefront pages render successfully', function () {
     $this->get(route('home'))
         ->assertSuccessful()
-        ->assertSee('Defined by')
+        ->assertSee('Wear Your')
+        ->assertSee('Attitude.')
+        ->assertSee('hero-hoodie.png')
         ->assertSee('Shop By Category')
         ->assertSee('id="sh-cart-dropdown"', false)
         ->assertSee('Blog')

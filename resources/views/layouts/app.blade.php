@@ -24,6 +24,9 @@
     @endphp
     <title>@hasSection('title')@yield('title') — @endif{{ $siteName }}</title>
     <link rel="icon" type="image/png" href="{{ $favicon }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('frontend/css/tailwind.css') }}">
     <link rel="stylesheet" href="{{ asset('frontend/css/custom.css') }}?v={{ filemtime(public_path('frontend/css/custom.css')) }}">
 
