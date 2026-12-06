@@ -838,29 +838,52 @@
             variants = [];
         }
 
+        const activeVariants = variants.filter(
+            (v) => v && v.combo && typeof v.combo === 'object' && v.active !== false
+        );
+
         let currentPrice = Number(root.dataset.productPrice || 0);
         let currentOriginalPrice = Number(root.dataset.productOriginalPrice || currentPrice);
+        let currentImage = root.dataset.productImage || '';
 
         const priceCurrentEl = document.getElementById('pd-price-current');
         const priceRegularEl = document.getElementById('pd-price-regular');
         const pricePrefixEl = document.getElementById('pd-price-prefix');
         const skuDisplayEl = document.getElementById('pd-sku-display');
         const mainImg = document.getElementById('pd-main-image');
+        const thumbButtons = Array.from(document.querySelectorAll('[data-gallery-thumb]'));
 
-        // Gallery thumbnails
-        document.querySelectorAll('[data-gallery-thumb]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                if (mainImg && btn.dataset.galleryThumb) {
-                    mainImg.src = btn.dataset.galleryThumb;
-                }
-                document.querySelectorAll('[data-gallery-thumb]').forEach((b) => {
-                    b.classList.remove('border-stone-900');
-                    b.classList.add('border-stone-200');
-                });
-                btn.classList.remove('border-stone-200');
-                btn.classList.add('border-stone-900');
+        function resolveVariantImageUrl(imgPath) {
+            if (!imgPath) return '';
+            const raw = String(imgPath).trim();
+            if (!raw) return '';
+            return /^https?:\/\//i.test(raw) ? raw : '/storage/' + raw.replace(/^\/+/, '');
+        }
+
+        function normalizeImagePath(url) {
+            if (!url) return '';
+            try {
+                return new URL(url, window.location.origin).pathname;
+            } catch (e) {
+                return String(url);
+            }
+        }
+
+        function highlightThumbnailByUrl(url) {
+            if (!thumbButtons.length || !url) return;
+            const targetPath = normalizeImagePath(url);
+            let matchedBtn = null;
+            thumbButtons.forEach((b) => {
+                const isMatch = normalizeImagePath(b.dataset.galleryThumb) === targetPath;
+                if (isMatch && !matchedBtn) matchedBtn = b;
             });
-        });
+            if (!matchedBtn) return;
+            thumbButtons.forEach((b) => {
+                const active = b === matchedBtn;
+                b.classList.toggle('border-stone-900', active);
+                b.classList.toggle('border-stone-200', !active);
+            });
+        }
 
         // Quantity Sync (Desktop + Mobile Sticky Bar)
         const qtyInput = document.getElementById('pd-qty-input');
@@ -879,7 +902,7 @@
             qtyInput.addEventListener('input', () => setQty(qtyInput.value));
         }
 
-        // Dynamic Variant Matching
+        // Dynamic Variant Matching & Strict Compatibility Pairing
         const attrGroups = Array.from(document.querySelectorAll('#variation-selector-box [data-attr-group]'));
 
         function readSelectedAttrs() {
@@ -887,7 +910,7 @@
             const missing = [];
             attrGroups.forEach((groupEl) => {
                 const attrName = groupEl.dataset.attrGroup;
-                const checked = groupEl.querySelector('input[type="radio"]:checked');
+                const checked = groupEl.querySelector('input[type="radio"]:checked:not(:disabled)');
                 if (checked) {
                     selected[attrName] = checked.value;
                 } else {
@@ -898,15 +921,104 @@
         }
 
         function findMatchingVariant(selectedAttrs) {
-            if (!variants.length || !Object.keys(selectedAttrs).length) return null;
+            if (!activeVariants.length || !Object.keys(selectedAttrs).length) return null;
             return (
-                variants.find((v) => {
-                    if (!v || !v.combo || v.active === false) return false;
-                    return Object.entries(selectedAttrs).every(
+                activeVariants.find((v) =>
+                    Object.entries(selectedAttrs).every(
                         ([k, val]) => String(v.combo[k] || '').toLowerCase() === String(val).toLowerCase()
-                    );
+                    )
+                ) || null
+            );
+        }
+
+        function findVariantByImageUrl(url) {
+            if (!activeVariants.length || !url) return null;
+            const targetPath = normalizeImagePath(url);
+            return (
+                activeVariants.find((v) => {
+                    if (!v.image) return false;
+                    return normalizeImagePath(resolveVariantImageUrl(v.image)) === targetPath;
                 }) || null
             );
+        }
+
+        function syncAttributeCompatibility() {
+            if (!activeVariants.length || !attrGroups.length) return;
+
+            const prefixSelected = {};
+
+            attrGroups.forEach((groupEl) => {
+                const attrName = groupEl.dataset.attrGroup;
+                const radios = Array.from(groupEl.querySelectorAll('input[type="radio"]'));
+
+                // Find active variants matching all previously resolved groups
+                const matchingVariants = activeVariants.filter((v) =>
+                    Object.entries(prefixSelected).every(
+                        ([k, val]) => String(v.combo[k] || '').toLowerCase() === String(val).toLowerCase()
+                    )
+                );
+
+                const validValues = new Set(
+                    matchingVariants
+                        .map((v) => String(v.combo[attrName] || '').toLowerCase())
+                        .filter(Boolean)
+                );
+
+                let validCheckedRadio = null;
+                let firstValidRadio = null;
+
+                radios.forEach((radio) => {
+                    const isAvailable = validValues.has(String(radio.value).toLowerCase());
+                    radio.disabled = !isAvailable;
+
+                    const labelEl = radio.closest('label');
+                    if (labelEl) {
+                        labelEl.classList.toggle('attr-option-disabled', !isAvailable);
+                    }
+
+                    if (!isAvailable && radio.checked) {
+                        radio.checked = false;
+                    }
+
+                    if (isAvailable) {
+                        if (!firstValidRadio) firstValidRadio = radio;
+                        if (radio.checked) validCheckedRadio = radio;
+                    }
+                });
+
+                if (!validCheckedRadio && firstValidRadio) {
+                    firstValidRadio.checked = true;
+                    validCheckedRadio = firstValidRadio;
+                }
+
+                if (validCheckedRadio) {
+                    prefixSelected[attrName] = validCheckedRadio.value;
+                }
+            });
+        }
+
+        function selectVariantByCombo(combo) {
+            if (!combo || typeof combo !== 'object' || !attrGroups.length) return;
+
+            attrGroups.forEach((groupEl) => {
+                const attrName = groupEl.dataset.attrGroup;
+                const targetVal = combo[attrName];
+                if (targetVal === undefined || targetVal === null) return;
+
+                const radios = Array.from(groupEl.querySelectorAll('input[type="radio"]'));
+                radios.forEach((radio) => {
+                    const isMatch = String(radio.value).toLowerCase() === String(targetVal).toLowerCase();
+                    if (isMatch) {
+                        radio.disabled = false;
+                        const labelEl = radio.closest('label');
+                        if (labelEl) labelEl.classList.remove('attr-option-disabled');
+                        radio.checked = true;
+                    }
+                });
+            });
+
+            syncAttributeCompatibility();
+            updateVariantDisplay();
         }
 
         function computeVariantPricing(variant) {
@@ -924,8 +1036,19 @@
             return { eff, reg };
         }
 
+        function updateSelectedLabels(selected) {
+            attrGroups.forEach((groupEl) => {
+                const attrName = groupEl.dataset.attrGroup;
+                const labelSpan = groupEl.querySelector('[data-selected-label]');
+                if (labelSpan) {
+                    labelSpan.textContent = selected[attrName] ? '— ' + selected[attrName] : '';
+                }
+            });
+        }
+
         function updateVariantDisplay() {
             const { selected, missing } = readSelectedAttrs();
+            updateSelectedLabels(selected);
             if (missing.length > 0) return;
 
             const matched = findMatchingVariant(selected);
@@ -948,16 +1071,58 @@
             if (skuDisplayEl && matched.sku) {
                 skuDisplayEl.textContent = matched.sku;
             }
-            if (mainImg && matched.image) {
-                mainImg.src = /^https?:\/\//i.test(matched.image)
-                    ? matched.image
-                    : '/storage/' + String(matched.image).replace(/^\/+/, '');
+            if (matched.image) {
+                const imgUrl = resolveVariantImageUrl(matched.image);
+                if (imgUrl) {
+                    currentImage = imgUrl;
+                    if (mainImg) mainImg.src = imgUrl;
+                    highlightThumbnailByUrl(imgUrl);
+                }
             }
         }
 
-        document.querySelectorAll('#variation-selector-box input[type="radio"]').forEach((radio) => {
-            radio.addEventListener('change', updateVariantDisplay);
+        // Gallery thumbnails (clicking a variant image selects its attributes & price/SKU too)
+        thumbButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const thumbUrl = btn.dataset.galleryThumb || '';
+                if (mainImg && thumbUrl) {
+                    mainImg.src = thumbUrl;
+                    currentImage = thumbUrl;
+                }
+                thumbButtons.forEach((b) => {
+                    const active = b === btn;
+                    b.classList.toggle('border-stone-900', active);
+                    b.classList.toggle('border-stone-200', !active);
+                });
+
+                let combo = null;
+                if (btn.dataset.variantCombo) {
+                    try {
+                        combo = JSON.parse(btn.dataset.variantCombo);
+                    } catch (e) {
+                        combo = null;
+                    }
+                }
+                if (!combo && thumbUrl) {
+                    const matchedByImg = findVariantByImageUrl(thumbUrl);
+                    if (matchedByImg && matchedByImg.combo) {
+                        combo = matchedByImg.combo;
+                    }
+                }
+                if (combo) {
+                    selectVariantByCombo(combo);
+                }
+            });
         });
+
+        document.querySelectorAll('#variation-selector-box input[type="radio"]').forEach((radio) => {
+            radio.addEventListener('change', () => {
+                syncAttributeCompatibility();
+                updateVariantDisplay();
+            });
+        });
+
+        syncAttributeCompatibility();
         updateVariantDisplay();
 
         // Size Chart Drawer
@@ -986,7 +1151,7 @@
                 row.addEventListener('click', () => {
                     const chosenSize = row.dataset.hoodieSize;
                     document.querySelectorAll('#variation-selector-box input[name="attr_Size"]').forEach((radio) => {
-                        if (radio.value.toLowerCase() === chosenSize.toLowerCase()) {
+                        if (radio.value.toLowerCase() === chosenSize.toLowerCase() && !radio.disabled) {
                             radio.checked = true;
                         }
                     });
@@ -998,6 +1163,7 @@
                         r.classList.toggle('bg-white', !active);
                         r.classList.toggle('text-stone-800', !active);
                     });
+                    syncAttributeCompatibility();
                     updateVariantDisplay();
                     closeSizeDrawer();
                     const box = document.getElementById('variation-selector-box');
@@ -1026,6 +1192,14 @@
                 if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return null;
             }
+            if (activeVariants.length > 0 && !findMatchingVariant(selected)) {
+                if (errorBox) {
+                    errorBox.textContent = 'Selected variant combination is not available.';
+                    errorBox.classList.remove('hidden');
+                }
+                if (successBox) successBox.classList.add('hidden');
+                return null;
+            }
             if (errorBox) errorBox.classList.add('hidden');
             return selected;
         }
@@ -1036,7 +1210,7 @@
                 name: root.dataset.productName || 'Product',
                 price: currentPrice,
                 originalPrice: currentOriginalPrice,
-                image: root.dataset.productImage || (mainImg ? mainImg.getAttribute('src') : ''),
+                image: currentImage || root.dataset.productImage || (mainImg ? mainImg.getAttribute('src') : ''),
                 quantity: quantity,
                 attributes: attrs,
                 freeShipping: root.dataset.freeShipping === 'true',

@@ -12,6 +12,34 @@
     $attrGroups = $product->attribute_groups;
     $hasSizeAttr = array_key_exists('Size', $attrGroups);
     $categoryName = $product->category?->name ?? 'Collection';
+
+    $variantImageMap = [];
+    if (is_array($product->variants)) {
+        foreach ($product->variants as $v) {
+            if (! is_array($v) || empty($v['image']) || empty($v['combo']) || ! is_array($v['combo'])) {
+                continue;
+            }
+            if (isset($v['active']) && ! $v['active']) {
+                continue;
+            }
+            $vUrl = (str_starts_with((string) $v['image'], 'http://') || str_starts_with((string) $v['image'], 'https://'))
+                ? (string) $v['image']
+                : asset('storage/' . ltrim((string) $v['image'], '/'));
+            if (! isset($variantImageMap[$vUrl])) {
+                $variantImageMap[$vUrl] = $v['combo'];
+            }
+        }
+    }
+
+    $galleryItems = [];
+    foreach ($galleryUrls as $imgUrl) {
+        $combo = $variantImageMap[$imgUrl] ?? null;
+        $galleryItems[] = [
+            'url' => $imgUrl,
+            'combo' => $combo,
+            'label' => is_array($combo) ? implode(' · ', array_values($combo)) : null,
+        ];
+    }
 @endphp
 
 <div
@@ -55,15 +83,26 @@
                     </div>
                 </div>
 
-                @if(count($galleryUrls) > 1)
+                @if(count($galleryItems) > 1)
                     <div class="flex gap-2.5 overflow-x-auto py-1 custom-scroll px-2 md:px-0">
-                        @foreach($galleryUrls as $index => $imgUrl)
+                        @foreach($galleryItems as $index => $item)
                             <button
                                 type="button"
-                                data-gallery-thumb="{{ $imgUrl }}"
-                                class="flex-shrink-0 w-16 h-20 border {{ $index === 0 ? 'border-stone-900' : 'border-stone-200' }} hover:border-stone-900 overflow-hidden transition"
+                                data-gallery-thumb="{{ $item['url'] }}"
+                                @if(!empty($item['combo']))
+                                    data-variant-combo='@json($item['combo'])'
+                                    title="{{ $item['label'] }}"
+                                @endif
+                                class="flex-shrink-0 w-20 border {{ $index === 0 ? 'border-stone-900' : 'border-stone-200' }} hover:border-stone-900 overflow-hidden transition flex flex-col bg-white"
                             >
-                                <img src="{{ $imgUrl }}" alt="Thumbnail {{ $index + 1 }}" class="w-full h-full object-cover mix-blend-multiply">
+                                <div class="w-full h-20 overflow-hidden bg-stone-50">
+                                    <img src="{{ $item['url'] }}" alt="{{ $item['label'] ?: ('Thumbnail ' . ($index + 1)) }}" class="w-full h-full object-cover mix-blend-multiply">
+                                </div>
+                                @if(!empty($item['label']))
+                                    <span class="block w-full text-[9px] font-bold uppercase tracking-wider text-stone-700 bg-stone-50 border-t border-stone-200 px-1 py-0.5 truncate text-center">
+                                        {{ $item['label'] }}
+                                    </span>
+                                @endif
                             </button>
                         @endforeach
                     </div>
@@ -121,7 +160,10 @@
                         <div id="variation-selector-box" class="mb-6 space-y-4">
                             @foreach($attrGroups as $attrName => $values)
                                 <div data-attr-group="{{ $attrName }}">
-                                    <label class="block text-[10px] font-bold uppercase tracking-widest text-stone-900 mb-2">Select {{ $attrName }} *</label>
+                                    <label class="block text-[10px] font-bold uppercase tracking-widest text-stone-900 mb-2">
+                                        Select {{ $attrName }} *
+                                        <span data-selected-label="{{ $attrName }}" class="text-stone-500 font-semibold normal-case tracking-normal ml-1"></span>
+                                    </label>
                                     <div class="flex flex-wrap gap-2">
                                         @foreach($values as $valIndex => $val)
                                             <label class="cursor-pointer">

@@ -294,3 +294,18 @@
 .min-w-17\.5 {
     min-width: 4.375rem;
 }
+
+/* Unavailable / incompatible variant attribute pill */
+label.attr-option-disabled {
+    cursor: not-allowed !important;
+    pointer-events: none;
+}
+
+label.attr-option-disabled > div {
+    opacity: 0.35;
+    background-color: #f5f5f4;
+    color: #a8a29e;
+    border-color: #e7e5e4;
+    border-style: dashed;
+    text-decoration: line-through;
+}

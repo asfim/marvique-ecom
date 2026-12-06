@@ -136,4 +136,9 @@ test('variant product without main image uses uploaded variant image on storefro
         ->assertSuccessful()
         ->assertSee('Variant Street Hoodie')
         ->assertSee('products/variants/');
+
+    $this->get(route('product.details', $product->slug))
+        ->assertSuccessful()
+        ->assertSee('data-selected-label="Color"', false)
+        ->assertSee('data-selected-label="Size"', false);
 });
