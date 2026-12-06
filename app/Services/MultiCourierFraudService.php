@@ -66,33 +66,40 @@ class MultiCourierFraudService
         $cancelRate = $storeTotal > 0 ? round(($totalCancelled / $storeTotal) * 100, 1) : 0;
         $successRate = $storeTotal > 0 ? round(($storeDelivered / $storeTotal) * 100, 1) : 0;
 
-        // 3. Load Fraud Cancellation Rules
+        // 3. Load Fraud Cancellation Rules (Default: 1+ cancelled or returned order = FRAUD)
         $fraudSettings = HomepageSetting::get('courier_fraud_settings', [
-            'cancel_threshold' => 2, // 2 or more cancellations = FRAUD
-            'cancel_rate_threshold' => 40, // 40% cancel rate = FRAUD
+            'cancel_threshold' => 1,
+            'cancel_rate_threshold' => 40,
             'auto_block_ip' => true,
         ]);
 
-        $cancelThreshold = (int) ($fraudSettings['cancel_threshold'] ?? 2);
+        $cancelThreshold = (int) ($fraudSettings['cancel_threshold'] ?? 1);
         $cancelRateThreshold = (float) ($fraudSettings['cancel_rate_threshold'] ?? 40.0);
 
-        // 4. Fraud Evaluation Engine Based on Order Cancellations
+        // 4. Fraud Evaluation Engine Based on Order Cancellations & Returns
         $isFraud = false;
         $riskScore = 0;
         $reasons = [];
 
-        // Rule A: Order Cancellation Threshold (e.g. 2 or more cancellations)
+        // Rule A0: Current order itself is Cancelled or Returned
+        if ($order && in_array($order->order_status, ['cancelled', 'returned'], true)) {
+            $isFraud = true;
+            $riskScore = max($riskScore, 85);
+            $reasons[] = 'Order Cancellation / Return: Order status is '.ucfirst($order->order_status).'.';
+        }
+
+        // Rule A: Order Cancellation / Return Threshold (default: 1 or more cancellations/returns = FRAUD)
         if ($totalCancelled >= $cancelThreshold) {
             $isFraud = true;
-            $riskScore += min(85, 50 + ($totalCancelled * 10));
-            $reasons[] = "High Order Cancellation: Customer has {$totalCancelled} cancelled/returned order(s) in history ({$cancelRate}% cancel rate).";
+            $riskScore += min(85, 65 + ($totalCancelled * 10));
+            $reasons[] = "High Order Cancellation / Return: Customer has {$totalCancelled} cancelled/returned order(s) in history ({$cancelRate}% cancel rate).";
         } elseif ($totalCancelled >= 1 && $storeTotal >= 2 && $cancelRate >= $cancelRateThreshold) {
             $isFraud = true;
             $riskScore += 65;
-            $reasons[] = "High Cancellation Rate: {$cancelRate}% of customer orders were cancelled ({$totalCancelled} of {$storeTotal} orders).";
+            $reasons[] = "High Cancellation Rate: {$cancelRate}% of customer orders were cancelled/returned ({$totalCancelled} of {$storeTotal} orders).";
         } elseif ($totalCancelled === 1) {
-            $riskScore += 25;
-            $reasons[] = 'Customer has 1 cancelled order in history.';
+            $riskScore += 35;
+            $reasons[] = 'Customer has 1 cancelled/returned order in history.';
         }
 
         // Rule B: Previous store order flagged as fraud

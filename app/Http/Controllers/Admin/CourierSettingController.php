@@ -13,7 +13,7 @@ class CourierSettingController extends Controller
     public function index(): View
     {
         $fraudSettings = HomepageSetting::get('courier_fraud_settings', [
-            'cancel_threshold' => 2,
+            'cancel_threshold' => 1,
             'cancel_rate_threshold' => 40,
             'auto_block_ip' => true,
         ]);

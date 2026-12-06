@@ -64,11 +64,11 @@
               </label>
               <div class="input-group">
                 <span class="input-group-text bg-white"><i class="bi bi-x-circle text-danger"></i></span>
-                <input type="number" name="cancel_threshold" class="form-control" value="{{ old('cancel_threshold', $fraudSettings['cancel_threshold'] ?? 2) }}" min="1" max="50" required style="border-color: #a1a1a1 !important;">
+                <input type="number" name="cancel_threshold" class="form-control" value="{{ old('cancel_threshold', $fraudSettings['cancel_threshold'] ?? 1) }}" min="1" max="50" required style="border-color: #a1a1a1 !important;">
                 <span class="input-group-text bg-white text-muted">অর্ডার</span>
               </div>
               <div class="form-text text-muted" style="font-size: 11px;">
-                কাস্টমারের মোট এতটি বা তার বেশি অর্ডার বাতিল (Cancelled / Returned) থাকলে নতুন অর্ডার সরাসরি <strong>FRAUD</strong> চিহ্নিত হবে এবং রো লাল হবে।
+                যেকোনো অর্ডার <strong>Cancelled</strong> বা <strong>Returned</strong> হলে সেটি এবং ওই কাস্টমারের পরবর্তী অর্ডার স্বয়ংক্রিয়ভাবে <strong>FRAUD</strong> হিসেবে চিহ্নিত হবে (ডিফল্ট: ১ অর্ডার)।
               </div>
               @error('cancel_threshold') <div class="text-danger small">{{ $message }}</div> @enderror
             </div>

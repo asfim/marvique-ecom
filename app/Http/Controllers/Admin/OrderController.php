@@ -91,10 +91,10 @@ class OrderController extends Controller implements HasMiddleware
         $blockedIps = BlockedIp::pluck('ip_address')->flip();
 
         $fraudSettings = HomepageSetting::get('courier_fraud_settings', [
-            'cancel_threshold' => 2,
+            'cancel_threshold' => 1,
             'cancel_rate_threshold' => 40,
         ]);
-        $cancelThreshold = (int) ($fraudSettings['cancel_threshold'] ?? 2);
+        $cancelThreshold = (int) ($fraudSettings['cancel_threshold'] ?? 1);
 
         $pageFraudCount = 0;
         foreach ($orders as $order) {
@@ -165,12 +165,29 @@ class OrderController extends Controller implements HasMiddleware
                     $order->load('items.product');
                     $this->adjustStock($order, $newStatus, $oldStatus);
                 }
+
+                if (in_array($newStatus, ['cancelled', 'returned'], true)) {
+                    $fraudSettings = HomepageSetting::get('courier_fraud_settings', ['auto_block_ip' => true]);
+                    if (($fraudSettings['auto_block_ip'] ?? true) && ! empty($order->ip_address)) {
+                        BlockedIp::firstOrCreate(
+                            ['ip_address' => $order->ip_address],
+                            [
+                                'reason' => 'Auto-blocked: Order #'.$order->invoice_no.' marked as '.ucfirst($newStatus).' ('.$order->customer_phone.')',
+                                'blocked_by' => auth('admin')->id(),
+                            ]
+                        );
+                    }
+                }
             }
         }
 
         $messages = [];
         if (isset($updateData['order_status'])) {
-            $messages[] = 'Order status updated to '.ucfirst($updateData['order_status']);
+            $statusMsg = 'Order status updated to '.ucfirst($updateData['order_status']);
+            if (in_array($updateData['order_status'], ['cancelled', 'returned'], true)) {
+                $statusMsg .= ' and flagged as Fraud';
+            }
+            $messages[] = $statusMsg;
         }
         if (isset($updateData['payment_status'])) {
             $messages[] = 'Payment status updated to '.ucfirst($updateData['payment_status']);

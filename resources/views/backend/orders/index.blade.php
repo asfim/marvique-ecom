@@ -227,7 +227,7 @@
                         $isIpBlocked = ! empty($order->ip_address) && isset($blockedIps[$order->ip_address]);
                         $hasFraudPast = $stat && $stat->fraud_count > 0;
                         $totalCancels = $stat ? ($stat->cancelled + $stat->returned) : 0;
-                        $cThreshold = $cancelThreshold ?? 2;
+                        $cThreshold = $cancelThreshold ?? 1;
                         $isCancelFraud = $totalCancels >= $cThreshold;
                         $hasCancelPast = $totalCancels >= 1;
                         $isSuspiciousPhone = $hasFraudPast || $isCancelFraud || ($totalCancels >= 1 && $stat->delivered == 0 && $stat->total > 1);
@@ -484,7 +484,7 @@
                     const cancelRate = data.cancel_rate || 0;
                     const successRate = data.success_rate || 0;
 
-                    const cancelBadgeClass = cancelled >= 2 ? 'badge bg-danger text-white' : (cancelled === 1 ? 'badge bg-warning text-dark' : 'badge bg-success text-white');
+                    const cancelBadgeClass = cancelled >= 1 ? 'badge bg-danger text-white' : 'badge bg-success text-white';
 
                     return `
                         <div class="card p-3 mb-3 text-start bg-light border-0 shadow-sm" style="font-size: 12px; border-left: 4px solid ${data.is_fraud ? '#dc2626' : '#16a34a'} !important;">

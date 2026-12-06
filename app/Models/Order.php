@@ -12,6 +12,15 @@ class Order extends Model
 {
     protected static function booted(): void
     {
+        static::saving(function (Order $order) {
+            if ($order->isDirty('order_status') && in_array($order->order_status, ['cancelled', 'returned'], true)) {
+                $order->is_fraud = true;
+                if (empty($order->fraud_reason)) {
+                    $order->fraud_reason = 'Order Cancellation / Return: Order marked as '.ucfirst($order->order_status).'.';
+                }
+            }
+        });
+
         static::created(function (Order $order) {
             $decreasing = ['confirmed', 'delivered'];
             if (in_array($order->order_status, $decreasing)) {

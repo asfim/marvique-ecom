@@ -309,3 +309,43 @@ test('customer with past cancellations is auto flagged as fraud when placing ord
     expect($placedOrder->is_fraud)->toBeTrue();
     expect($placedOrder->fraud_reason)->toContain('Cancellation');
 });
+
+test('updating order status to cancelled or returned automatically marks it as fraud', function (string $status) {
+    $response = $this->actingAs($this->admin, 'admin')
+        ->patch(route('admin.orders.update-status', $this->order), [
+            'order_status' => $status,
+        ]);
+
+    $response->assertRedirect();
+    $this->order->refresh();
+
+    expect($this->order->order_status)->toBe($status)
+        ->and($this->order->is_fraud)->toBeTrue()
+        ->and($this->order->fraud_reason)->toContain(ucfirst($status))
+        ->and(BlockedIp::isBlocked('192.168.10.50'))->toBeTrue();
+})->with(['cancelled', 'returned']);
+
+test('customer with a single cancelled or returned order is immediately detected as fraud', function (string $status) {
+    $phone = '01955443322';
+
+    Order::create([
+        'invoice_no' => 'INV-SINGLE-'.strtoupper($status),
+        'customer_name' => 'Single '.ucfirst($status).' Customer',
+        'customer_phone' => $phone,
+        'customer_address' => 'Dhaka',
+        'shipping_method' => 'inside_dhaka',
+        'shipping_cost' => 60,
+        'payment_method' => 'cod',
+        'payment_status' => 'pending',
+        'order_status' => $status,
+        'subtotal' => 900,
+        'tax' => 0,
+        'total' => 960,
+    ]);
+
+    $check = MultiCourierFraudService::check($phone);
+
+    expect($check['is_fraud'])->toBeTrue()
+        ->and($check['total_cancelled'])->toBe(1)
+        ->and($check['risk_color'])->toBe('danger');
+})->with(['cancelled', 'returned']);
