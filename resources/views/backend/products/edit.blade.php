@@ -159,7 +159,7 @@
       </div>
     </div>
 
-    <div class="row">
+    <div class="row general-inputs-section">
       <div class="col-md-6 mb-3">
         <label class="form-label">Main Image</label>
         <input type="file" name="image" id="mainImageInput" class="form-control" accept="image/*" style="border-color: #a1a1a1 !important;">
@@ -180,7 +180,7 @@
     </div>
 
     @if(!empty($product->images))
-      <div class="mb-3 card p-3">
+      <div class="mb-3 card p-3 general-inputs-section">
         <label class="form-label fw-semibold d-block text-dark">Current Gallery Images <small class="text-muted">(Click 'X' to delete image on save)</small></label>
         <div class="d-flex flex-wrap gap-3">
           @foreach($product->images as $img)
