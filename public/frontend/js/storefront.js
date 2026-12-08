@@ -774,30 +774,101 @@
     }
 
     // ------------------------------------------
-    // 2. Home Page Category Tabs & Newsletter
+    // 2. Home Page Category Tabs, Wishlist, Promo Copy, Reviews Carousel & Newsletter
     // ------------------------------------------
     function initHomePage() {
         const tabButtons = document.querySelectorAll('[data-home-tab]');
         const cards = document.querySelectorAll('[data-home-product]');
+        const emptyFilterEl = document.getElementById('mv-home-filter-empty');
         if (tabButtons.length && cards.length) {
             tabButtons.forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const selected = btn.dataset.homeTab;
                     tabButtons.forEach((b) => {
                         const active = b === btn;
-                        b.classList.toggle('border-amber-500', active);
-                        b.classList.toggle('text-slate-900', active);
-                        b.classList.toggle('border-transparent', !active);
-                        b.classList.toggle('text-slate-400', !active);
+                        b.classList.toggle('is-active', active);
+                        b.setAttribute('aria-selected', active ? 'true' : 'false');
                     });
 
+                    let visibleCount = 0;
                     cards.forEach((card) => {
                         const cat = card.dataset.category || '';
                         const visible = selected === 'all' || cat === selected;
-                        card.classList.toggle('hidden', !visible);
+                        card.style.display = visible ? '' : 'none';
+                        if (visible) visibleCount++;
                     });
+
+                    if (emptyFilterEl) {
+                        emptyFilterEl.style.display = visibleCount === 0 ? 'block' : 'none';
+                    }
                 });
             });
+        }
+
+        // Wishlist Heart Toggle (localStorage backed)
+        const WISH_KEY = 'marvique_wishlist_v1';
+        let wishlist = [];
+        try {
+            const parsed = JSON.parse(localStorage.getItem(WISH_KEY) || '[]');
+            if (Array.isArray(parsed)) wishlist = parsed.map(String);
+        } catch (e) {}
+
+        document.querySelectorAll('[data-wish-btn]').forEach((btn) => {
+            const pid = String(btn.dataset.productId || '');
+            if (pid && wishlist.includes(pid)) {
+                btn.classList.add('is-wished');
+            }
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!pid) return;
+                const idx = wishlist.indexOf(pid);
+                if (idx >= 0) {
+                    wishlist.splice(idx, 1);
+                    btn.classList.remove('is-wished');
+                    showToast('Removed from wishlist');
+                } else {
+                    wishlist.push(pid);
+                    btn.classList.add('is-wished');
+                    showToast('Saved to wishlist: ' + (btn.dataset.productName || 'Item'));
+                }
+                try {
+                    localStorage.setItem(WISH_KEY, JSON.stringify(wishlist));
+                } catch (err) {}
+            });
+        });
+
+        // Promo Banner Coupon Click-to-Copy
+        document.querySelectorAll('[data-copy-coupon]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const code = btn.dataset.copyCoupon || '';
+                if (!code) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code).catch(() => {});
+                }
+                showToast('Coupon code copied: ' + code);
+            });
+        });
+
+        // Customer Reviews Horizontal Step Carousel
+        const revTrack = document.getElementById('mv-rev-track');
+        const revPrev = document.getElementById('mv-rev-prev');
+        const revNext = document.getElementById('mv-rev-next');
+        if (revTrack && revPrev && revNext) {
+            const stepScroll = (dir) => {
+                const firstCard = revTrack.querySelector('.mv-rev-card');
+                const step = firstCard ? (firstCard.getBoundingClientRect().width + 20) : 360;
+                const maxScroll = revTrack.scrollWidth - revTrack.clientWidth;
+                if (dir > 0 && revTrack.scrollLeft >= maxScroll - 8) {
+                    revTrack.scrollTo({ left: 0, behavior: 'smooth' });
+                } else if (dir < 0 && revTrack.scrollLeft <= 8) {
+                    revTrack.scrollTo({ left: maxScroll, behavior: 'smooth' });
+                } else {
+                    revTrack.scrollBy({ left: dir * step, behavior: 'smooth' });
+                }
+            };
+            revPrev.addEventListener('click', () => stepScroll(-1));
+            revNext.addEventListener('click', () => stepScroll(1));
         }
 
         const newsletterForm = document.getElementById('newsletter-form');
@@ -805,7 +876,7 @@
             newsletterForm.addEventListener('submit', (e) => {
                 e.preventDefault();
                 newsletterForm.reset();
-                showToast('Welcome to The Gentleman\'s Club!');
+                showToast('Subscribed! Welcome to Marvique updates.');
             });
         }
 

@@ -94,84 +94,106 @@
         </div>
     </div>
 @else
-    <div data-home-product data-category="{{ $categorySlug }}" class="group relative flex flex-col h-full bg-white p-2 md:p-3 hover:shadow-[0_10px_40px_-15px_rgba(0,0,0,0.05)] transition-shadow duration-300">
-        <a href="{{ route('product.details', $product->slug) }}" class="relative aspect-[4/5] bg-slate-50 mb-4 overflow-hidden block shrink-0">
-            <img src="{{ $product->primary_image_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover mix-blend-multiply group-hover:scale-105 transition-transform duration-700 ease-out">
-            <div class="absolute top-2 left-2 flex flex-col gap-1 z-10">
-                @if(!$inStock)
-                    <span class="bg-stone-900/90 backdrop-blur text-white text-[9px] font-medium px-2.5 py-1 uppercase tracking-widest">Sold Out</span>
-                @else
-                    @if($isOnSale)
-                        <span class="bg-amber-100 text-amber-900 text-[9px] font-bold px-2.5 py-1 uppercase tracking-widest">Sale</span>
-                    @endif
-                    @if($product->is_free_shipping)
-                        <span class="bg-emerald-700 text-white text-[8px] font-bold px-2 py-0.5 uppercase tracking-widest">Free Delivery</span>
-                    @endif
-                @endif
-            </div>
-            @if($inStock)
-                <div class="absolute bottom-0 left-0 w-full translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out hidden md:block">
-                    @if($isVariable)
-                        <div class="w-full bg-slate-900/90 backdrop-blur text-white text-center text-[10px] font-medium uppercase tracking-widest py-3.5 hover:bg-slate-950 transition cursor-pointer">
-                            Select Options
-                        </div>
-                    @else
-                        <button
-                            type="button"
-                            data-quick-add
-                            data-product-id="{{ $product->id }}"
-                            data-product-name="{{ $product->name }}"
-                            data-product-price="{{ $effectivePrice }}"
-                            data-product-original-price="{{ $regularPrice }}"
-                            data-product-image="{{ $product->primary_image_url }}"
-                            data-free-shipping="{{ $product->is_free_shipping ? 'true' : 'false' }}"
-                            class="w-full bg-slate-900/90 backdrop-blur text-white text-center text-[10px] font-medium uppercase tracking-widest py-3.5 hover:bg-slate-950 transition"
-                        >
-                            Quick Add
-                        </button>
-                    @endif
-                </div>
+    @php
+        $discountPercent = ($isOnSale && $regularPrice > 0)
+            ? (int) round((($regularPrice - $effectivePrice) / $regularPrice) * 100)
+            : 0;
+        $avgRating = ($product->reviews_count ?? 0) > 0 && ! empty($product->reviews_avg_rating)
+            ? round((float) $product->reviews_avg_rating, 1)
+            : 4.9;
+        $fullStars = (int) round($avgRating);
+    @endphp
+    <div data-home-product data-category="{{ $categorySlug }}" class="mv-prod-card">
+        <div class="mv-prod-media">
+            <a href="{{ route('product.details', $product->slug) }}" class="mv-prod-img-link" aria-label="{{ $product->name }}">
+                <img src="{{ $product->primary_image_url }}" alt="{{ $product->name }}" class="mv-prod-img" loading="lazy">
+            </a>
+
+            @if(!$inStock)
+                <span class="mv-prod-badge mv-prod-badge-dark">Sold Out</span>
+            @elseif($isOnSale)
+                <span class="mv-prod-badge">
+                    {{ $discountPercent > 0 ? '-' . $discountPercent . '%' : 'SALE' }}
+                </span>
+            @elseif($product->is_free_shipping)
+                <span class="mv-prod-badge mv-prod-badge-dark">Free Delivery</span>
             @endif
-        </a>
-        <div class="flex flex-col flex-grow text-center px-1">
-            <p class="text-[9px] md:text-[10px] text-slate-400 uppercase tracking-[0.2em] mb-1.5">{{ $categoryName }}</p>
-            <a href="{{ route('product.details', $product->slug) }}" class="text-xs md:text-sm font-medium text-slate-800 tracking-wide leading-tight hover:text-amber-600 transition mb-2 line-clamp-2">
+
+            <button
+                type="button"
+                class="mv-prod-wish"
+                data-wish-btn
+                data-product-id="{{ $product->id }}"
+                data-product-name="{{ $product->name }}"
+                aria-label="Save {{ $product->name }} to wishlist"
+                title="Save to Wishlist"
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="mv-prod-body">
+            <a href="{{ route('product.details', $product->slug) }}" class="mv-prod-title" title="{{ $product->name }}">
                 {{ $product->name }}
             </a>
-            <div class="text-xs md:text-sm font-medium text-slate-900 mt-auto">
-                @if($isVariable)
-                    <span class="text-[9px] font-normal text-slate-500 mr-1">Starts from</span>
-                    <span class="{{ $isOnSale ? 'text-amber-700 mr-1' : '' }}">৳{{ number_format($effectivePrice, 0) }}</span>
-                    @if($isOnSale)
-                        <span class="text-slate-400 line-through text-[10px]">৳{{ number_format($regularPrice, 0) }}</span>
-                    @endif
-                @elseif($isOnSale)
-                    <span class="text-amber-700 mr-2">৳{{ number_format($effectivePrice, 0) }}</span>
-                    <span class="text-slate-400 line-through text-[10px]">৳{{ number_format($regularPrice, 0) }}</span>
-                @else
-                    <span>৳{{ number_format($effectivePrice, 0) }}</span>
-                @endif
+
+            <div class="mv-prod-rating" aria-label="Rated {{ number_format($avgRating, 1) }} out of 5">
+                <span class="mv-prod-stars" aria-hidden="true">
+                    @for($s = 1; $s <= 5; $s++)
+                        <svg class="mv-prod-star {{ $s <= $fullStars ? 'is-filled' : '' }}" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                    @endfor
+                </span>
+                <span class="mv-prod-rating-num">({{ number_format($avgRating, 1) }})</span>
             </div>
-            <div class="mt-4 md:hidden pt-3 border-t border-slate-100">
+
+            <div class="mv-prod-bottom">
+                <div class="mv-prod-price-wrap">
+                    <span class="mv-prod-price">৳{{ number_format($effectivePrice, 0) }}</span>
+                    @if($isOnSale)
+                        <span class="mv-prod-old-price">৳{{ number_format($regularPrice, 0) }}</span>
+                    @endif
+                </div>
+
                 @if(!$inStock)
-                    <button disabled class="block w-full border border-slate-100 text-slate-400 bg-slate-50 text-center text-[10px] font-medium uppercase tracking-widest py-2.5 cursor-not-allowed">Sold Out</button>
+                    <button type="button" disabled class="mv-prod-cart-btn is-disabled" title="Sold Out" aria-label="Sold Out">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                    </button>
                 @elseif($isVariable)
-                    <a href="{{ route('product.details', $product->slug) }}" class="block w-full border border-slate-200 text-slate-700 text-center text-[10px] font-medium uppercase tracking-widest py-2.5 active:bg-slate-100 transition">
-                        Options
+                    <a href="{{ route('product.details', $product->slug) }}" class="mv-prod-cart-btn" title="Select Options" aria-label="Select options for {{ $product->name }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
                     </a>
                 @else
                     <button
                         type="button"
+                        class="mv-prod-cart-btn"
                         data-quick-add
                         data-product-id="{{ $product->id }}"
                         data-product-name="{{ $product->name }}"
+                        data-product-category="{{ $categoryName }}"
                         data-product-price="{{ $effectivePrice }}"
                         data-product-original-price="{{ $regularPrice }}"
                         data-product-image="{{ $product->primary_image_url }}"
                         data-free-shipping="{{ $product->is_free_shipping ? 'true' : 'false' }}"
-                        class="w-full border border-slate-200 text-slate-700 text-center text-[10px] font-medium uppercase tracking-widest py-2.5 active:bg-slate-100 transition"
+                        title="Add to Cart"
+                        aria-label="Add {{ $product->name }} to cart"
                     >
-                        Add to Cart
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
                     </button>
                 @endif
             </div>

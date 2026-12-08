@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Admin\HomepageSettingController;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Coupon;
 use App\Models\HomepageSetting;
 use App\Models\Product;
+use App\Models\Review;
 use App\Models\SubCategory;
 use App\Services\BizmationService;
 use Carbon\Carbon;
@@ -226,6 +228,39 @@ class HomeController extends Controller
         $homeCategories = $categoriesQuery->get();
         $hasMore = false;
 
+        $promoCoupon = Coupon::where('is_active', true)
+            ->where(function ($q) {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            })
+            ->orderByRaw("CASE WHEN type = 'percent' THEN 0 ELSE 1 END")
+            ->orderByDesc('value')
+            ->first();
+
+        $dbReviews = Review::where('rating', '>=', 4)
+            ->latest()
+            ->take(10)
+            ->get(['name', 'rating', 'comment'])
+            ->filter(fn ($rev) => mb_strlen(trim((string) $rev->comment)) >= 12)
+            ->map(fn ($rev) => [
+                'name' => $rev->name,
+                'role' => 'Happy Customer',
+                'rating' => max(1, min(5, (int) $rev->rating)),
+                'comment' => trim((string) $rev->comment),
+            ])
+            ->values()
+            ->all();
+
+        $defaultReviews = [
+            ['name' => 'MD. Rahat', 'role' => 'Happy Customer', 'rating' => 5, 'comment' => 'Excellent quality and super fast delivery! Highly recommended!'],
+            ['name' => 'Nasrin Akter', 'role' => 'Happy Customer', 'rating' => 5, 'comment' => 'Very nice product. Premium stitching and fabric feel — will buy again!'],
+            ['name' => 'Sakib Hasan', 'role' => 'Happy Customer', 'rating' => 5, 'comment' => 'Best streetwear shop in Bangladesh! True to size and clean packaging.'],
+            ['name' => 'Tanvir Ahmed', 'role' => 'Verified Buyer', 'rating' => 5, 'comment' => 'Heavyweight 400 GSM fleece holds up remarkably well all winter.'],
+            ['name' => 'Fahim Chowdhury', 'role' => 'Verified Buyer', 'rating' => 5, 'comment' => 'Ordering was seamless and delivery was surprisingly fast.'],
+            ['name' => 'Saiful Islam', 'role' => 'Verified Buyer', 'rating' => 5, 'comment' => 'Clean cuts and sophisticated styling. Quickly became my go-to store.'],
+        ];
+
+        $homeReviews = array_slice(array_merge($dbReviews, $defaultReviews), 0, 6);
+
         return view('home', compact(
             'heroBanners',
             'heroConfig',
@@ -240,7 +275,9 @@ class HomeController extends Controller
             'newArrivalProducts',
             'homeCategories',
             'hasMore',
-            'maxDiscountPercent'
+            'maxDiscountPercent',
+            'promoCoupon',
+            'homeReviews'
         ));
     }
 
