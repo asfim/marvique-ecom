@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\Admin\SizeChartController;
 use App\Http\Controllers\Admin\SmsSettingController;
 use App\Http\Controllers\Admin\SubCategoryController as AdminSubCategoryController;
+use App\Http\Controllers\Admin\UpcomingProductController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Backend\Auth\LoginController as AdminLoginController;
 use App\Http\Controllers\Backend\DashboardController as AdminDashboardController;
@@ -39,8 +40,11 @@ use App\Http\Controllers\Frontend\PageController as FrontendPageController;
 use App\Http\Controllers\Frontend\ReviewController;
 use App\Http\Controllers\Frontend\SslcommerzController;
 use App\Http\Middleware\AdminMiddleware;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/product/{slug}', [HomeController::class, 'productDetails'])->name('product.details');
@@ -75,9 +79,9 @@ Route::post('/product/{product}/review', [ReviewController::class, 'store'])->na
 /* ========== Meta CAPI & BizMation Real-Time Tracking ========== */
 Route::post('/meta-capi/track', [MarketingTrackingController::class, 'trackMetaCapi'])
     ->withoutMiddleware([
-        \Illuminate\Session\Middleware\StartSession::class,
-        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        ValidateCsrfToken::class,
     ])
     ->name('meta.capi.track');
 
@@ -159,6 +163,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             // Size Charts
             Route::get('size-charts', [SizeChartController::class, 'index'])->name('size-charts.index');
             Route::post('size-charts', [SizeChartController::class, 'update'])->name('size-charts.update');
+
+            // Upcoming Releases Binding
+            Route::get('upcoming-products', [UpcomingProductController::class, 'index'])->name('upcoming-products.index');
+            Route::post('upcoming-products', [UpcomingProductController::class, 'update'])->name('upcoming-products.update');
         });
 
         Route::middleware('permission:view-orders|edit-orders|delete-orders,admin')->group(function () {

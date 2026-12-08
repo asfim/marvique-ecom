@@ -92,6 +92,10 @@
                     <i class="bi bi-rulers"></i>
                     <span>Size Charts</span>
                 </a>
+                <a href="{{ route('admin.upcoming-products.index') }}" class="nav-link-item {{ request()->routeIs('admin.upcoming-products.*') ? 'active' : '' }}">
+                    <i class="bi bi-stars"></i>
+                    <span>Upcoming Products</span>
+                </a>
             @endcan
         @endcanany
 

@@ -21,3 +21,8 @@ it('shows company details and page links in the footer', function () {
         ->assertSee('https://facebook.com/footer-store', false)
         ->assertSee(route('page.show', 'return-policy'), false);
 });
+
+it('removes the gap above the footer only on the homepage', function () {
+    $this->get(route('home'))->assertSee('mv-footer--flush', false);
+    $this->get(route('contact'))->assertDontSee('mv-footer--flush', false);
+});

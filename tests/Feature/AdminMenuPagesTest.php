@@ -29,6 +29,7 @@ test('all admin menu pages render successfully with unified executive theme', fu
     'attributes' => ['admin.attributes.index'],
     'attribute values' => ['admin.attribute-values.index'],
     'size charts' => ['admin.size-charts.index'],
+    'upcoming products' => ['admin.upcoming-products.index'],
     'orders' => ['admin.orders.index'],
     'coupons' => ['admin.coupons.index'],
     'reviews' => ['admin.reviews.index'],

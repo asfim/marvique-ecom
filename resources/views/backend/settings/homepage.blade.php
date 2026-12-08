@@ -73,6 +73,19 @@
                    class="list-group-item list-group-item-action d-flex align-items-center justify-content-between py-3 px-3 {{ $tab === 'hero_config' ? 'active' : '' }}">
                     <span class="small fw-semibold"><i class="bi bi-type-h1 me-2"></i>Hero Text &amp; Buttons</span>
                 </a>
+                <a href="{{ route('admin.settings.homepage', ['tab' => 'drop_config']) }}"
+                   class="list-group-item list-group-item-action d-flex align-items-center justify-content-between py-3 px-3 {{ $tab === 'drop_config' ? 'active' : '' }}">
+                    <span class="small fw-semibold"><i class="bi bi-lightning-charge me-2"></i>New Arrival &amp; Drop</span>
+                </a>
+                <a href="{{ route('admin.settings.homepage', ['tab' => 'home_sections_config']) }}"
+                   class="list-group-item list-group-item-action d-flex align-items-center justify-content-between py-3 px-3 {{ $tab === 'home_sections_config' ? 'active' : '' }}">
+                    <span class="small fw-semibold"><i class="bi bi-layout-text-window me-2"></i>Sections &amp; Philosophy</span>
+                </a>
+                <a href="{{ route('admin.upcoming-products.index') }}"
+                   class="list-group-item list-group-item-action d-flex align-items-center justify-content-between py-3 px-3 text-danger">
+                    <span class="small fw-semibold"><i class="bi bi-stars me-2"></i>Upcoming Products</span>
+                    <i class="bi bi-arrow-right-short"></i>
+                </a>
             </div>
         </div>
     </div>
@@ -158,6 +171,191 @@
                     <div class="d-flex justify-content-end">
                         <button type="submit" class="btn btn-primary px-4">
                             <i class="bi bi-save"></i> Save Hero Content
+                        </button>
+                    </div>
+                </form>
+            </div>
+        @elseif($tab === 'drop_config')
+            <div class="stat-card">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div>
+                        <h5 class="fw-bold text-dark mb-1"><i class="bi bi-lightning-charge me-2 text-danger"></i>New Arrival &amp; Exclusive (Drop Showcase)</h5>
+                        <p class="text-muted small mb-0">Customize the Drop #02 showcase text, featured model image, CTA button, and Upcoming Releases heading.</p>
+                    </div>
+                    <a href="{{ route('admin.upcoming-products.index') }}" class="btn btn-sm btn-outline-dark">
+                        <i class="bi bi-stars me-1"></i> Bind Upcoming Products
+                    </a>
+                </div>
+
+                <form method="POST" action="{{ route('admin.settings.homepage.update', 'drop_config') }}" enctype="multipart/form-data">
+                    @csrf
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Kicker Label</label>
+                            <input type="text" name="kicker" class="form-control" value="{{ old('kicker', $dropConfig['kicker']) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Title Line 1</label>
+                            <input type="text" name="title_line_1" class="form-control" value="{{ old('title_line_1', $dropConfig['title_line_1']) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Title Line 2</label>
+                            <input type="text" name="title_line_2" class="form-control" value="{{ old('title_line_2', $dropConfig['title_line_2']) }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" rows="2" class="form-control" required>{{ old('description', $dropConfig['description']) }}</textarea>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Button Text</label>
+                            <input type="text" name="btn_text" class="form-control" value="{{ old('btn_text', $dropConfig['btn_text']) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Button Link</label>
+                            <input type="text" name="btn_url" class="form-control" value="{{ old('btn_url', $dropConfig['btn_url']) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Upcoming Carousel Heading</label>
+                            <input type="text" name="upcoming_heading" class="form-control" value="{{ old('upcoming_heading', $dropConfig['upcoming_heading']) }}" required>
+                        </div>
+                    </div>
+
+                    <div class="border-top pt-3 mb-4">
+                        <label class="form-label fw-semibold">Center Featured Drop Image</label>
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <img
+                                src="{{ !empty($dropConfig['featured_image']) ? asset('storage/' . $dropConfig['featured_image']) : asset('frontend/images/hodie-1.jpeg') }}"
+                                alt="Drop Showcase Preview"
+                                class="rounded-3 border object-fit-cover"
+                                style="width: 96px; height: 118px; background: #111;"
+                            >
+                            <div class="flex-grow-1">
+                                <input type="file" name="featured_image" class="form-control mb-2" accept="image/*">
+                                @if(!empty($dropConfig['featured_image']))
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="remove_featured_image" value="1" id="removeDropImg">
+                                        <label class="form-check-label small text-muted" for="removeDropImg">Reset to default drop image</label>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save"></i> Save Drop Showcase
+                        </button>
+                    </div>
+                </form>
+            </div>
+        @elseif($tab === 'home_sections_config')
+            <div class="stat-card">
+                <h5 class="fw-bold text-dark mb-1"><i class="bi bi-layout-text-window me-2 text-primary"></i>Homepage Sections &amp; Brand Philosophy</h5>
+                <p class="text-muted small mb-4">Customize headings, subtitles, CTA labels, and the Our Philosophy collage images.</p>
+
+                <form method="POST" action="{{ route('admin.settings.homepage.update', 'home_sections_config') }}" enctype="multipart/form-data">
+                    @csrf
+
+                    <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Shop By Category &amp; Trending Menswear</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Category Eyebrow</label>
+                            <input type="text" name="cat_eyebrow" class="form-control" value="{{ old('cat_eyebrow', $homeSections['cat_eyebrow']) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Category Title</label>
+                            <input type="text" name="cat_title" class="form-control" value="{{ old('cat_title', $homeSections['cat_title']) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Category Button Text</label>
+                            <input type="text" name="cat_btn_text" class="form-control" value="{{ old('cat_btn_text', $homeSections['cat_btn_text']) }}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Category Subtitle</label>
+                        <input type="text" name="cat_subtitle" class="form-control" value="{{ old('cat_subtitle', $homeSections['cat_subtitle']) }}" required>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Trending Section Title</label>
+                            <input type="text" name="trending_title" class="form-control" value="{{ old('trending_title', $homeSections['trending_title']) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">All Tab Label</label>
+                            <input type="text" name="trending_all_label" class="form-control" value="{{ old('trending_all_label', $homeSections['trending_all_label']) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Trending Bottom Button</label>
+                            <input type="text" name="trending_btn_text" class="form-control" value="{{ old('trending_btn_text', $homeSections['trending_btn_text']) }}" required>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Our Philosophy (Story Section)</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Philosophy Kicker</label>
+                            <input type="text" name="story_kicker" class="form-control" value="{{ old('story_kicker', $homeSections['story_kicker']) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Headline Line 1</label>
+                            <input type="text" name="story_title_1" class="form-control" value="{{ old('story_title_1', $homeSections['story_title_1']) }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Headline Line 2</label>
+                            <input type="text" name="story_title_2" class="form-control" value="{{ old('story_title_2', $homeSections['story_title_2']) }}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Philosophy Description</label>
+                        <textarea name="story_description" rows="2" class="form-control" required>{{ old('story_description', $homeSections['story_description']) }}</textarea>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Story Button Text</label>
+                            <input type="text" name="story_btn_text" class="form-control" value="{{ old('story_btn_text', $homeSections['story_btn_text']) }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Story Button Link</label>
+                            <input type="text" name="story_btn_url" class="form-control" value="{{ old('story_btn_url', $homeSections['story_btn_url']) }}" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Collage Main Image</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="{{ !empty($homeSections['story_image_1']) ? asset('storage/' . $homeSections['story_image_1']) : asset('frontend/images/promo-model.jpg') }}" alt="Story 1" class="rounded border object-fit-cover" style="width: 64px; height: 64px;">
+                                <input type="file" name="story_image_1" class="form-control form-control-sm" accept="image/*">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Collage Secondary Image</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="{{ !empty($homeSections['story_image_2']) ? asset('storage/' . $homeSections['story_image_2']) : asset('frontend/images/hodie-1.jpeg') }}" alt="Story 2" class="rounded border object-fit-cover" style="width: 64px; height: 64px;">
+                                <input type="file" name="story_image_2" class="form-control form-control-sm" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Customer Reviews Section</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Reviews Heading</label>
+                            <input type="text" name="reviews_title" class="form-control" value="{{ old('reviews_title', $homeSections['reviews_title']) }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Reviews Subtitle</label>
+                            <input type="text" name="reviews_subtitle" class="form-control" value="{{ old('reviews_subtitle', $homeSections['reviews_subtitle']) }}" required>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save"></i> Save Sections &amp; Philosophy
                         </button>
                     </div>
                 </form>

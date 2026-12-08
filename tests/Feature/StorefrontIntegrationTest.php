@@ -382,3 +382,74 @@ test('admin homepage settings provides auto hero background adaptation and publi
         ->assertSee($saved[0], false)
         ->assertSee('data-hero-count="1"', false);
 });
+
+test('admin can bind upcoming products and customize dynamic drop & section settings', function () {
+    $this->seed(RolePermissionSeeder::class);
+
+    $admin = Admin::create([
+        'email' => 'dropadmin@example.com',
+        'password' => bcrypt('password123'),
+    ]);
+    $admin->assignRole('Super Admin');
+
+    $extraProduct = Product::create([
+        'name' => 'Bound Drop Stealth Jacket',
+        'slug' => 'bound-drop-stealth-jacket',
+        'sku' => 'MRV-DROP-09',
+        'category_id' => $this->category->id,
+        'brand_id' => $this->brand->id,
+        'price' => 2499.00,
+        'stock' => 20,
+        'is_active' => true,
+    ]);
+
+    $this->actingAs($admin, 'admin')
+        ->post(route('admin.upcoming-products.update'), [
+            'product_ids' => [$extraProduct->id],
+            'order' => [$extraProduct->id => 1],
+        ])
+        ->assertRedirect(route('admin.upcoming-products.index'));
+
+    $this->actingAs($admin, 'admin')
+        ->post(route('admin.settings.homepage.update', 'drop_config'), [
+            'kicker' => 'Limited Capsule',
+            'title_line_1' => 'DROP #03 //',
+            'title_line_2' => 'NIGHT PHANTOM',
+            'description' => 'Custom dynamic drop description for testing.',
+            'btn_text' => 'Explore Drop',
+            'btn_url' => '/shop',
+            'upcoming_heading' => 'Next Capsule',
+        ])
+        ->assertRedirect(route('admin.settings.homepage', ['tab' => 'drop_config']));
+
+    $this->actingAs($admin, 'admin')
+        ->post(route('admin.settings.homepage.update', 'home_sections_config'), [
+            'cat_eyebrow' => 'Curated Collections',
+            'cat_title' => 'Shop By Category',
+            'cat_subtitle' => 'Custom category subtitle.',
+            'cat_btn_text' => 'View All Categories',
+            'trending_title' => 'Trending Menswear',
+            'trending_all_label' => 'All Styles',
+            'trending_btn_text' => 'View All Products',
+            'story_kicker' => 'Brand Ethos',
+            'story_title_1' => 'BUILT FOR NIGHT.',
+            'story_title_2' => 'MADE TO LAST.',
+            'story_description' => 'Custom philosophy text.',
+            'story_btn_text' => 'Our Story',
+            'story_btn_url' => '/shop',
+            'reviews_title' => 'Street Creed',
+            'reviews_subtitle' => 'Verified Reviews',
+        ])
+        ->assertRedirect(route('admin.settings.homepage', ['tab' => 'home_sections_config']));
+
+    $this->get(route('home'))
+        ->assertSuccessful()
+        ->assertSee('Limited Capsule')
+        ->assertSee('DROP #03 //')
+        ->assertSee('NIGHT PHANTOM')
+        ->assertSee('Next Capsule')
+        ->assertSee('Bound Drop Stealth Jacket')
+        ->assertSee('Brand Ethos')
+        ->assertSee('BUILT FOR NIGHT.')
+        ->assertSee('Verified Reviews');
+});

@@ -261,6 +261,24 @@ class HomeController extends Controller
 
         $homeReviews = array_slice(array_merge($dbReviews, $defaultReviews), 0, 6);
 
+        $dropConfig = HomepageSettingController::dropConfig();
+        $homeSections = HomepageSettingController::homeSectionsConfig();
+
+        $savedUpcomingIds = HomepageSetting::get('upcoming_product_ids', []);
+        $boundUpcomingProducts = collect();
+        if (is_array($savedUpcomingIds) && $savedUpcomingIds !== []) {
+            $orderedIds = array_values(array_unique(array_map('intval', $savedUpcomingIds)));
+            $matched = Product::frontendActive()
+                ->whereIn('id', $orderedIds)
+                ->get()
+                ->keyBy('id');
+            foreach ($orderedIds as $pid) {
+                if ($matched->has($pid)) {
+                    $boundUpcomingProducts->push($matched->get($pid));
+                }
+            }
+        }
+
         return view('home', compact(
             'heroBanners',
             'heroConfig',
@@ -277,7 +295,10 @@ class HomeController extends Controller
             'hasMore',
             'maxDiscountPercent',
             'promoCoupon',
-            'homeReviews'
+            'homeReviews',
+            'dropConfig',
+            'homeSections',
+            'boundUpcomingProducts'
         ));
     }
 

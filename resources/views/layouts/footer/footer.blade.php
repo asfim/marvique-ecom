@@ -7,7 +7,7 @@
     ]));
     $whatsappNumber = preg_replace('/\D+/', '', $companySettings['whatsapp'] ?? '');
 @endphp
-<footer class="mv-footer">
+<footer @class(['mv-footer', 'mv-footer--flush' => request()->routeIs('home')])>
     <div class="mv-footer-grid-overlay" aria-hidden="true"></div>
 
     <div class="mv-footer-inner">

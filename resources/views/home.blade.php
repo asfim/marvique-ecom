@@ -152,16 +152,16 @@
                     <div class="mv-dcat-head-left">
                         <span class="mv-d-eyebrow-pill">
                             <span class="mv-d-eyebrow-dot" aria-hidden="true"></span>
-                            Curated Collections
+                            {{ $homeSections['cat_eyebrow'] ?? 'Curated Collections' }}
                         </span>
-                        <h2 id="mv-cat-heading" class="mv-d-serif-title">Shop By Category</h2>
+                        <h2 id="mv-cat-heading" class="mv-d-serif-title">{{ $homeSections['cat_title'] ?? 'Shop By Category' }}</h2>
                         <p class="mv-d-sub">
-                            Signature streetwear silhouettes engineered for heavyweight comfort, clean proportions, and bold everyday presence.
+                            {{ $homeSections['cat_subtitle'] ?? 'Signature streetwear silhouettes engineered for heavyweight comfort, clean proportions, and bold everyday presence.' }}
                         </p>
                     </div>
 
                     <a href="{{ route('categories.index') }}" class="mv-d-outline-pill">
-                        <span>View All Categories</span>
+                        <span>{{ $homeSections['cat_btn_text'] ?? 'View All Categories' }}</span>
                         <span class="mv-d-arrow" aria-hidden="true">&rarr;</span>
                     </a>
                 </div>
@@ -213,11 +213,11 @@
         <section class="mv-dsec mv-dprod-sec" id="shop" aria-labelledby="mv-prod-heading">
             <div class="mv-dwrap">
                 <div class="mv-dprod-head">
-                    <h2 id="mv-prod-heading" class="mv-d-serif-title mv-d-serif-center">Trending Menswear</h2>
+                    <h2 id="mv-prod-heading" class="mv-d-serif-title mv-d-serif-center">{{ $homeSections['trending_title'] ?? 'Trending Menswear' }}</h2>
 
                     <div class="mv-d-tabs" role="tablist" aria-label="Filter products by category">
                         <button type="button" role="tab" aria-selected="true" data-home-tab="all" class="mv-d-tab is-active">
-                            All Styles
+                            {{ $homeSections['trending_all_label'] ?? 'All Styles' }}
                         </button>
                         @foreach($hotCategories->take(6) as $category)
                             <button type="button" role="tab" aria-selected="false" data-home-tab="{{ \Illuminate\Support\Str::slug($category->name) }}" class="mv-d-tab">
@@ -243,16 +243,19 @@
 
                 <div class="mv-dprod-more">
                     <a href="{{ route('shop') }}" class="mv-d-outline-pill">
-                        <span>View All Products</span>
+                        <span>{{ $homeSections['trending_btn_text'] ?? 'View All Products' }}</span>
                         <span class="mv-d-arrow" aria-hidden="true">&rarr;</span>
                     </a>
                 </div>
             </div>
         </section>
 
-        <!-- 4. DROP #02 // URBAN ARMOR (Featured Drop & Upcoming Releases) -->
+        <!-- 4. DYNAMIC NEW ARRIVAL & EXCLUSIVE DROP SHOWCASE + BOUND UPCOMING RELEASES -->
         @php
-            $upcomingItems = ($newArrivalProducts->isNotEmpty() ? $newArrivalProducts : $bestSellingProducts)->take(5)->values();
+            $upcomingSource = (isset($boundUpcomingProducts) && $boundUpcomingProducts->isNotEmpty())
+                ? $boundUpcomingProducts
+                : ($newArrivalProducts->isNotEmpty() ? $newArrivalProducts : $bestSellingProducts);
+            $upcomingItems = $upcomingSource->take(5)->values();
             if ($upcomingItems->count() > 0 && $upcomingItems->count() < 5) {
                 $padded = collect();
                 while ($padded->count() < 5) {
@@ -265,22 +268,23 @@
                 }
                 $upcomingItems = $padded;
             }
-            $dropMainProduct = $featuredProducts->first() ?? $bestSellingProducts->first();
-            $dropMainImage = $dropMainProduct?->primary_image_url ?? asset('frontend/images/hodie-1.jpeg');
+            $dropMainImage = !empty($dropConfig['featured_image'])
+                ? asset('storage/' . ltrim((string) $dropConfig['featured_image'], '/'))
+                : asset('frontend/images/hodie-1.jpeg');
         @endphp
         <section class="mv-dsec mv-ddrop-sec" aria-labelledby="mv-drop-heading">
             <div class="mv-ddrop-glow" aria-hidden="true"></div>
             <div class="mv-dwrap mv-ddrop-grid">
                 <div class="mv-ddrop-left">
-                    <span class="mv-d-red-kicker">New Arrival &amp; Exclusive</span>
+                    <span class="mv-d-red-kicker">{{ $dropConfig['kicker'] ?? 'New Arrival & Exclusive' }}</span>
                     <h2 id="mv-drop-heading" class="mv-d-display-title">
-                        DROP #02 //<br>URBAN ARMOR
+                        {{ $dropConfig['title_line_1'] ?? 'DROP #02 //' }}<br>{{ $dropConfig['title_line_2'] ?? 'URBAN ARMOR' }}
                     </h2>
                     <p class="mv-d-sub">
-                        Reinforced outerwear &amp; puff-print fleece engineered for cold city nights, bold proportions, and uncompromising comfort.
+                        {{ $dropConfig['description'] ?? 'Reinforced outerwear & puff-print fleece engineered for cold city nights, bold proportions, and uncompromising comfort.' }}
                     </p>
-                    <a href="{{ route('shop') }}" class="mv-d-red-pill">
-                        <span>Shop The Drop</span>
+                    <a href="{{ $dropConfig['btn_url'] ?? route('shop') }}" class="mv-d-red-pill">
+                        <span>{{ $dropConfig['btn_text'] ?? 'Shop The Drop' }}</span>
                         <span class="mv-d-arrow" aria-hidden="true">&rarr;</span>
                     </a>
                 </div>
@@ -288,13 +292,13 @@
                 <div class="mv-ddrop-center">
                     <div class="mv-ddrop-stage">
                         <div class="mv-ddrop-aura" aria-hidden="true"></div>
-                        <img src="{{ asset('frontend/images/hodie-1.jpeg') }}" alt="Urban Armor Featured Drop" class="mv-ddrop-model" loading="lazy">
+                        <img src="{{ $dropMainImage }}" alt="{{ $dropConfig['title_line_2'] ?? 'Featured Drop' }}" class="mv-ddrop-model" loading="lazy">
                     </div>
                 </div>
 
                 <div class="mv-ddrop-right">
                     <div class="mv-ddrop-upcoming-head">
-                        <span>Upcoming Releases</span>
+                        <span>{{ $dropConfig['upcoming_heading'] ?? 'Upcoming Releases' }}</span>
                     </div>
 
                     <div class="mv-ddrop-marquee">
@@ -315,29 +319,31 @@
                             @endfor
                         </div>
                     </div>
-
-                    <div class="mv-ddrop-progress" aria-hidden="true">
-                        <span class="is-active"></span>
-                        <span></span>
-                        <span></span>
-                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- 5. BORN ON THE STREETS. CRAFTED FOR THE BOLD. (Our Philosophy) -->
+        <!-- 5. DYNAMIC BRAND PHILOSOPHY / STORY -->
+        @php
+            $storyImage1 = !empty($homeSections['story_image_1'])
+                ? asset('storage/' . ltrim((string) $homeSections['story_image_1'], '/'))
+                : asset('frontend/images/promo-model.jpg');
+            $storyImage2 = !empty($homeSections['story_image_2'])
+                ? asset('storage/' . ltrim((string) $homeSections['story_image_2'], '/'))
+                : asset('frontend/images/hodie-1.jpeg');
+        @endphp
         <section class="mv-dsec mv-dstory-sec" aria-labelledby="mv-story-heading">
             <div class="mv-dwrap mv-dstory-grid">
                 <div class="mv-dstory-left">
-                    <span class="mv-d-red-kicker">Our Philosophy</span>
+                    <span class="mv-d-red-kicker">{{ $homeSections['story_kicker'] ?? 'Our Philosophy' }}</span>
                     <h2 id="mv-story-heading" class="mv-d-display-title">
-                        BORN ON THE STREETS.<br>CRAFTED FOR THE BOLD.
+                        {{ $homeSections['story_title_1'] ?? 'BORN ON THE STREETS.' }}<br>{{ $homeSections['story_title_2'] ?? 'CRAFTED FOR THE BOLD.' }}
                     </h2>
                     <p class="mv-d-sub">
-                        We don't follow trends — we build heavyweight essentials engineered for everyday confidence. Precision tailoring, breathable 400 GSM fleece, and fearless silhouettes built to stand out.
+                        {{ $homeSections['story_description'] ?? "We don't follow trends — we build heavyweight essentials engineered for everyday confidence. Precision tailoring, breathable 400 GSM fleece, and fearless silhouettes built to stand out." }}
                     </p>
-                    <a href="{{ route('shop') }}" class="mv-d-outline-pill">
-                        <span>Read Our Story</span>
+                    <a href="{{ $homeSections['story_btn_url'] ?? route('shop') }}" class="mv-d-outline-pill">
+                        <span>{{ $homeSections['story_btn_text'] ?? 'Read Our Story' }}</span>
                         <span class="mv-d-arrow" aria-hidden="true">&rarr;</span>
                     </a>
                 </div>
@@ -347,12 +353,12 @@
                         <div class="mv-dstory-frame mv-dstory-frame-main">
                             <span class="mv-dstory-corner mv-dstory-tl" aria-hidden="true"></span>
                             <span class="mv-dstory-corner mv-dstory-br" aria-hidden="true"></span>
-                            <img src="{{ asset('frontend/images/promo-model.jpg') }}" alt="Marvique Streetwear Lookbook" loading="lazy">
+                            <img src="{{ $storyImage1 }}" alt="Marvique Streetwear Lookbook" loading="lazy">
                         </div>
 
                         <div class="mv-dstory-frame mv-dstory-frame-sub">
                             <span class="mv-dstory-corner mv-dstory-bl" aria-hidden="true"></span>
-                            <img src="{{ asset('frontend/images/hodie-1.jpeg') }}" alt="Heavyweight Fleece Craftsmanship" loading="lazy">
+                            <img src="{{ $storyImage2 }}" alt="Heavyweight Fleece Craftsmanship" loading="lazy">
                         </div>
                     </div>
                 </div>
@@ -364,8 +370,8 @@
             <div class="mv-dwrap">
                 <div class="mv-drev-head">
                     <div>
-                        <h2 id="mv-rev-heading" class="mv-d-serif-title">Street Creed</h2>
-                        <p class="mv-d-sub">Customer Reviews</p>
+                        <h2 id="mv-rev-heading" class="mv-d-serif-title">{{ $homeSections['reviews_title'] ?? 'Street Creed' }}</h2>
+                        <p class="mv-d-sub">{{ $homeSections['reviews_subtitle'] ?? 'Customer Reviews' }}</p>
                     </div>
 
                     <div class="mv-drev-nav" aria-label="Customer reviews controls">
