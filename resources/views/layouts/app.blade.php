@@ -44,7 +44,7 @@
 
     @stack('styles')
 </head>
-<body class="font-sans antialiased bg-gray-50 text-gray-900">
+<body class="font-sans antialiased mv-dark-body">
 
     @if($dlEnabled && $gtmId !== '')
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ urlencode($gtmId) }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>

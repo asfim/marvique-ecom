@@ -33,6 +33,7 @@ test('all admin menu pages render successfully with unified executive theme', fu
     'orders' => ['admin.orders.index'],
     'coupons' => ['admin.coupons.index'],
     'reviews' => ['admin.reviews.index'],
+    'testimonial' => ['admin.testimonials.index'],
     'blog posts' => ['admin.blog-posts.index'],
     'pages' => ['admin.pages.index'],
     'sales report' => ['admin.reports.sales'],

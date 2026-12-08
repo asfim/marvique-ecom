@@ -3,19 +3,32 @@
 @section('title', $post->title)
 
 @section('content')
-<div class="bg-[#FAF9F6] min-h-screen py-12 md:py-16">
-    <div class="container mx-auto px-4 md:px-8 max-w-4xl">
-        <a href="{{ route('blogs.index') }}" class="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400 hover:text-stone-900">← Back to Journal</a>
-        <article class="bg-white border border-stone-200 p-6 md:p-10 mt-6 shadow-sm">
-            <p class="text-[10px] uppercase tracking-[0.2em] text-amber-700 mb-2">{{ $post->created_at?->format('M d, Y') }}</p>
-            <h1 class="text-3xl md:text-4xl font-serif text-stone-900 mb-6">{{ $post->title }}</h1>
+<div class="mv-blog">
+    <header class="mv-blog-hero">
+        <a href="{{ route('blogs.index') }}" class="mv-blog-kicker">&larr; Back to Journal</a>
+        <h1 class="mv-blog-post-title">{{ $post->title }}</h1>
+        <p class="mv-blog-meta">{{ $post->created_at?->format('M d, Y') }} &middot; {{ $post->readingMinutes() }} min read &middot; {{ number_format($post->views) }} views</p>
+    </header>
+
+    <div class="mv-blog-wrap">
+        <article class="mv-blog-article">
             @if($post->image)
-                <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}" class="w-full max-h-[420px] object-cover mb-8">
+                <img src="{{ $post->imageUrl() }}" alt="{{ $post->title }}" class="mv-blog-cover">
             @endif
-            <div class="rich-text-content text-stone-700 text-sm md:text-base leading-relaxed">
-                {!! $post->content !!}
-            </div>
+            <p class="mv-blog-lead">{{ $post->summary }}</p>
+            <div class="mv-blog-body">{!! $post->bodyHtml() !!}</div>
         </article>
+
+        @if($recentPosts->isNotEmpty())
+            <section class="mv-blog-related">
+                <h3>More from the Journal</h3>
+                <div class="mv-blog-grid">
+                    @foreach($recentPosts->take(3) as $recentPost)
+                        @include('frontend.blogs._card', ['post' => $recentPost, 'featured' => false])
+                    @endforeach
+                </div>
+            </section>
+        @endif
     </div>
 </div>
 @endsection

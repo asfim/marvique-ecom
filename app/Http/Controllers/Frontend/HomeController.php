@@ -259,7 +259,25 @@ class HomeController extends Controller
             ['name' => 'Saiful Islam', 'role' => 'Verified Buyer', 'rating' => 5, 'comment' => 'Clean cuts and sophisticated styling. Quickly became my go-to store.'],
         ];
 
-        $homeReviews = array_slice(array_merge($dbReviews, $defaultReviews), 0, 6);
+        $savedTestimonials = HomepageSetting::get('street_creed_testimonials', []);
+        $boundTestimonials = [];
+        if (is_array($savedTestimonials)) {
+            foreach ($savedTestimonials as $item) {
+                if (is_array($item) && ($item['is_active'] ?? true) && ! empty($item['name']) && ! empty($item['comment'])) {
+                    $boundTestimonials[] = [
+                        'name' => trim((string) $item['name']),
+                        'role' => trim((string) ($item['role'] ?? 'Verified Buyer')) ?: 'Verified Buyer',
+                        'rating' => max(1, min(5, (int) ($item['rating'] ?? 5))),
+                        'comment' => trim((string) $item['comment']),
+                        'image' => ! empty($item['image']) ? (string) $item['image'] : null,
+                    ];
+                }
+            }
+        }
+
+        $homeReviews = $boundTestimonials !== []
+            ? array_slice($boundTestimonials, 0, 6)
+            : array_slice(array_merge($dbReviews, $defaultReviews), 0, 6);
 
         $dropConfig = HomepageSettingController::dropConfig();
         $homeSections = HomepageSettingController::homeSectionsConfig();

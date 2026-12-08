@@ -385,7 +385,9 @@
                         @php
                             $parts = preg_split('/\s+/', trim($rev['name'])) ?: ['M'];
                             $initials = strtoupper(mb_substr($parts[0], 0, 1) . (isset($parts[1]) ? mb_substr($parts[1], 0, 1) : ''));
-                            $revAvatarImg = $rIdx % 2 === 0 ? asset('frontend/images/promo-model.jpg') : asset('frontend/images/hodie-1.jpeg');
+                            $revAvatarImg = !empty($rev['image'])
+                                ? asset('storage/' . ltrim((string) $rev['image'], '/'))
+                                : ($rIdx % 2 === 0 ? asset('frontend/images/promo-model.jpg') : asset('frontend/images/hodie-1.jpeg'));
                         @endphp
                         <article class="mv-drev-card">
                             <div class="mv-drev-thumb">

@@ -24,5 +24,5 @@ it('shows company details and page links in the footer', function () {
 
 it('removes the gap above the footer only on the homepage', function () {
     $this->get(route('home'))->assertSee('mv-footer--flush', false);
-    $this->get(route('contact'))->assertDontSee('mv-footer--flush', false);
+    $this->get(route('shop'))->assertDontSee('mv-footer--flush', false);
 });

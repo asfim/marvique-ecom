@@ -56,7 +56,7 @@
     </div>
 
     <div class="mb-3">
-      <label class="form-label fw-bold">Post Content (HTML allowed)</label>
+      <label class="form-label fw-bold">Post Content (plain text or HTML)</label>
       <textarea name="body" class="form-control" rows="12" placeholder="Write full HTML or plain text content here..." required>{{ old('body', $blogPost->body) }}</textarea>
       @error('body') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
     </div>

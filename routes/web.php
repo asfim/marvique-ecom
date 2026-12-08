@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\Admin\SizeChartController;
 use App\Http\Controllers\Admin\SmsSettingController;
 use App\Http\Controllers\Admin\SubCategoryController as AdminSubCategoryController;
+use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UpcomingProductController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Backend\Auth\LoginController as AdminLoginController;
@@ -167,6 +168,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
             // Upcoming Releases Binding
             Route::get('upcoming-products', [UpcomingProductController::class, 'index'])->name('upcoming-products.index');
             Route::post('upcoming-products', [UpcomingProductController::class, 'update'])->name('upcoming-products.update');
+        });
+
+        Route::middleware('permission:view-reviews|manage-homepage-settings,admin')->group(function () {
+            Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
+            Route::post('testimonials', [TestimonialController::class, 'store'])->name('testimonials.store');
+            Route::put('testimonials/{id}', [TestimonialController::class, 'update'])->name('testimonials.update');
+            Route::delete('testimonials/{id}', [TestimonialController::class, 'destroy'])->name('testimonials.destroy');
         });
 
         Route::middleware('permission:view-orders|edit-orders|delete-orders,admin')->group(function () {

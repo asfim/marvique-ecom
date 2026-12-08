@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class BlogPostController extends Controller implements HasMiddleware
@@ -89,6 +90,9 @@ class BlogPostController extends Controller implements HasMiddleware
         $validated['is_active'] = $request->has('is_active');
 
         if ($request->hasFile('image')) {
+            if ($blogPost->image) {
+                Storage::disk('public')->delete($blogPost->image);
+            }
             $validated['image'] = $request->file('image')->store('blogs', 'public');
         } else {
             unset($validated['image']);
@@ -105,6 +109,10 @@ class BlogPostController extends Controller implements HasMiddleware
      */
     public function destroy(BlogPost $blogPost): RedirectResponse
     {
+        if ($blogPost->image) {
+            Storage::disk('public')->delete($blogPost->image);
+        }
+
         $blogPost->delete();
 
         return redirect()->route('admin.blog-posts.index')

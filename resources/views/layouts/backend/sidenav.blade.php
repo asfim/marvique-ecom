@@ -118,6 +118,10 @@
                     <i class="bi bi-star-fill"></i>
                     <span>Reviews</span>
                 </a>
+                <a href="{{ route('admin.testimonials.index') }}" class="nav-link-item {{ request()->routeIs('admin.testimonials.*') ? 'active' : '' }}">
+                    <i class="bi bi-chat-square-quote-fill"></i>
+                    <span>Testimonial</span>
+                </a>
             @endcan
             @can('view-blogs')
                 <a href="{{ route('admin.blog-posts.index') }}" class="nav-link-item {{ request()->routeIs('admin.blog-posts.*') ? 'active' : '' }}">

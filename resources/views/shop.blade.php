@@ -177,11 +177,11 @@
 
             <!-- Empty Filter State -->
             <div id="catalog-empty-state" class="{{ $totalCount > 0 ? 'hidden' : '' }} shop-empty-card">
-                <div class="w-16 h-16 bg-stone-50 border border-stone-200 rounded-full flex items-center justify-center mx-auto mb-4 text-stone-400">
+                <div class="shop-empty-ico">
                     <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </div>
-                <h3 class="text-xl font-serif text-stone-900 mb-2">No styles found</h3>
-                <p class="text-stone-500 text-sm mb-6">We couldn't find any products matching your current filters.</p>
+                <h3 class="shop-empty-title">No styles found</h3>
+                <p class="shop-empty-sub">We couldn't find any products matching your current filters.</p>
                 <button type="button" data-clear-filters class="cat-btn-red" style="cursor:pointer;">Clear All Filters</button>
             </div>
 
@@ -192,9 +192,9 @@
     <div id="mobile-filter-drawer" class="hidden fixed inset-0 z-50 lg:hidden">
         <div class="fixed inset-0 bg-stone-900/70 backdrop-blur-sm" data-close-filter-drawer></div>
         <div class="fixed inset-0 flex justify-end pointer-events-none">
-            <div class="w-[85vw] max-w-sm h-[100dvh] bg-white flex flex-col shadow-2xl pointer-events-auto">
-                <div class="px-5 py-4 flex justify-between items-center border-b border-stone-200 shrink-0">
-                    <h2 class="text-sm font-bold uppercase tracking-[0.14em] text-stone-900">Filter Collection</h2>
+            <div class="w-[85vw] max-w-sm h-[100dvh] shop-mobile-drawer flex flex-col shadow-2xl pointer-events-auto">
+                <div class="px-5 py-4 flex justify-between items-center shop-mobile-drawer-head shrink-0">
+                    <h2 class="text-sm font-bold uppercase tracking-[0.14em] text-white">Filter Collection</h2>
                     <button type="button" data-close-filter-drawer class="sh-icon-btn" style="width:34px;height:34px;" aria-label="Close filters">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>

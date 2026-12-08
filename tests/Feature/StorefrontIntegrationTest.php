@@ -97,7 +97,7 @@ test('all core Marvique storefront pages render successfully', function () {
 
     $this->get(route('blogs.index'))
         ->assertSuccessful()
-        ->assertSee('The Style Journal');
+        ->assertSeeText('The Style Journal');
 
     $this->get(route('shop'))
         ->assertSuccessful()
@@ -452,4 +452,30 @@ test('admin can bind upcoming products and customize dynamic drop & section sett
         ->assertSee('Brand Ethos')
         ->assertSee('BUILT FOR NIGHT.')
         ->assertSee('Verified Reviews');
+});
+
+test('admin testimonial menu binds custom testimonials to Street Creed on homepage', function () {
+    $this->seed(RolePermissionSeeder::class);
+
+    $admin = Admin::create([
+        'email' => 'testiadmin@example.com',
+        'password' => bcrypt('password123'),
+    ]);
+    $admin->assignRole('Super Admin');
+
+    $this->actingAs($admin, 'admin')
+        ->post(route('admin.testimonials.store'), [
+            'name' => 'Arafat Rahman',
+            'role' => 'Streetwear Collector',
+            'rating' => 5,
+            'comment' => 'The puff print detail and heavyweight fleece feel unbeatable.',
+            'is_active' => 1,
+        ])
+        ->assertRedirect(route('admin.testimonials.index'));
+
+    $this->get(route('home'))
+        ->assertSuccessful()
+        ->assertSee('Arafat Rahman')
+        ->assertSee('Streetwear Collector')
+        ->assertSee('The puff print detail and heavyweight fleece feel unbeatable.');
 });
