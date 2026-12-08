@@ -252,7 +252,19 @@
 
         <!-- 4. DROP #02 // URBAN ARMOR (Featured Drop & Upcoming Releases) -->
         @php
-            $upcomingItems = ($newArrivalProducts->isNotEmpty() ? $newArrivalProducts : $bestSellingProducts)->take(3);
+            $upcomingItems = ($newArrivalProducts->isNotEmpty() ? $newArrivalProducts : $bestSellingProducts)->take(5)->values();
+            if ($upcomingItems->count() > 0 && $upcomingItems->count() < 5) {
+                $padded = collect();
+                while ($padded->count() < 5) {
+                    foreach ($upcomingItems as $u) {
+                        $padded->push($u);
+                        if ($padded->count() >= 5) {
+                            break;
+                        }
+                    }
+                }
+                $upcomingItems = $padded;
+            }
             $dropMainProduct = $featuredProducts->first() ?? $bestSellingProducts->first();
             $dropMainImage = $dropMainProduct?->primary_image_url ?? asset('frontend/images/hodie-1.jpeg');
         @endphp
@@ -277,16 +289,6 @@
                     <div class="mv-ddrop-stage">
                         <div class="mv-ddrop-aura" aria-hidden="true"></div>
                         <img src="{{ asset('frontend/images/hodie-1.jpeg') }}" alt="Urban Armor Featured Drop" class="mv-ddrop-model" loading="lazy">
-
-                        <div class="mv-ddrop-callout mv-ddrop-callout-top">
-                            <span class="mv-ddrop-callout-title">400 GSM</span>
-                            <span class="mv-ddrop-callout-sub">Heavyweight Organic Cotton Fleece</span>
-                        </div>
-
-                        <div class="mv-ddrop-callout mv-ddrop-callout-bottom">
-                            <span class="mv-ddrop-callout-title">PUFF PRINT</span>
-                            <span class="mv-ddrop-callout-sub">High-Density Raised Graphic Craft</span>
-                        </div>
                     </div>
                 </div>
 
@@ -295,16 +297,23 @@
                         <span>Upcoming Releases</span>
                     </div>
 
-                    <div class="mv-ddrop-mini-grid">
-                        @foreach($upcomingItems as $uIdx => $upItem)
-                            <a href="{{ route('product.details', $upItem->slug) }}" class="mv-ddrop-mini-card {{ $uIdx === 0 ? 'is-featured' : '' }}">
-                                <div class="mv-ddrop-mini-img-wrap">
-                                    <img src="{{ $upItem->primary_image_url }}" alt="{{ $upItem->name }}" loading="lazy">
+                    <div class="mv-ddrop-marquee">
+                        <div class="mv-ddrop-marquee-track">
+                            @for($dup = 0; $dup < 2; $dup++)
+                                <div class="mv-ddrop-marquee-group" @if($dup === 1) aria-hidden="true" @endif>
+                                    @foreach($upcomingItems as $uIdx => $upItem)
+                                        <a href="{{ route('product.details', $upItem->slug) }}" class="mv-ddrop-mini-card {{ $uIdx === 0 ? 'is-featured' : '' }}" title="{{ $upItem->name }}">
+                                            <div class="mv-ddrop-mini-img-wrap">
+                                                <img src="{{ $upItem->primary_image_url }}" alt="{{ $upItem->name }}" loading="lazy">
+                                                <div class="mv-ddrop-mini-overlay">
+                                                    <span class="mv-ddrop-mini-name">{{ \Illuminate\Support\Str::limit($upItem->name, 26) }}</span>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    @endforeach
                                 </div>
-                                <span class="mv-ddrop-mini-name">{{ \Illuminate\Support\Str::limit($upItem->name, 22) }}</span>
-                                <span class="mv-ddrop-mini-price">৳{{ number_format($upItem->effective_price, 0) }}</span>
-                            </a>
-                        @endforeach
+                            @endfor
+                        </div>
                     </div>
 
                     <div class="mv-ddrop-progress" aria-hidden="true">
