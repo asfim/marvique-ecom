@@ -138,282 +138,263 @@
         </div>
     </section>
 
-    <!-- HOMEPAGE STOREFRONT CANVAS (Clean Light-Minimalist + Obsidian & Crimson Accents) -->
-    <div class="mv-home-main">
+    <!-- POST-HERO DARK OBSIDIAN & CRIMSON STREETWEAR SHOWCASE -->
+    <div class="mv-dark-home">
 
-        <!-- 2. SHOP BY CATEGORY -->
+        <!-- 2. SHOP BY CATEGORY (Editorial Lookbook Cards) -->
         @php
-            $featuredCategories = $hotCategories->take(5)->values();
+            $featuredCategories = $hotCategories->take(6)->values();
             $featuredCatCount = $featuredCategories->count();
         @endphp
-        <section class="mv-sec mv-cat-sec" aria-labelledby="mv-cat-heading">
-            <div class="mv-wrap">
-                <div class="mv-sec-head">
-                    <div class="mv-sec-head-left">
-                        <span class="mv-pill-badge">
-                            <span class="mv-pill-badge-dot" aria-hidden="true"></span>
-                            Our Categories
+        <section class="mv-dsec mv-dcat-sec" aria-labelledby="mv-cat-heading">
+            <div class="mv-dwrap">
+                <div class="mv-dcat-head">
+                    <div class="mv-dcat-head-left">
+                        <span class="mv-d-eyebrow-pill">
+                            <span class="mv-d-eyebrow-dot" aria-hidden="true"></span>
+                            Curated Collections
                         </span>
-                        <h2 id="mv-cat-heading" class="mv-sec-title">
-                            Shop By <span class="mv-accent-red">Category</span>
-                        </h2>
-                        <p class="mv-sec-sub">Find your favorite products from our wide range of categories.</p>
+                        <h2 id="mv-cat-heading" class="mv-d-serif-title">Shop By Category</h2>
+                        <p class="mv-d-sub">
+                            Signature streetwear silhouettes engineered for heavyweight comfort, clean proportions, and bold everyday presence.
+                        </p>
                     </div>
 
-                    <a href="{{ route('categories.index') }}" class="mv-black-pill-btn">
+                    <a href="{{ route('categories.index') }}" class="mv-d-outline-pill">
                         <span>View All Categories</span>
-                        <span class="mv-btn-arrow" aria-hidden="true">&rarr;</span>
+                        <span class="mv-d-arrow" aria-hidden="true">&rarr;</span>
                     </a>
                 </div>
 
-                <div class="mv-cat-grid-clean" data-cat-count="{{ $featuredCatCount }}">
-                    @foreach($featuredCategories as $category)
+                <div class="mv-dcat-grid" data-cat-count="{{ $featuredCatCount }}">
+                    @foreach($featuredCategories as $catIdx => $category)
                         @php
                             $catImage = !empty($category->image)
                                 ? (str_starts_with((string) $category->image, 'http') ? $category->image : asset('storage/' . ltrim((string) $category->image, '/')))
                                 : asset('frontend/images/hodie-1.jpeg');
+                            $catCount = (int) ($category->products_count ?? 0);
+                            $catNum = str_pad((string) ($catIdx + 1), 2, '0', STR_PAD_LEFT);
+                            $catDesc = $category->description ?: ('Discover our exclusive collection of ' . strtolower($category->name) . ' crafted for elegance and warmth.');
                         @endphp
-                        <a href="{{ route('category.products', $category->id) }}" class="mv-cat-tile">
-                            <div class="mv-cat-tile-img-wrap">
-                                <img src="{{ $catImage }}" alt="{{ $category->name }}" class="mv-cat-tile-img" loading="lazy">
+                        <a href="{{ route('category.products', $category->id) }}" class="mv-dcat-card">
+                            <img src="{{ $catImage }}" alt="{{ $category->name }}" class="mv-dcat-img" loading="lazy">
+                            <div class="mv-dcat-scrim" aria-hidden="true"></div>
+                            <div class="mv-dcat-glow" aria-hidden="true"></div>
+
+                            <div class="mv-dcat-top">
+                                <div class="mv-dcat-meta">
+                                    <span class="mv-dcat-num">{{ $catNum }}</span>
+                                    <span class="mv-dcat-count">{{ $catCount }} {{ \Illuminate\Support\Str::plural('Style', $catCount) }}</span>
+                                </div>
+                                @if($category->is_trending)
+                                    <span class="mv-dcat-trending">
+                                        <span class="mv-dcat-trending-dot" aria-hidden="true"></span>
+                                        Trending
+                                    </span>
+                                @endif
                             </div>
-                            <h3 class="mv-cat-tile-name">{{ $category->name }}</h3>
-                            <span class="mv-cat-tile-link">
-                                <span>Shop Now</span>
-                                <span class="mv-cat-tile-arrow" aria-hidden="true">&rarr;</span>
-                            </span>
+
+                            <div class="mv-dcat-bottom">
+                                <span class="mv-dcat-bar" aria-hidden="true"></span>
+                                <h3 class="mv-dcat-name">{{ $category->name }}</h3>
+                                <p class="mv-dcat-desc">{{ $catDesc }}</p>
+                                <div class="mv-dcat-footer">
+                                    <span class="mv-dcat-cta">Explore Collection</span>
+                                    <span class="mv-dcat-circle" aria-hidden="true">&rarr;</span>
+                                </div>
+                            </div>
                         </a>
                     @endforeach
                 </div>
             </div>
         </section>
 
-        <!-- 3. TRENDING PRODUCTS -->
-        <section class="mv-sec mv-prod-sec" id="shop" aria-labelledby="mv-prod-heading">
-            <div class="mv-wrap">
-                <div class="mv-sec-head mv-sec-head-tabs">
-                    <div class="mv-sec-head-left">
-                        <h2 id="mv-prod-heading" class="mv-sec-title">Trending Products</h2>
-                        <p class="mv-sec-sub">Best selling products this week. Don't miss out!</p>
-                    </div>
+        <!-- 3. TRENDING MENSWEAR -->
+        <section class="mv-dsec mv-dprod-sec" id="shop" aria-labelledby="mv-prod-heading">
+            <div class="mv-dwrap">
+                <div class="mv-dprod-head">
+                    <h2 id="mv-prod-heading" class="mv-d-serif-title mv-d-serif-center">Trending Menswear</h2>
 
-                    <div class="mv-tab-pills" role="tablist" aria-label="Filter products by category">
-                        <button type="button" role="tab" aria-selected="true" data-home-tab="all" class="mv-tab-pill is-active">
-                            All Products
+                    <div class="mv-d-tabs" role="tablist" aria-label="Filter products by category">
+                        <button type="button" role="tab" aria-selected="true" data-home-tab="all" class="mv-d-tab is-active">
+                            All Styles
                         </button>
                         @foreach($hotCategories->take(6) as $category)
-                            <button type="button" role="tab" aria-selected="false" data-home-tab="{{ \Illuminate\Support\Str::slug($category->name) }}" class="mv-tab-pill">
+                            <button type="button" role="tab" aria-selected="false" data-home-tab="{{ \Illuminate\Support\Str::slug($category->name) }}" class="mv-d-tab">
                                 {{ $category->name }}
                             </button>
                         @endforeach
                     </div>
                 </div>
 
-                <div class="mv-prod-grid" id="mv-home-product-grid">
+                <div class="mv-dprod-grid" id="mv-home-product-grid">
                     @forelse($bestSellingProducts->take(8) as $product)
                         @include('frontend.partials.product_card', ['product' => $product, 'cardStyle' => 'home'])
                     @empty
-                        <div class="mv-prod-empty">
+                        <div class="mv-dprod-empty">
                             No products available yet.
                         </div>
                     @endforelse
                 </div>
 
-                <div id="mv-home-filter-empty" class="mv-prod-empty" style="display:none;">
+                <div id="mv-home-filter-empty" class="mv-dprod-empty" style="display:none;">
                     No products found in this category yet.
                 </div>
-            </div>
-        </section>
 
-        <!-- 4. TRUST & BENEFITS BAR -->
-        <section class="mv-sec mv-trust-sec" aria-label="Store benefits">
-            <div class="mv-wrap">
-                <div class="mv-trust-bar">
-                    <div class="mv-trust-col">
-                        <span class="mv-trust-ico" aria-hidden="true">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="1" y="3" width="15" height="13" rx="1"></rect>
-                                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
-                                <circle cx="5.5" cy="18.5" r="2.5"></circle>
-                                <circle cx="18.5" cy="18.5" r="2.5"></circle>
-                            </svg>
-                        </span>
-                        <div class="mv-trust-text">
-                            <h4>Free Shipping</h4>
-                            <p>On Orders Over ৳2500</p>
-                        </div>
-                    </div>
-
-                    <div class="mv-trust-col">
-                        <span class="mv-trust-ico" aria-hidden="true">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                                <polyline points="9 12 11 14 15 10"></polyline>
-                            </svg>
-                        </span>
-                        <div class="mv-trust-text">
-                            <h4>Secure Payment</h4>
-                            <p>100% Secure Checkout</p>
-                        </div>
-                    </div>
-
-                    <div class="mv-trust-col">
-                        <span class="mv-trust-ico" aria-hidden="true">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="1 4 1 10 7 10"></polyline>
-                                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                            </svg>
-                        </span>
-                        <div class="mv-trust-text">
-                            <h4>Easy Returns</h4>
-                            <p>7 Days Return Policy</p>
-                        </div>
-                    </div>
-
-                    <div class="mv-trust-col">
-                        <span class="mv-trust-ico" aria-hidden="true">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
-                                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
-                            </svg>
-                        </span>
-                        <div class="mv-trust-text">
-                            <h4>24/7 Support</h4>
-                            <p>Always Here To Help</p>
-                        </div>
-                    </div>
+                <div class="mv-dprod-more">
+                    <a href="{{ route('shop') }}" class="mv-d-outline-pill">
+                        <span>View All Products</span>
+                        <span class="mv-d-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
                 </div>
             </div>
         </section>
 
-        <!-- 5. DARK CRIMSON PROMO BANNER -->
+        <!-- 4. DROP #02 // URBAN ARMOR (Featured Drop & Upcoming Releases) -->
         @php
-            $promoCode = $promoCoupon?->code ?? 'WELCOME30';
-            if ($promoCoupon) {
-                $promoOffer = $promoCoupon->type === 'percent'
-                    ? ((int) round((float) $promoCoupon->value) . '% Off')
-                    : ('৳' . number_format((float) $promoCoupon->value, 0) . ' Off');
-            } else {
-                $promoOffer = '30% Off';
-            }
+            $upcomingItems = ($newArrivalProducts->isNotEmpty() ? $newArrivalProducts : $bestSellingProducts)->take(3);
+            $dropMainProduct = $featuredProducts->first() ?? $bestSellingProducts->first();
+            $dropMainImage = $dropMainProduct?->primary_image_url ?? asset('frontend/images/hodie-1.jpeg');
         @endphp
-        <section class="mv-sec mv-promo-sec" aria-label="Special Offer">
-            <div class="mv-wrap">
-                <div class="mv-promo-banner">
-                    <div class="mv-promo-smoke" aria-hidden="true"></div>
-                    <img
-                        src="{{ asset('frontend/images/promo-model.jpg') }}"
-                        alt="Featured Streetwear Look"
-                        class="mv-promo-model"
-                        loading="lazy"
-                    >
-                    <div class="mv-promo-vignette" aria-hidden="true"></div>
+        <section class="mv-dsec mv-ddrop-sec" aria-labelledby="mv-drop-heading">
+            <div class="mv-ddrop-glow" aria-hidden="true"></div>
+            <div class="mv-dwrap mv-ddrop-grid">
+                <div class="mv-ddrop-left">
+                    <span class="mv-d-red-kicker">New Arrival &amp; Exclusive</span>
+                    <h2 id="mv-drop-heading" class="mv-d-display-title">
+                        DROP #02 //<br>URBAN ARMOR
+                    </h2>
+                    <p class="mv-d-sub">
+                        Reinforced outerwear &amp; puff-print fleece engineered for cold city nights, bold proportions, and uncompromising comfort.
+                    </p>
+                    <a href="{{ route('shop') }}" class="mv-d-red-pill">
+                        <span>Shop The Drop</span>
+                        <span class="mv-d-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
 
-                    <div class="mv-promo-content">
-                        <div class="mv-promo-left">
-                            <h2 class="mv-promo-title">
-                                Get {{ $promoOffer }}<br>On Your First Order
-                            </h2>
-                            <div class="mv-promo-code-row">
-                                <span class="mv-promo-code-label">Use Code:</span>
-                                <button type="button" class="mv-promo-code-pill" data-copy-coupon="{{ $promoCode }}" title="Click to copy coupon code">
-                                    {{ $promoCode }}
-                                </button>
-                            </div>
+                <div class="mv-ddrop-center">
+                    <div class="mv-ddrop-stage">
+                        <div class="mv-ddrop-aura" aria-hidden="true"></div>
+                        <img src="{{ asset('frontend/images/hodie-1.jpeg') }}" alt="Urban Armor Featured Drop" class="mv-ddrop-model" loading="lazy">
+
+                        <div class="mv-ddrop-callout mv-ddrop-callout-top">
+                            <span class="mv-ddrop-callout-title">400 GSM</span>
+                            <span class="mv-ddrop-callout-sub">Heavyweight Organic Cotton Fleece</span>
                         </div>
 
-                        <div class="mv-promo-right">
-                            <a href="{{ route('shop') }}" class="mv-promo-cta">
-                                <span>Shop Now</span>
-                                <span class="mv-btn-arrow" aria-hidden="true">&rarr;</span>
+                        <div class="mv-ddrop-callout mv-ddrop-callout-bottom">
+                            <span class="mv-ddrop-callout-title">PUFF PRINT</span>
+                            <span class="mv-ddrop-callout-sub">High-Density Raised Graphic Craft</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mv-ddrop-right">
+                    <div class="mv-ddrop-upcoming-head">
+                        <span>Upcoming Releases</span>
+                    </div>
+
+                    <div class="mv-ddrop-mini-grid">
+                        @foreach($upcomingItems as $uIdx => $upItem)
+                            <a href="{{ route('product.details', $upItem->slug) }}" class="mv-ddrop-mini-card {{ $uIdx === 0 ? 'is-featured' : '' }}">
+                                <div class="mv-ddrop-mini-img-wrap">
+                                    <img src="{{ $upItem->primary_image_url }}" alt="{{ $upItem->name }}" loading="lazy">
+                                </div>
+                                <span class="mv-ddrop-mini-name">{{ \Illuminate\Support\Str::limit($upItem->name, 22) }}</span>
+                                <span class="mv-ddrop-mini-price">৳{{ number_format($upItem->effective_price, 0) }}</span>
                             </a>
+                        @endforeach
+                    </div>
+
+                    <div class="mv-ddrop-progress" aria-hidden="true">
+                        <span class="is-active"></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. BORN ON THE STREETS. CRAFTED FOR THE BOLD. (Our Philosophy) -->
+        <section class="mv-dsec mv-dstory-sec" aria-labelledby="mv-story-heading">
+            <div class="mv-dwrap mv-dstory-grid">
+                <div class="mv-dstory-left">
+                    <span class="mv-d-red-kicker">Our Philosophy</span>
+                    <h2 id="mv-story-heading" class="mv-d-display-title">
+                        BORN ON THE STREETS.<br>CRAFTED FOR THE BOLD.
+                    </h2>
+                    <p class="mv-d-sub">
+                        We don't follow trends — we build heavyweight essentials engineered for everyday confidence. Precision tailoring, breathable 400 GSM fleece, and fearless silhouettes built to stand out.
+                    </p>
+                    <a href="{{ route('shop') }}" class="mv-d-outline-pill">
+                        <span>Read Our Story</span>
+                        <span class="mv-d-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+
+                <div class="mv-dstory-right">
+                    <div class="mv-dstory-collage">
+                        <div class="mv-dstory-frame mv-dstory-frame-main">
+                            <span class="mv-dstory-corner mv-dstory-tl" aria-hidden="true"></span>
+                            <span class="mv-dstory-corner mv-dstory-br" aria-hidden="true"></span>
+                            <img src="{{ asset('frontend/images/promo-model.jpg') }}" alt="Marvique Streetwear Lookbook" loading="lazy">
+                        </div>
+
+                        <div class="mv-dstory-frame mv-dstory-frame-sub">
+                            <span class="mv-dstory-corner mv-dstory-bl" aria-hidden="true"></span>
+                            <img src="{{ asset('frontend/images/hodie-1.jpeg') }}" alt="Heavyweight Fleece Craftsmanship" loading="lazy">
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 6. WHAT OUR CUSTOMERS SAY -->
-        <section class="mv-sec mv-rev-sec" aria-labelledby="mv-rev-heading">
-            <div class="mv-wrap">
-                <div class="mv-sec-head mv-rev-head">
-                    <div class="mv-sec-head-left">
-                        <h2 id="mv-rev-heading" class="mv-sec-title">What Our Customers Say</h2>
-                        <p class="mv-sec-sub">Trusted by thousands of happy customers.</p>
+        <!-- 6. STREET CREED (Customer Reviews 3x2 Grid) -->
+        <section class="mv-dsec mv-drev-sec" aria-labelledby="mv-rev-heading">
+            <div class="mv-dwrap">
+                <div class="mv-drev-head">
+                    <div>
+                        <h2 id="mv-rev-heading" class="mv-d-serif-title">Street Creed</h2>
+                        <p class="mv-d-sub">Customer Reviews</p>
                     </div>
 
-                    <div class="mv-rev-nav" aria-label="Customer reviews navigation">
-                        <button type="button" id="mv-rev-prev" class="mv-rev-nav-btn" aria-label="Previous reviews">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="15 18 9 12 15 6"></polyline>
-                            </svg>
-                        </button>
-                        <button type="button" id="mv-rev-next" class="mv-rev-nav-btn" aria-label="Next reviews">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="9 18 15 12 9 6"></polyline>
-                            </svg>
-                        </button>
+                    <div class="mv-drev-nav" aria-label="Customer reviews controls">
+                        <button type="button" id="mv-rev-prev" class="mv-drev-nav-btn" aria-label="Previous reviews">&lsaquo;</button>
+                        <button type="button" id="mv-rev-next" class="mv-drev-nav-btn" aria-label="Next reviews">&rsaquo;</button>
                     </div>
                 </div>
 
-                <div class="mv-rev-viewport">
-                    <div class="mv-rev-track" id="mv-rev-track">
-                        @foreach($homeReviews as $rev)
-                            @php
-                                $parts = preg_split('/\s+/', trim($rev['name'])) ?: ['M'];
-                                $initials = strtoupper(mb_substr($parts[0], 0, 1) . (isset($parts[1]) ? mb_substr($parts[1], 0, 1) : ''));
-                            @endphp
-                            <article class="mv-rev-card">
-                                <div class="mv-rev-top">
-                                    <span class="mv-rev-avatar" aria-hidden="true">{{ $initials }}</span>
-                                    <div class="mv-rev-author">
-                                        <h3 class="mv-rev-name">{{ $rev['name'] }}</h3>
-                                        <span class="mv-rev-role">{{ $rev['role'] ?? 'Happy Customer' }}</span>
-                                    </div>
-                                </div>
+                <div class="mv-drev-grid" id="mv-rev-track">
+                    @foreach($homeReviews as $rIdx => $rev)
+                        @php
+                            $parts = preg_split('/\s+/', trim($rev['name'])) ?: ['M'];
+                            $initials = strtoupper(mb_substr($parts[0], 0, 1) . (isset($parts[1]) ? mb_substr($parts[1], 0, 1) : ''));
+                            $revAvatarImg = $rIdx % 2 === 0 ? asset('frontend/images/promo-model.jpg') : asset('frontend/images/hodie-1.jpeg');
+                        @endphp
+                        <article class="mv-drev-card">
+                            <div class="mv-drev-thumb">
+                                <img src="{{ $revAvatarImg }}" alt="{{ $rev['name'] }}" loading="lazy">
+                            </div>
 
-                                <div class="mv-rev-stars" aria-label="{{ $rev['rating'] }} out of 5 stars">
+                            <div class="mv-drev-content">
+                                <div class="mv-drev-stars" aria-label="{{ $rev['rating'] }} out of 5 stars">
                                     @for($s = 1; $s <= 5; $s++)
-                                        <svg class="mv-rev-star {{ $s <= $rev['rating'] ? 'is-filled' : '' }}" viewBox="0 0 20 20" fill="currentColor">
+                                        <svg class="mv-drev-star {{ $s <= $rev['rating'] ? 'is-filled' : '' }}" viewBox="0 0 20 20" fill="currentColor">
                                             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
                                         </svg>
                                     @endfor
                                 </div>
 
-                                <p class="mv-rev-quote">"{{ $rev['comment'] }}"</p>
-                            </article>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        </section>
+                                <div class="mv-drev-author">
+                                    <span class="mv-drev-name">{{ $rev['name'] }}</span>
+                                    <span class="mv-drev-role">{{ $rev['role'] ?? 'Verified Buyer' }}</span>
+                                </div>
 
-        <!-- 7. SUBSCRIBE TO OUR NEWSLETTER -->
-        <section class="mv-sec mv-news-sec" aria-labelledby="mv-news-heading">
-            <div class="mv-wrap">
-                <div class="mv-news-bar">
-                    <div class="mv-news-left">
-                        <span class="mv-news-ico" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"></path>
-                            </svg>
-                        </span>
-                        <div>
-                            <h2 id="mv-news-heading" class="mv-news-title">Subscribe to Our Newsletter</h2>
-                            <p class="mv-news-sub">Get the latest updates and exclusive offers.</p>
-                        </div>
-                    </div>
-
-                    <form id="newsletter-form" class="mv-news-form">
-                        <input
-                            type="email"
-                            required
-                            placeholder="Enter your email address..."
-                            aria-label="Email address"
-                            class="mv-news-input"
-                        >
-                        <button type="submit" class="mv-news-btn">Subscribe</button>
-                    </form>
+                                <p class="mv-drev-quote">"{{ $rev['comment'] }}"</p>
+                            </div>
+                        </article>
+                    @endforeach
                 </div>
             </div>
         </section>
