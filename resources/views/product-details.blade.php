@@ -104,8 +104,6 @@
                     <div class="absolute top-3 left-3 flex flex-col gap-1 z-10 pointer-events-none">
                         @if(!$inStock)
                             <span class="bg-stone-900/90 text-white text-[9px] font-bold px-2.5 py-1 uppercase tracking-widest shadow">Sold Out</span>
-                        @elseif($isOnSale)
-                            <span class="bg-rose-100 text-rose-800 text-[9px] font-bold px-2.5 py-1 uppercase tracking-widest shadow">Sale</span>
                         @endif
                     </div>
                 </div>
@@ -420,11 +418,6 @@
                         <div class="group flex flex-col h-full bg-white p-2 border border-stone-200 hover:shadow-md transition-all duration-300">
                             <a href="{{ route('product.details', $rel->slug) }}" class="relative aspect-[4/5] bg-stone-50 mb-2.5 overflow-hidden block w-full shrink-0">
                                 <img src="{{ $rel->primary_image_url }}" alt="{{ $rel->name }}" class="w-full h-full object-cover mix-blend-multiply group-hover:scale-105 transition-transform duration-700 ease-out">
-                                @if($relSale)
-                                    <div class="absolute top-2 left-2 flex flex-col gap-1 z-10">
-                                        <span class="bg-rose-100 text-rose-800 text-[9px] font-bold px-2.5 py-1 uppercase tracking-widest shadow">Sale</span>
-                                    </div>
-                                @endif
                             </a>
                             <div class="flex flex-col flex-grow text-center">
                                 <a href="{{ route('product.details', $rel->slug) }}" class="text-[11px] font-medium text-stone-900 hover:text-rose-600 transition mb-1 line-clamp-1 uppercase tracking-wider">{{ $rel->name }}</a>

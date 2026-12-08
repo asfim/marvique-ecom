@@ -133,8 +133,16 @@
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                     </svg>
-                    <span>Account</span>
+                    <span>Dashboard</span>
                 </a>
+                <form method="POST" action="{{ route('user.logout') }}" class="d-inline m-0">
+                    @csrf
+                    <button type="submit" class="sh-icon-btn" title="Logout" aria-label="Logout">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                        </svg>
+                    </button>
+                </form>
             @else
                 <a href="{{ route('user.login') }}" class="sh-account">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -266,7 +274,13 @@
             @if(auth('admin')->check())
                 <a href="{{ route('admin.dashboard') }}" class="sh-drawer-cta is-admin">Admin Panel</a>
             @elseif(auth('web')->check())
-                <a href="{{ route('user.dashboard') }}" class="sh-drawer-cta">My Account</a>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                    <a href="{{ route('user.dashboard') }}" class="sh-drawer-cta">My Dashboard</a>
+                    <form method="POST" action="{{ route('user.logout') }}">
+                        @csrf
+                        <button type="submit" class="sh-drawer-cta is-admin" style="width:100%;border:none;cursor:pointer;">Log Out</button>
+                    </form>
+                </div>
             @else
                 <a href="{{ route('user.login') }}" class="sh-drawer-cta">Sign In / Register</a>
             @endif

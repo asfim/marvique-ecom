@@ -112,6 +112,7 @@ class ProductController extends Controller implements HasMiddleware
             'youtube_url' => 'nullable|string|max:500',
             'is_active' => 'boolean',
             'is_new_arrival' => 'boolean',
+            'is_free_shipping' => 'boolean',
             'variants' => 'nullable|array',
             'description' => 'nullable|string',
             'specifications' => 'nullable|array',
@@ -145,6 +146,7 @@ class ProductController extends Controller implements HasMiddleware
         $validated['discount_value'] = $validated['discount_value'] ?? 0;
         $validated['is_active'] = $request->has('is_active') ? $request->boolean('is_active') : true;
         $validated['is_new_arrival'] = $request->has('is_new_arrival') ? $request->boolean('is_new_arrival') : true;
+        $validated['is_free_shipping'] = $request->boolean('is_free_shipping');
 
         if ($request->hasFile('image')) {
             $validated['image'] = $request->file('image')->store('products', 'public');
@@ -220,6 +222,7 @@ class ProductController extends Controller implements HasMiddleware
             'youtube_url' => 'nullable|string|max:500',
             'is_active' => 'boolean',
             'is_new_arrival' => 'boolean',
+            'is_free_shipping' => 'boolean',
             'variants' => 'nullable|array',
             'description' => 'nullable|string',
             'specifications' => 'nullable|array',
@@ -269,6 +272,7 @@ class ProductController extends Controller implements HasMiddleware
         $validated['discount_value'] = $validated['discount_value'] ?? 0;
         $validated['is_active'] = $request->has('is_active') ? $request->boolean('is_active') : false;
         $validated['is_new_arrival'] = $request->has('is_new_arrival') ? $request->boolean('is_new_arrival') : $product->is_new_arrival;
+        $validated['is_free_shipping'] = $request->boolean('is_free_shipping', $product->is_free_shipping);
 
         if ($request->has('remove_main_image') && $request->remove_main_image == '1') {
             if ($product->image && Storage::disk('public')->exists($product->image)) {

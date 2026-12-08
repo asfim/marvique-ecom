@@ -135,7 +135,7 @@ test('all core Marvique storefront pages render successfully', function () {
 
     $this->get(route('contact'))
         ->assertSuccessful()
-        ->assertSee('Contact Marvique');
+        ->assertSeeText('Contact Us');
 });
 
 test('live search API returns matching products with effective prices and URLs', function () {

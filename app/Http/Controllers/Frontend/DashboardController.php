@@ -10,22 +10,14 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        $totalOrders = Order::where('user_id', auth()->id())->count();
+        $orders = Order::where('user_id', auth()->id());
 
-        $monthlyOrderCounts = [];
-        $months = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $date = now()->subMonths($i);
-            $months[] = $date->format('M Y');
-
-            $count = Order::where('user_id', auth()->id())
-                ->whereYear('created_at', $date->year)
-                ->whereMonth('created_at', $date->month)
-                ->count();
-
-            $monthlyOrderCounts[] = $count;
-        }
-
-        return view('frontend.dashboard.index', compact('totalOrders', 'months', 'monthlyOrderCounts'));
+        return view('frontend.account.dashboard', [
+            'totalOrders' => (clone $orders)->count(),
+            'activeOrders' => (clone $orders)->whereIn('order_status', ['pending', 'confirmed'])->count(),
+            'deliveredOrders' => (clone $orders)->where('order_status', 'delivered')->count(),
+            'cancelledOrders' => (clone $orders)->where('order_status', 'cancelled')->count(),
+            'recentOrders' => (clone $orders)->with('items')->latest()->take(5)->get(),
+        ]);
     }
 }

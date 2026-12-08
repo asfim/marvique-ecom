@@ -159,6 +159,15 @@
       </div>
     </div>
 
+    <div class="mb-3">
+      <div class="form-check form-switch">
+        <input type="hidden" name="is_free_shipping" value="0">
+        <input type="checkbox" name="is_free_shipping" value="1" class="form-check-input" id="isFreeShipping" {{ old('is_free_shipping', $product->is_free_shipping) ? 'checked' : '' }}>
+        <label class="form-check-label fw-semibold" for="isFreeShipping">Free Delivery</label>
+      </div>
+      <div class="form-text text-muted">Shows the "Free Delivery" badge and removes the delivery charge.</div>
+    </div>
+
     <div class="row general-inputs-section">
       <div class="col-md-6 mb-3">
         <label class="form-label">Main Image</label>

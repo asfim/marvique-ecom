@@ -13,7 +13,11 @@ class Order extends Model
     protected static function booted(): void
     {
         static::saving(function (Order $order) {
-            if ($order->isDirty('order_status') && in_array($order->order_status, ['cancelled', 'returned'], true)) {
+            if ($order->isDirty('order_status') && $order->order_status === 'cancelled' && $order->cancel_request_status === 'pending') {
+                $order->cancel_request_status = 'approved';
+            }
+
+            if ($order->isDirty('order_status') && in_array($order->order_status, ['cancelled', 'returned'], true) && $order->cancel_request_status !== 'approved') {
                 $order->is_fraud = true;
                 if (empty($order->fraud_reason)) {
                     $order->fraud_reason = 'Order Cancellation / Return: Order marked as '.ucfirst($order->order_status).'.';
@@ -104,6 +108,9 @@ class Order extends Model
         'payment_method',
         'payment_status',
         'order_status',
+        'cancel_request_status',
+        'cancel_reason',
+        'cancel_requested_at',
         'coupon_code',
         'discount_amount',
         'subtotal',
@@ -119,7 +126,13 @@ class Order extends Model
     {
         return [
             'is_fraud' => 'boolean',
+            'cancel_requested_at' => 'datetime',
         ];
+    }
+
+    public function canRequestCancel(): bool
+    {
+        return in_array($this->order_status, ['pending', 'confirmed'], true) && $this->cancel_request_status === null;
     }
 
     public function isIpBlocked(): bool

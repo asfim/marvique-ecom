@@ -30,13 +30,6 @@
             <div class="mv-dark-prod-badges">
                 @if(!$inStock)
                     <span class="mv-dark-badge mv-dark-badge-sold">Sold Out</span>
-                @else
-                    @if($isOnSale)
-                        <span class="mv-dark-badge mv-dark-badge-sale">Sale</span>
-                    @endif
-                    @if($product->is_free_shipping)
-                        <span class="mv-dark-badge mv-dark-badge-ship">Free Delivery</span>
-                    @endif
                 @endif
             </div>
 
@@ -67,7 +60,12 @@
         </div>
 
         <div class="mv-dark-prod-body">
-            <span class="mv-dark-prod-cat">{{ $categoryName }}</span>
+            <div class="mv-dark-prod-meta-row">
+                <span class="mv-dark-prod-cat">{{ $categoryName }}</span>
+                @if($inStock && $product->is_free_shipping)
+                    <span class="mv-dark-badge mv-dark-badge-ship">Free Delivery</span>
+                @endif
+            </div>
             <a href="{{ route('product.details', $product->slug) }}" class="mv-dark-prod-title" title="{{ $product->name }}">
                 {{ $product->name }}
             </a>
@@ -92,13 +90,6 @@
             <div class="mv-dark-prod-badges">
                 @if(!$inStock)
                     <span class="mv-dark-badge mv-dark-badge-sold">Sold Out</span>
-                @else
-                    @if($isOnSale)
-                        <span class="mv-dark-badge mv-dark-badge-sale">Sale</span>
-                    @endif
-                    @if($product->is_free_shipping)
-                        <span class="mv-dark-badge mv-dark-badge-ship">Free Delivery</span>
-                    @endif
                 @endif
             </div>
 
@@ -129,7 +120,12 @@
         </div>
 
         <div class="mv-dark-prod-body">
-            <span class="mv-dark-prod-cat">{{ $categoryName }}</span>
+            <div class="mv-dark-prod-meta-row">
+                <span class="mv-dark-prod-cat">{{ $categoryName }}</span>
+                @if($inStock && $product->is_free_shipping)
+                    <span class="mv-dark-badge mv-dark-badge-ship">Free Delivery</span>
+                @endif
+            </div>
             <a href="{{ route('product.details', $product->slug) }}" class="mv-dark-prod-title" title="{{ $product->name }}">
                 {{ $product->name }}
             </a>

@@ -89,6 +89,8 @@
         </div>
     @endif
 
+    @include('backend.orders._cancel-request')
+
     <div class="row g-4 mb-4">
         <!-- Customer & Security Details -->
         <div class="col-md-5">

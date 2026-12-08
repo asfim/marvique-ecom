@@ -24,7 +24,7 @@ class OrderController extends Controller implements HasMiddleware
     {
         return [
             new Middleware('permission:view-orders,admin', only: ['index', 'show', 'fraudCheck', 'checkPhoneRisk']),
-            new Middleware('permission:edit-orders,admin', only: ['updateStatus', 'sendToSteadfast', 'toggleFraud', 'blockIp', 'unblockIp']),
+            new Middleware('permission:edit-orders,admin', only: ['updateStatus', 'resolveCancelRequest', 'sendToSteadfast', 'toggleFraud', 'blockIp', 'unblockIp']),
             new Middleware('permission:delete-orders,admin', only: ['destroy']),
         ];
     }
@@ -303,6 +303,26 @@ class OrderController extends Controller implements HasMiddleware
 
             return redirect()->back();
         }
+    }
+
+    public function resolveCancelRequest(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate(['decision' => 'required|in:approve,reject']);
+
+        if ($order->cancel_request_status !== 'pending') {
+            return back()->with('error', 'There is no pending cancel request for this order.');
+        }
+
+        if ($validated['decision'] === 'reject') {
+            $order->update(['cancel_request_status' => 'rejected']);
+
+            return back()->with('success', 'Cancel request rejected.');
+        }
+
+        // The Order model restores stock and marks the request as approved.
+        $order->update(['order_status' => 'cancelled']);
+
+        return back()->with('success', 'Cancel request approved and order cancelled.');
     }
 
     private function adjustStock(Order $order, string $newStatus, string $oldStatus)

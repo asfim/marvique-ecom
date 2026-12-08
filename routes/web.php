@@ -38,6 +38,7 @@ use App\Http\Controllers\Frontend\LandingPageController;
 use App\Http\Controllers\Frontend\MarketingTrackingController;
 use App\Http\Controllers\Frontend\OrderController;
 use App\Http\Controllers\Frontend\PageController as FrontendPageController;
+use App\Http\Controllers\Frontend\ProfileController;
 use App\Http\Controllers\Frontend\ReviewController;
 use App\Http\Controllers\Frontend\SslcommerzController;
 use App\Http\Middleware\AdminMiddleware;
@@ -101,6 +102,11 @@ Route::prefix('account')->name('user.')->group(function () {
         Route::get('dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
         Route::get('orders', [CustomerOrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}', [CustomerOrderController::class, 'show'])->name('orders.show');
+        Route::post('orders/{order}/cancel-request', [CustomerOrderController::class, 'requestCancel'])->name('orders.cancel-request');
+        Route::get('cancel-requests', [CustomerOrderController::class, 'cancelRequests'])->name('cancel-requests');
+        Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::put('password', [ProfileController::class, 'updatePassword'])->name('password.update');
     });
 });
 
@@ -183,6 +189,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('orders/send-steadfast', [AdminOrderController::class, 'sendToSteadfast'])->name('orders.send-steadfast');
             Route::get('orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
             Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
+            Route::patch('orders/{order}/cancel-request', [AdminOrderController::class, 'resolveCancelRequest'])->name('orders.cancel-request');
             Route::patch('orders/{order}/toggle-fraud', [AdminOrderController::class, 'toggleFraud'])->name('orders.toggle-fraud');
             Route::post('orders/{order}/block-ip', [AdminOrderController::class, 'blockIp'])->name('orders.block-ip');
             Route::post('orders/{order}/unblock-ip', [AdminOrderController::class, 'unblockIp'])->name('orders.unblock-ip');

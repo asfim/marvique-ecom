@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -42,5 +43,36 @@ class CustomerOrderController extends Controller
         $order->load('items');
 
         return view('frontend.orders.show', compact('order'));
+    }
+
+    public function cancelRequests(): View
+    {
+        $orders = Order::where('user_id', auth()->id())
+            ->whereNotNull('cancel_request_status')
+            ->latest('cancel_requested_at')
+            ->paginate(10);
+
+        return view('frontend.account.cancel-requests', compact('orders'));
+    }
+
+    public function requestCancel(Request $request, Order $order): RedirectResponse
+    {
+        abort_if($order->user_id !== auth()->id(), 404);
+
+        $validated = $request->validate([
+            'cancel_reason' => ['required', 'string', 'max:500'],
+        ]);
+
+        if (! $order->canRequestCancel()) {
+            return back()->with('error', 'This order can no longer be cancelled.');
+        }
+
+        $order->update([
+            'cancel_request_status' => 'pending',
+            'cancel_reason' => $validated['cancel_reason'],
+            'cancel_requested_at' => now(),
+        ]);
+
+        return back()->with('success', 'Your cancel request has been sent. We will review it shortly.');
     }
 }

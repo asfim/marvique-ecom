@@ -247,6 +247,9 @@
                         </td>
                         <td>
                             <div class="fw-semibold">{{ $order->customer_name }}</div>
+                            @if ($order->cancel_request_status === 'pending')
+                                <a href="{{ route('admin.orders.show', $order) }}" class="badge bg-warning text-dark text-decoration-none">Cancel requested</a>
+                            @endif
                             @if ($order->ip_address)
                                 <div class="small text-muted" style="font-size: 11px;">
                                     <i class="bi bi-geo-alt"></i> {{ $order->ip_address }}

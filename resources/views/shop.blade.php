@@ -261,8 +261,8 @@
                     </div>
                 </div>
 
-                <div class="border-t border-stone-200 p-4 flex gap-3 bg-stone-50 shrink-0">
-                    <button type="button" data-clear-filters data-close-filter-drawer class="sh-cart-btn-outline flex-1" style="cursor:pointer;">Clear</button>
+                <div class="shop-mobile-drawer-foot p-4 flex gap-3 shrink-0">
+                    <button type="button" data-clear-filters data-close-filter-drawer class="shop-drawer-btn-clear flex-1" style="cursor:pointer;">Clear</button>
                     <button type="button" data-close-filter-drawer class="sh-cart-btn-primary flex-1" style="cursor:pointer;">Apply Filters</button>
                 </div>
             </div>
