@@ -76,11 +76,11 @@
         </nav>
 
         <!-- Main Product Section -->
-        <div class="flex flex-col lg:flex-row gap-8 lg:gap-16 bg-white p-1 md:p-10 border border-stone-200 shadow-sm">
+        <div class="pd-layout">
 
             <!-- Left: Media Gallery (Video First if Available, then Images) -->
-            <div class="w-full lg:w-1/2">
-                <div class="mb-4 bg-stone-50 overflow-hidden border border-stone-100 aspect-[4/5] flex items-center justify-center relative">
+            <div class="pd-media">
+                <div class="pd-frame" id="pd-zoom-frame">
                     @if($hasVideo)
                         <div id="pd-main-video-wrap" class="w-full h-full bg-black">
                             @if($productVideoUrl)
@@ -101,6 +101,7 @@
                         </div>
                     @endif
                     <img id="pd-main-image" src="{{ $galleryUrls[0] }}" alt="{{ $product->name }}" class="{{ $hasVideo ? 'hidden ' : '' }}w-full h-full object-cover object-center mix-blend-multiply transition duration-500">
+                    <div class="pd-zoom-lens" id="pd-zoom-lens" aria-hidden="true"></div>
                     <div class="absolute top-3 left-3 flex flex-col gap-1 z-10 pointer-events-none">
                         @if(!$inStock)
                             <span class="bg-stone-900/90 text-white text-[9px] font-bold px-2.5 py-1 uppercase tracking-widest shadow">Sold Out</span>
@@ -109,7 +110,7 @@
                 </div>
 
                 @if($hasVideo || count($galleryItems) > 1)
-                    <div class="flex items-start gap-2.5 overflow-x-auto py-1 custom-scroll px-2 md:px-0">
+                    <div class="pd-thumbs custom-scroll">
                         @if($hasVideo)
                             <button
                                 type="button"
@@ -165,8 +166,10 @@
                 @endif
             </div>
 
+            <div class="pd-zoom-result" id="pd-zoom-result" aria-hidden="true"></div>
+
             <!-- Right: Product Info & Actions -->
-            <div class="w-full lg:w-1/2 flex px-4 flex-col justify-between">
+            <div class="pd-info">
                 <div>
                     <p class="text-[10px] text-stone-400 font-bold uppercase tracking-[0.2em] mb-2">{{ $categoryName }}</p>
                     <h1 class="text-2xl md:text-3xl font-serif text-stone-900 mb-3 leading-snug">{{ $product->name }}</h1>
@@ -248,7 +251,7 @@
                     <div id="pd-error-alert" class="hidden text-rose-600 text-xs font-bold mb-3 bg-rose-50 p-2.5 border border-rose-100"></div>
 
                     @if($inStock)
-                        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                        <div class="pd-actions flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
                             <div class="flex items-center border border-stone-300 h-12 w-full sm:w-28 bg-white shrink-0">
                                 <button type="button" data-qty-dec class="w-9 h-full text-stone-600 hover:bg-stone-100 font-bold transition">-</button>
                                 <input id="pd-qty-input" type="number" value="1" min="1" max="{{ $product->stock }}" class="w-full h-full text-center border-none focus:ring-0 text-stone-900 text-xs font-bold p-0 m-0">
@@ -296,7 +299,7 @@
 
         <!-- Full HTML Description Section -->
         @if(!empty($product->description) || !empty($product->specifications))
-            <div class="mt-8 bg-white p-6 md:p-10 border border-stone-200 shadow-sm">
+            <div class="pd-card">
                 <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 mb-5 border-b border-stone-100 pb-3">Product Details &amp; Specifications</h2>
                 @if(!empty($product->description))
                     <div class="rich-text-content text-stone-700 text-sm md:text-base leading-relaxed font-light">
@@ -318,7 +321,7 @@
         @endif
 
         <!-- CUSTOMER REVIEWS SECTION -->
-        <div id="reviews" class="mt-8 bg-white p-6 md:p-10 border border-stone-200 shadow-sm">
+        <div id="reviews" class="pd-card">
             <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 mb-6 border-b border-stone-100 pb-3">
                 Customer Reviews ({{ $product->reviews->count() }})
             </h2>
@@ -513,6 +516,10 @@
     @endif
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('frontend/js/product-zoom.js') }}?v={{ filemtime(public_path('frontend/js/product-zoom.js')) }}"></script>
+@endpush
 
 @push('tracking')
 <script>

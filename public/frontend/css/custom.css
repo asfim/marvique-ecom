@@ -2533,8 +2533,8 @@ input[type="checkbox"] {
 .mv-hero {
     position: relative;
     width: 100%;
-    background: radial-gradient(circle at 18% 55%, rgba(237, 27, 36, 0.18) 0%, transparent 48%),
-                linear-gradient(125deg, #0b0305 0%, #17060a 52%, #090204 100%);
+    background: radial-gradient(circle at 18% 55%, rgba(237, 27, 36, 0.09) 0%, transparent 46%),
+                linear-gradient(125deg, #090607 0%, #10090b 52%, #080506 100%);
     color: #ffffff;
     overflow: hidden;
     border-bottom: 3px solid var(--brand-red);
@@ -2567,7 +2567,7 @@ input[type="checkbox"] {
     right: -6%;
     width: 60%;
     height: 140%;
-    background: radial-gradient(circle at 52% 50%, rgba(237, 27, 36, 0.22) 0%, rgba(237, 27, 36, 0.06) 44%, transparent 72%);
+    background: radial-gradient(circle at 52% 50%, rgba(237, 27, 36, 0.12) 0%, rgba(237, 27, 36, 0.03) 44%, transparent 72%);
 }
 
 /* Subtle architectural grid texture */
@@ -2906,7 +2906,7 @@ input[type="checkbox"] {
     width: 72%;
     height: 72%;
     border-radius: 999px;
-    background: radial-gradient(circle, rgba(237, 27, 36, 0.34) 0%, rgba(237, 27, 36, 0.08) 52%, transparent 74%);
+    background: radial-gradient(circle, rgba(237, 27, 36, 0.18) 0%, rgba(237, 27, 36, 0.04) 52%, transparent 74%);
     filter: blur(26px);
     animation: mvAuraPulse 4s ease-in-out infinite;
     pointer-events: none;
@@ -2924,6 +2924,7 @@ input[type="checkbox"] {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    filter: brightness(0.76) contrast(1.04);
     pointer-events: none;
     user-select: none;
     z-index: 1;
@@ -3001,7 +3002,7 @@ input[type="checkbox"] {
     object-fit: contain;
     object-position: center;
     filter: drop-shadow(0 26px 32px rgba(0, 0, 0, 0.95))
-            drop-shadow(0 0 28px rgba(237, 27, 36, 0.34));
+            drop-shadow(0 0 22px rgba(237, 27, 36, 0.18));
     animation: mvHeroFloat 4.4s ease-in-out infinite;
     user-select: none;
     pointer-events: none;
@@ -4438,13 +4439,13 @@ input[type="checkbox"] {
    ========================================================================== */
 .mv-dark-home {
     position: relative;
-    background-color: #030304;
+    background-color: #111115;
     background-image:
-        radial-gradient(ellipse 42% 20% at 96% 8%, rgba(220, 20, 28, 0.34) 0%, rgba(120, 8, 14, 0.12) 48%, transparent 74%),
-        radial-gradient(ellipse 38% 20% at 3% 36%, rgba(195, 14, 22, 0.28) 0%, rgba(100, 6, 12, 0.1) 46%, transparent 72%),
-        radial-gradient(ellipse 44% 22% at 95% 64%, rgba(220, 20, 28, 0.32) 0%, rgba(120, 8, 14, 0.1) 48%, transparent 74%),
-        radial-gradient(ellipse 40% 18% at 12% 96%, rgba(205, 16, 24, 0.3) 0%, transparent 70%),
-        linear-gradient(125deg, #030304 0%, #080305 50%, #030304 100%);
+        radial-gradient(ellipse 42% 20% at 96% 8%, rgba(220, 20, 27, 0.315) 0%, rgba(120, 8, 14, 0.226) 48%, transparent 74%),
+        radial-gradient(ellipse 38% 20% at 3% 36%, rgba(195, 14, 22, 0.22) 0%, rgba(100, 6, 12, 0.08) 46%, transparent 72%),
+        radial-gradient(ellipse 44% 22% at 95% 64%, rgba(220, 20, 28, 0.26) 0%, rgba(120, 8, 14, 0.08) 48%, transparent 74%),
+        radial-gradient(ellipse 40% 18% at 12% 96%, rgba(205, 16, 24, 0.24) 0%, transparent 70%),
+        linear-gradient(125deg, #111115 0%, #161013 50%, #111115 100%);
     color: #ffffff;
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
     overflow: hidden;
@@ -4856,11 +4857,11 @@ input[type="checkbox"] {
 }
 
 .mv-d-tab {
-    background: transparent;
+    background: transparent !important;
     border: none;
     border-bottom: 2px solid transparent;
     padding: 8px 4px 10px;
-    color: #9ca3af;
+    color: #a1a1aa;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.14em;
@@ -4869,12 +4870,17 @@ input[type="checkbox"] {
     transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-.mv-d-tab:hover {
-    color: #ffffff;
+.mv-d-tab:hover,
+.mv-d-tab:focus-visible {
+    background: transparent !important;
+    color: #ffffff !important;
+    border-bottom-color: rgba(237, 27, 36, 0.55);
+    outline: none;
 }
 
 .mv-d-tab.is-active {
-    color: #ff4d54;
+    background: transparent !important;
+    color: #ff4d54 !important;
     border-bottom-color: var(--brand-red);
 }
 
@@ -5677,7 +5683,7 @@ input[type="checkbox"] {
    ========================================================================== */
 body.mv-dark-body,
 body.mv-dark-body > main {
-    background-color: #030304;
+    background-color: #111115;
     color: #ffffff;
 }
 
@@ -5685,12 +5691,12 @@ body.mv-dark-body > main {
 .shop-page,
 .cat-page {
     position: relative;
-    background-color: #030304 !important;
+    background-color: #111115 !important;
     background-image:
-        radial-gradient(ellipse 42% 20% at 96% 18%, rgba(220, 20, 28, 0.28) 0%, rgba(120, 8, 14, 0.1) 48%, transparent 74%),
-        radial-gradient(ellipse 38% 20% at 3% 52%, rgba(195, 14, 22, 0.22) 0%, rgba(100, 6, 12, 0.08) 46%, transparent 72%),
-        radial-gradient(ellipse 40% 20% at 95% 84%, rgba(220, 20, 28, 0.25) 0%, transparent 74%),
-        linear-gradient(125deg, #030304 0%, #080305 50%, #030304 100%) !important;
+        radial-gradient(ellipse 42% 20% at 96% 18%, rgba(220, 20, 28, 0.22) 0%, rgba(120, 8, 14, 0.08) 48%, transparent 74%),
+        radial-gradient(ellipse 38% 20% at 3% 52%, rgba(195, 14, 22, 0.18) 0%, rgba(100, 6, 12, 0.06) 46%, transparent 72%),
+        radial-gradient(ellipse 40% 20% at 95% 84%, rgba(220, 20, 28, 0.2) 0%, transparent 74%),
+        linear-gradient(125deg, #111115 0%, #161013 50%, #111115 100%) !important;
     color: #ffffff;
     overflow-x: hidden;
 }
@@ -6116,7 +6122,7 @@ body.mv-dark-body .mv-news-input {
    ========================================================================== */
 body.mv-dark-body,
 body.mv-dark-body > main {
-    background-color: #030304;
+    background-color: #111115;
     color: #ffffff;
 }
 
@@ -6124,12 +6130,12 @@ body.mv-dark-body > main {
 .shop-page,
 .cat-page {
     position: relative;
-    background-color: #030304 !important;
+    background-color: #111115 !important;
     background-image:
-        radial-gradient(ellipse 42% 20% at 96% 18%, rgba(220, 20, 28, 0.28) 0%, rgba(120, 8, 14, 0.1) 48%, transparent 74%),
-        radial-gradient(ellipse 38% 20% at 3% 52%, rgba(195, 14, 22, 0.22) 0%, rgba(100, 6, 12, 0.08) 46%, transparent 72%),
-        radial-gradient(ellipse 40% 20% at 95% 84%, rgba(220, 20, 28, 0.25) 0%, transparent 74%),
-        linear-gradient(125deg, #030304 0%, #080305 50%, #030304 100%) !important;
+        radial-gradient(ellipse 42% 20% at 96% 18%, rgba(220, 20, 28, 0.22) 0%, rgba(120, 8, 14, 0.08) 48%, transparent 74%),
+        radial-gradient(ellipse 38% 20% at 3% 52%, rgba(195, 14, 22, 0.18) 0%, rgba(100, 6, 12, 0.06) 46%, transparent 72%),
+        radial-gradient(ellipse 40% 20% at 95% 84%, rgba(220, 20, 28, 0.2) 0%, transparent 74%),
+        linear-gradient(125deg, #111115 0%, #161013 50%, #111115 100%) !important;
     color: #ffffff;
     overflow-x: hidden;
 }
@@ -6676,4 +6682,96 @@ a.mv-account-row:hover strong { color: #ff4d55; }
     .mv-account-menu { flex-direction: column; flex-wrap: nowrap; }
     .mv-account-menu > * { flex: none; }
     .mv-account-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ==========================================
+   Product details: layout, zoom, readability
+   ========================================== */
+.pd-layout {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 12px;
+    border-radius: 20px;
+    background: #101013;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.pd-media, .pd-info { min-width: 0; }
+.pd-info { padding: 0 4px 8px; }
+.pd-frame {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #17171b;
+    cursor: zoom-in;
+}
+.pd-frame #pd-main-image { width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform 0.15s ease-out; }
+.pd-frame.is-tapped { touch-action: none; cursor: zoom-out; }
+.pd-frame.is-zooming { cursor: crosshair; }
+.pd-zoom-lens {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    display: none;
+    pointer-events: none;
+    background: rgba(237, 27, 36, 0.14);
+    border: 2px solid var(--brand-red);
+}
+.pd-frame.is-zooming .pd-zoom-lens { display: block; }
+.pd-zoom-result { display: none; }
+.pd-thumbs { display: flex; gap: 10px; margin-top: 12px; padding: 2px; overflow-x: auto; }
+.pd-thumbs > button { border-radius: 12px; border-width: 2px; }
+.pd-thumbs > button.border-stone-900 { border-color: var(--brand-red) !important; }
+.pd-card {
+    margin-top: 24px;
+    padding: 20px;
+    border-radius: 20px;
+    background: #101013;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow-wrap: anywhere;
+}
+#product-details-page h1 { font-family: inherit; font-weight: 800; color: #fff; overflow-wrap: anywhere; }
+#product-details-page #pd-price-current { color: #ff4d55 !important; }
+#product-details-page [data-add-to-bag], #product-details-page [data-buy-now],
+#variation-selector-box [data-attr-group] label > div,
+#product-details-page .grid.grid-cols-3 > div,
+#reviews input, #reviews select, #reviews textarea, #reviews button { border-radius: 12px; }
+#product-details-page [data-buy-now] { background: var(--brand-red); box-shadow: 0 12px 24px -10px rgba(237, 27, 36, 0.7); }
+#reviews button[type="submit"] { background: var(--brand-red) !important; color: #fff !important; }
+/* Editor content often carries dark colours: keep all of it readable on the dark theme */
+body.mv-dark-body #product-details-page .rich-text-content,
+body.mv-dark-body #product-details-page .rich-text-content * { color: #d4d4d4 !important; background-color: transparent !important; }
+body.mv-dark-body #product-details-page .rich-text-content :is(h1, h2, h3, h4, h5, h6, strong, b),
+body.mv-dark-body #product-details-page .rich-text-content :is(h1, h2, h3, h4, h5, h6, strong, b) * { color: #fff !important; }
+.rich-text-content img, .rich-text-content table, .rich-text-content iframe { max-width: 100%; }
+@media (min-width: 768px) {
+    .pd-layout { padding: 28px; }
+    .pd-card { padding: 36px; }
+}
+@media (min-width: 1024px) {
+    .pd-layout { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 44px; }
+    .pd-media { align-self: start; position: sticky; top: 100px; }
+    .pd-zoom-result {
+        position: absolute;
+        top: 28px;
+        right: 28px;
+        z-index: 20;
+        width: calc((100% - 56px - 44px) * 0.55);
+        height: min(560px, calc(100% - 56px));
+        border-radius: 16px;
+        background-color: #17171b;
+        background-repeat: no-repeat;
+        border: 2px solid rgba(237, 27, 36, 0.6);
+        box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.9);
+        pointer-events: none;
+    }
+    .pd-zoom-result.is-visible { display: block; }
+}
+
+/* Phones use the fixed bottom bar, so hide the duplicate inline buttons */
+@media (max-width: 767px) {
+    #product-details-page .pd-actions { display: none; }
 }

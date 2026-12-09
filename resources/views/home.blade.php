@@ -252,22 +252,9 @@
 
         <!-- 4. DYNAMIC NEW ARRIVAL & EXCLUSIVE DROP SHOWCASE + BOUND UPCOMING RELEASES -->
         @php
-            $upcomingSource = (isset($boundUpcomingProducts) && $boundUpcomingProducts->isNotEmpty())
-                ? $boundUpcomingProducts
-                : ($newArrivalProducts->isNotEmpty() ? $newArrivalProducts : $bestSellingProducts);
-            $upcomingItems = $upcomingSource->take(5)->values();
-            if ($upcomingItems->count() > 0 && $upcomingItems->count() < 5) {
-                $padded = collect();
-                while ($padded->count() < 5) {
-                    foreach ($upcomingItems as $u) {
-                        $padded->push($u);
-                        if ($padded->count() >= 5) {
-                            break;
-                        }
-                    }
-                }
-                $upcomingItems = $padded;
-            }
+            $upcomingItems = isset($boundUpcomingProducts)
+                ? $boundUpcomingProducts->take(5)->values()
+                : collect();
             $dropMainImage = !empty($dropConfig['featured_image'])
                 ? asset('storage/' . ltrim((string) $dropConfig['featured_image'], '/'))
                 : asset('frontend/images/hodie-1.jpeg');
@@ -301,24 +288,30 @@
                         <span>{{ $dropConfig['upcoming_heading'] ?? 'Upcoming Releases' }}</span>
                     </div>
 
-                    <div class="mv-ddrop-marquee">
-                        <div class="mv-ddrop-marquee-track">
-                            @for($dup = 0; $dup < 2; $dup++)
-                                <div class="mv-ddrop-marquee-group" @if($dup === 1) aria-hidden="true" @endif>
-                                    @foreach($upcomingItems as $uIdx => $upItem)
-                                        <a href="{{ route('product.details', $upItem->slug) }}" class="mv-ddrop-mini-card {{ $uIdx === 0 ? 'is-featured' : '' }}" title="{{ $upItem->name }}">
-                                            <div class="mv-ddrop-mini-img-wrap">
-                                                <img src="{{ $upItem->primary_image_url }}" alt="{{ $upItem->name }}" loading="lazy">
-                                                <div class="mv-ddrop-mini-overlay">
-                                                    <span class="mv-ddrop-mini-name">{{ \Illuminate\Support\Str::limit($upItem->name, 26) }}</span>
+                    @if($upcomingItems->isNotEmpty())
+                        <div class="mv-ddrop-marquee">
+                            <div class="mv-ddrop-marquee-track">
+                                @for($dup = 0; $dup < 2; $dup++)
+                                    <div class="mv-ddrop-marquee-group" @if($dup === 1) aria-hidden="true" @endif>
+                                        @foreach($upcomingItems as $uIdx => $upItem)
+                                            <a href="{{ route('product.details', $upItem->slug) }}" class="mv-ddrop-mini-card {{ $uIdx === 0 ? 'is-featured' : '' }}" title="{{ $upItem->name }}">
+                                                <div class="mv-ddrop-mini-img-wrap">
+                                                    <img src="{{ $upItem->primary_image_url }}" alt="{{ $upItem->name }}" loading="lazy">
+                                                    <div class="mv-ddrop-mini-overlay">
+                                                        <span class="mv-ddrop-mini-name">{{ \Illuminate\Support\Str::limit($upItem->name, 26) }}</span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </a>
-                                    @endforeach
-                                </div>
-                            @endfor
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endfor
+                            </div>
                         </div>
-                    </div>
+                    @else
+                        <div class="mv-ddrop-coming-soon" style="padding: 2rem 1rem; text-align: center; color: rgba(255, 255, 255, 0.75); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">
+                            Coming Soon
+                        </div>
+                    @endif
                 </div>
             </div>
         </section>
