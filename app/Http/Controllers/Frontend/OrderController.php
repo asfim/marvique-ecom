@@ -7,13 +7,17 @@ use App\Models\BlockedIp;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\ProductOrderLock;
 use App\Services\BizmationService;
 use App\Services\BulkSmsService;
 use App\Services\MetaCapiService;
 use App\Services\MultiCourierFraudService;
+use App\Services\ProductOrderLockService;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Log;
@@ -21,7 +25,7 @@ use Raziul\Sslcommerz\Facades\Sslcommerz;
 
 class OrderController extends Controller
 {
-    public function store(Request $request): JsonResponse|RedirectResponse
+    public function store(Request $request, ProductOrderLockService $lockService): JsonResponse|RedirectResponse
     {
         $clientIp = $request->ip();
 
@@ -70,32 +74,14 @@ class OrderController extends Controller
             'items.*.variants' => 'nullable|array',
         ]);
 
-        // Prevent duplicate active orders for the same product by the same customer phone
-        $productIds = collect($validated['items'])
-            ->pluck('product_id')
-            ->filter()
-            ->unique()
-            ->values();
+        // Product-based 6-hour duplicate order prevention (early check; re-checked under lock below)
+        $productIds = collect($validated['items'])->pluck('product_id')->filter()->unique()->values()->all();
+        $userId = auth()->id();
+        $guestToken = $lockService->resolveGuestToken($request);
 
-        if ($productIds->isNotEmpty()) {
-            $hasDuplicateOrder = Order::where('customer_phone', $validated['customer_phone'])
-                ->whereNotIn('status', ['cancelled', 'delivered', 'completed', 'returned'])
-                ->whereHas('items', function ($query) use ($productIds) {
-                    $query->whereIn('product_id', $productIds);
-                })
-                ->exists();
-
-            if ($hasDuplicateOrder) {
-                $message = 'You already have an active order for this product. Duplicate orders for the same product are not allowed.';
-                if ($request->wantsJson()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => $message,
-                    ], 422);
-                }
-
-                return back()->withInput()->with('error', $message);
-            }
+        $restrictedLocks = $lockService->activeLocksFor($productIds, $userId, $guestToken, $validated['customer_phone']);
+        if ($restrictedLocks->isNotEmpty()) {
+            return $this->restrictedProductsResponse($request, $lockService, $restrictedLocks);
         }
 
         // Apply coupon if present
@@ -136,50 +122,82 @@ class OrderController extends Controller
         $utmCampaign = $validated['utm_campaign'] ?? session('utm_campaign');
         $utmContent = $validated['utm_content'] ?? session('utm_content');
 
-        // Create order in transaction
-        $order = DB::transaction(function () use ($validated, $couponCode, $discountAmount, $tax, $total, $clientIp, $isFraud, $fraudReason, $utmSource, $utmMedium, $utmCampaign, $utmContent) {
-            $order = Order::create([
-                'user_id' => auth()->id(),
-                'ip_address' => $clientIp,
-                'is_fraud' => $isFraud,
-                'fraud_reason' => $fraudReason,
-                'invoice_no' => Order::generateInvoiceNo(),
-                'customer_name' => $validated['customer_name'],
-                'customer_phone' => $validated['customer_phone'],
-                'customer_address' => $validated['customer_address'],
-                'order_notes' => $validated['order_notes'] ?? null,
-                'shipping_method' => $validated['shipping_method'],
-                'shipping_cost' => $validated['shipping_cost'],
-                'payment_method' => $validated['payment_method'],
-                'payment_status' => 'pending',
-                'order_status' => 'pending',
-                'coupon_code' => $couponCode,
-                'discount_amount' => $discountAmount,
-                'subtotal' => $validated['subtotal'],
-                'tax' => $tax,
-                'total' => $total,
-                'utm_source' => $utmSource,
-                'utm_medium' => $utmMedium,
-                'utm_campaign' => $utmCampaign,
-                'utm_content' => $utmContent,
-            ]);
+        $orderAttributes = [
+            'user_id' => $userId,
+            'ip_address' => $clientIp,
+            'is_fraud' => $isFraud,
+            'fraud_reason' => $fraudReason,
+            'customer_name' => $validated['customer_name'],
+            'customer_phone' => $validated['customer_phone'],
+            'customer_address' => $validated['customer_address'],
+            'order_notes' => $validated['order_notes'] ?? null,
+            'shipping_method' => $validated['shipping_method'],
+            'shipping_cost' => $validated['shipping_cost'],
+            'payment_method' => $validated['payment_method'],
+            'payment_status' => 'pending',
+            'order_status' => 'pending',
+            'coupon_code' => $couponCode,
+            'discount_amount' => $discountAmount,
+            'subtotal' => $validated['subtotal'],
+            'tax' => $tax,
+            'total' => $total,
+            'utm_source' => $utmSource,
+            'utm_medium' => $utmMedium,
+            'utm_campaign' => $utmCampaign,
+            'utm_content' => $utmContent,
+        ];
 
-            foreach ($validated['items'] as $item) {
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'product_id' => $item['product_id'] ?? null,
-                    'product_name' => $item['product_name'],
-                    'product_image' => $item['product_image'] ?? null,
-                    'price' => $item['price'],
-                    'original_price' => $item['original_price'] ?? $item['price'],
-                    'quantity' => $item['quantity'],
-                    'variants' => $item['variants'] ?? null,
-                    'line_total' => $item['price'] * $item['quantity'],
-                ]);
+        // Serialize concurrent submissions per customer, re-check locks, then create order + locks atomically
+        try {
+            $result = $lockService->whileHoldingCustomerLocks(
+                [
+                    $userId ? 'user:'.$userId : null,
+                    'guest:'.$guestToken,
+                    'phone:'.$validated['customer_phone'],
+                ],
+                function () use ($lockService, $productIds, $userId, $guestToken, $validated, $orderAttributes) {
+                    $restrictedLocks = $lockService->activeLocksFor($productIds, $userId, $guestToken, $validated['customer_phone']);
+                    if ($restrictedLocks->isNotEmpty()) {
+                        return $restrictedLocks;
+                    }
+
+                    return DB::transaction(function () use ($lockService, $productIds, $guestToken, $validated, $orderAttributes) {
+                        $order = Order::create($orderAttributes + ['invoice_no' => Order::generateInvoiceNo()]);
+
+                        foreach ($validated['items'] as $item) {
+                            OrderItem::create([
+                                'order_id' => $order->id,
+                                'product_id' => $item['product_id'] ?? null,
+                                'product_name' => $item['product_name'],
+                                'product_image' => $item['product_image'] ?? null,
+                                'price' => $item['price'],
+                                'original_price' => $item['original_price'] ?? $item['price'],
+                                'quantity' => $item['quantity'],
+                                'variants' => $item['variants'] ?? null,
+                                'line_total' => $item['price'] * $item['quantity'],
+                            ]);
+                        }
+
+                        $lockService->lockOrderedProducts($order, $productIds, $guestToken);
+
+                        return $order;
+                    });
+                }
+            );
+        } catch (LockTimeoutException) {
+            $message = 'Another order from you is currently being processed. Please wait a moment and try again.';
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $message], 429);
             }
 
-            return $order;
-        });
+            return back()->withInput()->with('error', $message);
+        }
+
+        if ($result instanceof Collection) {
+            return $this->restrictedProductsResponse($request, $lockService, $result);
+        }
+
+        $order = $result;
 
         // Clear session UTM values after saving order and remember guest for Meta CAPI EMQ
         session()->forget(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']);
@@ -272,6 +290,29 @@ class OrderController extends Controller
                 'message' => 'An error occurred while processing your order. Please try again later.',
             ], 500);
         }
+    }
+
+    /**
+     * Reject the submission, listing only the restricted products so the storefront can exclude them
+     * and let the customer confirm the remaining eligible items.
+     *
+     * @param  Collection<int, ProductOrderLock>  $locks
+     */
+    private function restrictedProductsResponse(Request $request, ProductOrderLockService $lockService, Collection $locks): JsonResponse|RedirectResponse
+    {
+        $restrictedProducts = $lockService->present($locks);
+        $productNames = collect($restrictedProducts)->pluck('product_name')->filter()->implode(', ');
+        $message = ProductOrderLockService::RESTRICTION_MESSAGE.($productNames !== '' ? ' ('.$productNames.')' : '');
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => $message,
+                'restricted_products' => $restrictedProducts,
+            ], 422);
+        }
+
+        return back()->withInput()->with('error', $message);
     }
 
     public function invoice(string $invoiceNo): View

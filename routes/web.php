@@ -38,6 +38,7 @@ use App\Http\Controllers\Frontend\LandingPageController;
 use App\Http\Controllers\Frontend\MarketingTrackingController;
 use App\Http\Controllers\Frontend\OrderController;
 use App\Http\Controllers\Frontend\PageController as FrontendPageController;
+use App\Http\Controllers\Frontend\ProductOrderLockController;
 use App\Http\Controllers\Frontend\ProfileController;
 use App\Http\Controllers\Frontend\ReviewController;
 use App\Http\Controllers\Frontend\SslcommerzController;
@@ -63,6 +64,9 @@ Route::get('/page/{slug}', [FrontendPageController::class, 'show'])->name('page.
 Route::get('/checkout', [HomeController::class, 'checkout'])->name('checkout');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
 Route::post('/order/place', [OrderController::class, 'store'])->name('order.store');
+Route::post('/cart/product-locks', [ProductOrderLockController::class, 'check'])
+    ->middleware('throttle:120,1')
+    ->name('cart.product-locks');
 Route::post('/coupon/apply', [CouponController::class, 'apply'])->name('coupon.apply');
 Route::get('/order/invoice/{invoiceNo}', [OrderController::class, 'invoice'])->name('order.invoice');
 

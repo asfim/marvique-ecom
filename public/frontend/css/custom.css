@@ -6775,3 +6775,15 @@ body.mv-dark-body #product-details-page .rich-text-content :is(h1, h2, h3, h4, h
 @media (max-width: 767px) {
     #product-details-page .pd-actions { display: none; }
 }
+
+/* Product-based 6-hour duplicate order lock (cart & checkout) */
+.mq-order-lock-notice {
+    background-color: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+    font-size: 10px;
+    line-height: 1.6;
+}
+.mq-order-lock-notice button:hover { color: #881337; }
+.mq-order-lock-row { background-color: rgba(255, 241, 242, 0.35); }
+.mq-order-lock-img { opacity: 0.6; }

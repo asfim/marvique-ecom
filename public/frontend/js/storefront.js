@@ -471,7 +471,105 @@
             });
         }
         saveCart(cart);
+        warnIfProductLocked(item.id);
         return cart;
+    }
+
+    // ------------------------------------------
+    // Product-based 6-hour duplicate order locks (server is the source of truth)
+    // ------------------------------------------
+    const ORDER_LOCK_MESSAGE = 'You have already ordered this product. You can order it again after 6 hours.';
+
+    /**
+     * Ask the server which cart products are restricted for this customer.
+     * Resolves to a map: productId -> { name, expiresAtMs }. The deadline is derived from the server's
+     * remaining_seconds, so a wrong device clock does not affect the countdown.
+     */
+    function fetchProductLocks(productIds) {
+        const ids = [...new Set((productIds || []).map(Number).filter((id) => id > 0))];
+        if (!ids.length || !CFG.productLocksUrl) return Promise.resolve({});
+
+        return fetch(CFG.productLocksUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': CFG.csrfToken,
+            },
+            body: JSON.stringify({ product_ids: ids }),
+        })
+            .then((res) => (res.ok ? res.json() : { restricted_products: [] }))
+            .then((data) => buildLockMap(data.restricted_products))
+            .catch(() => ({}));
+    }
+
+    function buildLockMap(restrictedProducts) {
+        const map = {};
+        (restrictedProducts || []).forEach((lock) => {
+            map[Number(lock.product_id)] = {
+                name: lock.product_name || '',
+                expiresAtMs: Date.now() + Math.max(0, Number(lock.remaining_seconds || 0)) * 1000,
+            };
+        });
+        return map;
+    }
+
+    function isItemLocked(item, lockMap) {
+        const lock = lockMap[Number(item.id)];
+        return Boolean(lock && lock.expiresAtMs > Date.now());
+    }
+
+    function formatLockCountdown(ms) {
+        const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+        const h = Math.floor(totalSeconds / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = totalSeconds % 60;
+        return `${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+    }
+
+    function lockNoticeHtml(item, lockMap, removeAttr) {
+        const lock = lockMap[Number(item.id)];
+        return `
+            <div class="mq-order-lock-notice mt-2 px-3 py-2" data-order-lock-notice>
+                <p class="font-bold">${escapeHtml(ORDER_LOCK_MESSAGE)}</p>
+                <p class="mt-1 uppercase tracking-wider">
+                    Available again in <span class="font-bold" data-lock-countdown="${lock.expiresAtMs}">${formatLockCountdown(lock.expiresAtMs - Date.now())}</span>
+                </p>
+                <button type="button" ${removeAttr} class="mt-1 underline font-bold uppercase tracking-wider">Remove from bag</button>
+            </div>`;
+    }
+
+    /**
+     * Tick every countdown inside root; call onExpire once when any lock runs out. Returns a stop function.
+     */
+    function startLockCountdowns(root, onExpire) {
+        let expired = false;
+        const timer = setInterval(() => {
+            const els = root.querySelectorAll('[data-lock-countdown]');
+            if (!els.length) {
+                clearInterval(timer);
+                return;
+            }
+            els.forEach((el) => {
+                const remaining = Number(el.dataset.lockCountdown) - Date.now();
+                el.textContent = formatLockCountdown(remaining);
+                if (remaining <= 0 && !expired) {
+                    expired = true;
+                    clearInterval(timer);
+                    onExpire();
+                }
+            });
+        }, 1000);
+        return () => clearInterval(timer);
+    }
+
+    // Optional early warning on add-to-cart: the item is still added, but flagged.
+    function warnIfProductLocked(productId) {
+        fetchProductLocks([productId]).then((lockMap) => {
+            if (lockMap[Number(productId)]) {
+                showToast(ORDER_LOCK_MESSAGE, 'warning');
+            }
+        });
     }
 
     function updateCartBadges() {
@@ -628,7 +726,8 @@
         renderMiniCart();
     }
 
-    function showToast(message) {
+    function showToast(message, variant) {
+        const isWarning = variant === 'warning';
         const existing = document.getElementById('storefront-toast');
         if (existing) existing.remove();
 
@@ -637,16 +736,20 @@
         toast.className = 'fixed bottom-5 right-5 text-white px-6 py-4 z-50 flex items-center text-xs font-bold uppercase tracking-widest shadow-xl rounded-sm';
         toast.style.backgroundColor = '#0B0B0B';
         toast.style.borderLeft = '4px solid #ED1B24';
+        if (isWarning) toast.style.maxWidth = '420px';
+        const iconPath = isWarning
+            ? 'M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z'
+            : 'M5 13l4 4L19 7';
         toast.innerHTML =
-            '<svg class="w-5 h-5 mr-3" style="color:#ED1B24;" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
-            '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>' +
+            '<svg class="w-5 h-5 mr-3 shrink-0" style="color:#ED1B24;" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
+            `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${iconPath}"></path></svg>` +
             '<span></span>';
         toast.querySelector('span').textContent = message;
         document.body.appendChild(toast);
 
         setTimeout(() => {
             toast.remove();
-        }, 3000);
+        }, isWarning ? 6000 : 3000);
     }
 
     // ------------------------------------------
@@ -963,52 +1066,106 @@
                 { passive: false }
             );
 
-            // Mobile touch swipe step-by-step handler on Hero
-            let touchStartY = null;
-            heroSection.addEventListener(
+            // Mobile / touch: each swipe shows the next (or previous) image while the image stage is on screen.
+            // After the last image, the next swipe scrolls the page normally; scrolling back up steps back.
+            const heroStage = document.getElementById('mv-hero-stage') || heroSection;
+            const SWIPE_STEP_PX = 30;
+            let heroGesture = null;
+
+            const canStepHero = (direction) => (direction > 0 ? currentIndex < totalSlides - 1 : currentIndex > 0);
+
+            const isHeroStageOnScreen = () => {
+                const rect = heroStage.getBoundingClientRect();
+                const tolerance = rect.height * 0.2;
+                return rect.top >= -tolerance && rect.bottom <= window.innerHeight + tolerance;
+            };
+
+            window.addEventListener(
                 'touchstart',
                 (e) => {
-                    if (e.touches && e.touches.length === 1) {
-                        touchStartY = e.touches[0].clientY;
-                    }
+                    heroGesture = e.touches && e.touches.length === 1
+                        ? { startX: e.touches[0].clientX, startY: e.touches[0].clientY, decided: false, isHero: false, direction: 0, stepped: false }
+                        : null;
                 },
                 { passive: true }
             );
 
-            heroSection.addEventListener(
+            window.addEventListener(
                 'touchmove',
                 (e) => {
-                    if (touchStartY === null || !isHeroPinnedAtTop()) return;
-                    const dy = touchStartY - e.touches[0].clientY;
-                    if (Math.abs(dy) < 28) return;
+                    if (!heroGesture || !e.touches || e.touches.length !== 1) return;
+                    const dy = heroGesture.startY - e.touches[0].clientY;
+                    const dx = heroGesture.startX - e.touches[0].clientX;
+
+                    // Decide on the first clear movement, before the browser starts native scrolling.
+                    if (!heroGesture.decided) {
+                        if (Math.max(Math.abs(dx), Math.abs(dy)) < 3) return;
+                        heroGesture.decided = true;
+                        heroGesture.direction = dy > 0 ? 1 : -1;
+                        heroGesture.isHero = Math.abs(dy) > Math.abs(dx) && isHeroStageOnScreen() && canStepHero(heroGesture.direction);
+                    }
+                    if (!heroGesture.isHero) return;
+
+                    if (e.cancelable) e.preventDefault();
 
                     const now = Date.now();
-                    if (dy > 0 && currentIndex < totalSlides - 1) {
-                        e.preventDefault();
-                        if (now >= cooldownUntil) {
-                            updateHeroSlides(currentIndex + 1);
-                            cooldownUntil = now + STEP_COOLDOWN_MS;
-                            touchStartY = e.touches[0].clientY;
-                        }
-                    } else if (dy < 0 && currentIndex > 0) {
-                        e.preventDefault();
-                        if (now >= cooldownUntil) {
-                            updateHeroSlides(currentIndex - 1);
-                            cooldownUntil = now + STEP_COOLDOWN_MS;
-                            touchStartY = e.touches[0].clientY;
-                        }
+                    if (!heroGesture.stepped && Math.abs(dy) >= SWIPE_STEP_PX && now >= cooldownUntil) {
+                        heroGesture.stepped = true;
+                        updateHeroSlides(currentIndex + heroGesture.direction);
+                        cooldownUntil = now + STEP_COOLDOWN_MS;
                     }
                 },
                 { passive: false }
             );
 
-            heroSection.addEventListener(
-                'touchend',
-                () => {
-                    touchStartY = null;
-                },
-                { passive: true }
-            );
+            const endHeroGesture = () => {
+                heroGesture = null;
+            };
+            window.addEventListener('touchend', endHeroGesture, { passive: true });
+            window.addEventListener('touchcancel', endHeroGesture, { passive: true });
+
+            // A fast fling should not fly past the images: when the stage centre crosses the screen centre
+            // and there are still images to show in that direction, hold the page with the stage centred.
+            const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+            if (isTouchDevice) {
+                let lastScrollY = window.scrollY;
+                let snapTargetY = null;
+                let snapReleaseTimer = null;
+
+                window.addEventListener(
+                    'scroll',
+                    () => {
+                        const y = window.scrollY;
+
+                        if (snapTargetY !== null) {
+                            if (Math.abs(y - snapTargetY) > 1) {
+                                window.scrollTo(0, snapTargetY);
+                            }
+                            return;
+                        }
+
+                        const direction = y > lastScrollY ? 1 : y < lastScrollY ? -1 : 0;
+                        lastScrollY = y;
+                        if (!direction || (heroGesture && heroGesture.isHero) || !canStepHero(direction)) return;
+
+                        const rect = heroStage.getBoundingClientRect();
+                        const centreOffset = rect.top + rect.height / 2 - window.innerHeight / 2;
+                        const crossedGoingDown = direction > 0 && centreOffset <= 0 && centreOffset > -rect.height / 2;
+                        const crossedGoingUp = direction < 0 && centreOffset >= 0 && centreOffset < rect.height / 2;
+
+                        if (crossedGoingDown || crossedGoingUp) {
+                            snapTargetY = Math.max(0, Math.round(y + centreOffset));
+                            window.scrollTo(0, snapTargetY);
+                            clearTimeout(snapReleaseTimer);
+                            snapReleaseTimer = setTimeout(() => {
+                                snapTargetY = null;
+                                lastScrollY = window.scrollY;
+                            }, 450);
+                        }
+                    },
+                    { passive: true }
+                );
+            }
 
             // Clicking peeking slide or look switcher dot
             heroSlides.forEach((slideEl, idx) => {
@@ -1729,8 +1886,19 @@
         const itemsList = document.getElementById('cart-items-list');
         const subtotalEl = document.getElementById('cart-subtotal');
         const totalEl = document.getElementById('cart-total');
+        const restrictedNoteEl = document.getElementById('cart-restricted-note');
+        let lockMap = {};
+        let stopCountdowns = () => {};
+
+        function refreshLocks() {
+            return fetchProductLocks(getCart().map((item) => item.id)).then((map) => {
+                lockMap = map;
+                renderCart();
+            });
+        }
 
         function renderCart() {
+            stopCountdowns();
             const cart = getCart();
             if (!cart.length) {
                 filledView.classList.add('hidden');
@@ -1741,10 +1909,16 @@
             emptyView.classList.add('hidden');
 
             let subtotal = 0;
+            let restrictedCount = 0;
             itemsList.innerHTML = cart
                 .map((item, idx) => {
                     const lineTotal = Number(item.price) * Number(item.quantity);
-                    subtotal += lineTotal;
+                    const locked = isItemLocked(item, lockMap);
+                    if (locked) {
+                        restrictedCount += 1;
+                    } else {
+                        subtotal += lineTotal;
+                    }
 
                     const attrsHtml =
                         item.attributes && Object.keys(item.attributes).length
@@ -1759,15 +1933,16 @@
                             : '';
 
                     return `
-                    <div class="p-4 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="p-4 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4${locked ? ' mq-order-lock-row' : ''}">
                         <div class="flex items-center space-x-4">
-                            <div class="w-20 h-24 bg-stone-50 shrink-0 overflow-hidden border border-stone-100">
+                            <div class="w-20 h-24 bg-stone-50 shrink-0 overflow-hidden border border-stone-100${locked ? ' mq-order-lock-img' : ''}">
                                 <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover mix-blend-multiply">
                             </div>
                             <div>
                                 <h3 class="text-xs md:text-sm font-medium text-stone-900 tracking-wide uppercase">${escapeHtml(item.name)}</h3>
                                 ${attrsHtml}
                                 <p class="text-xs font-bold text-stone-900 mt-2">${formatBdt(item.price)}</p>
+                                ${locked ? lockNoticeHtml(item, lockMap, `data-cart-remove="${idx}"`) : ''}
                             </div>
                         </div>
                         <div class="flex items-center justify-between w-full sm:w-auto sm:space-x-8 pt-4 sm:pt-0 border-t sm:border-t-0 border-stone-100">
@@ -1790,6 +1965,15 @@
 
             if (subtotalEl) subtotalEl.textContent = formatBdt(subtotal);
             if (totalEl) totalEl.textContent = formatBdt(subtotal);
+            if (restrictedNoteEl) {
+                restrictedNoteEl.textContent = restrictedCount
+                    ? `${restrictedCount} temporarily restricted item${restrictedCount > 1 ? 's are' : ' is'} excluded from your total.`
+                    : '';
+                restrictedNoteEl.classList.toggle('hidden', !restrictedCount);
+            }
+            if (restrictedCount) {
+                stopCountdowns = startLockCountdowns(itemsList, refreshLocks);
+            }
 
             itemsList.querySelectorAll('[data-cart-dec]').forEach((b) => {
                 b.addEventListener('click', () => {
@@ -1848,7 +2032,8 @@
         }
 
         renderCart();
-        window.addEventListener('marvique:cart-updated', renderCart);
+        refreshLocks();
+        window.addEventListener('marvique:cart-updated', refreshLocks);
     }
 
     // ------------------------------------------
@@ -1875,51 +2060,143 @@
         const couponLabel = document.getElementById('checkout-coupon-label');
         const discountEl = document.getElementById('checkout-discount');
 
-        const cart = getCart();
+        const restrictedNotice = document.getElementById('checkout-restricted-notice');
+
+        let cart = getCart();
         if (!cart.length) {
             form.classList.add('hidden');
             if (emptyBox) emptyBox.classList.remove('hidden');
             return;
         }
 
-        const hasFreeShipping = cart.some((item) => item.freeShipping);
-        const subtotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
         let appliedCoupon = null;
         let discountAmount = 0;
+        let lockMap = {};
+        let locksLoaded = false;
+        let isPlacingOrder = false;
+        let stopCountdowns = () => {};
 
-        if (freeBanner) {
-            freeBanner.classList.toggle('hidden', !hasFreeShipping);
+        // Restricted (recently ordered) products stay visible but are excluded from totals and the order payload.
+        function eligibleItems() {
+            return cart.filter((item) => !isItemLocked(item, lockMap));
         }
 
-        if (itemsBox) {
-            itemsBox.innerHTML = cart
-                .map((item) => {
-                    const attrsText =
-                        item.attributes && Object.keys(item.attributes).length
-                            ? ' (' +
-                              Object.entries(item.attributes)
-                                  .map(([k, v]) => `${k}: ${v}`)
-                                  .join(', ') +
-                              ')'
-                            : '';
-                    return `
+        function currentSubtotal() {
+            return eligibleItems().reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+        }
+
+        function hasFreeShipping() {
+            return eligibleItems().some((item) => item.freeShipping);
+        }
+
+        function renderCheckoutItems() {
+            stopCountdowns();
+            if (freeBanner) {
+                freeBanner.classList.toggle('hidden', !hasFreeShipping());
+            }
+
+            if (itemsBox) {
+                itemsBox.innerHTML = cart
+                    .map((item, idx) => {
+                        const locked = isItemLocked(item, lockMap);
+                        const attrsText =
+                            item.attributes && Object.keys(item.attributes).length
+                                ? ' (' +
+                                  Object.entries(item.attributes)
+                                      .map(([k, v]) => `${k}: ${v}`)
+                                      .join(', ') +
+                                  ')'
+                                : '';
+                        return `
                     <div class="flex justify-between items-start text-xs pt-3">
                         <div class="flex-1 pr-4">
                             <p class="font-bold text-stone-900 uppercase tracking-wider line-clamp-1">${escapeHtml(item.name)}${escapeHtml(attrsText)}</p>
                             <p class="text-[10px] text-stone-500 mt-0.5">Qty: ${item.quantity} × ${formatBdt(item.price)}</p>
+                            ${locked ? lockNoticeHtml(item, lockMap, `data-checkout-remove="${idx}"`) : ''}
                         </div>
-                        <div class="font-bold text-stone-900">
+                        <div class="font-bold ${locked ? 'text-stone-400 line-through' : 'text-stone-900'}">
                             ${formatBdt(Number(item.price) * Number(item.quantity))}
                         </div>
                     </div>
                 `;
-                })
-                .join('');
+                    })
+                    .join('');
+
+                if (cart.length !== eligibleItems().length) {
+                    stopCountdowns = startLockCountdowns(itemsBox, refreshLocks);
+                }
+            }
+
+            updateRestrictionState();
+        }
+
+        function updateRestrictionState() {
+            const restrictedCount = cart.length - eligibleItems().length;
+            const noneEligible = eligibleItems().length === 0;
+
+            if (restrictedNotice) {
+                restrictedNotice.textContent = noneEligible
+                    ? 'All items in your bag were ordered by you within the last 6 hours. You can order them again once the timer ends, or add other products.'
+                    : `${restrictedCount} item${restrictedCount > 1 ? 's were' : ' was'} already ordered by you and ${restrictedCount > 1 ? 'have' : 'has'} been excluded from this order. You can still check out the remaining items.`;
+                restrictedNotice.classList.toggle('hidden', restrictedCount === 0);
+            }
+
+            if (submitBtn && !isPlacingOrder) {
+                submitBtn.disabled = !locksLoaded || noneEligible;
+                submitBtn.classList.toggle('opacity-50', submitBtn.disabled);
+                submitBtn.classList.toggle('cursor-not-allowed', submitBtn.disabled);
+            }
+        }
+
+        function resetCouponIfSubtotalChanged(previousSubtotal) {
+            if (appliedCoupon && previousSubtotal !== currentSubtotal()) {
+                appliedCoupon = null;
+                discountAmount = 0;
+                if (couponMsg) {
+                    couponMsg.className = 'text-[10px] font-bold mt-1.5 text-rose-600';
+                    couponMsg.textContent = 'Your order items changed. Please apply your coupon again.';
+                }
+            }
+        }
+
+        function applyLockMap(newLockMap) {
+            const previousSubtotal = currentSubtotal();
+            lockMap = newLockMap;
+            locksLoaded = true;
+            renderCheckoutItems();
+            resetCouponIfSubtotalChanged(previousSubtotal);
+            updateTotals();
+        }
+
+        function refreshLocks() {
+            return fetchProductLocks(cart.map((item) => item.id)).then(applyLockMap);
+        }
+
+        if (itemsBox) {
+            itemsBox.addEventListener('click', (e) => {
+                const removeBtn = e.target.closest('[data-checkout-remove]');
+                if (!removeBtn) return;
+                const idx = Number(removeBtn.dataset.checkoutRemove);
+                if (Number.isNaN(idx) || !cart[idx]) return;
+
+                cart.splice(idx, 1);
+                saveCart(cart);
+                cart = getCart();
+                if (!cart.length) {
+                    stopCountdowns();
+                    form.classList.add('hidden');
+                    if (emptyBox) emptyBox.classList.remove('hidden');
+                    return;
+                }
+                renderCheckoutItems();
+                updateTotals();
+            });
         }
 
         function updateTotals() {
             const city = citySelect ? citySelect.value : 'Dhaka';
-            const shipping = hasFreeShipping ? 0 : city === 'Dhaka' ? 60 : 120;
+            const subtotal = currentSubtotal();
+            const shipping = hasFreeShipping() ? 0 : city === 'Dhaka' ? 60 : 120;
             const total = Math.max(0, subtotal - discountAmount + shipping);
 
             if (subtotalEl) subtotalEl.textContent = formatBdt(subtotal);
@@ -1954,7 +2231,9 @@
                 syncCheckoutGuestAndBizmation();
             });
         }
+        renderCheckoutItems();
         updateTotals();
+        refreshLocks();
 
         // Real-Time Guest Phone -> Meta AddPaymentInfo + BizMation Failed/Incomplete Order Sync
         let submittingFinalOrder = false;
@@ -1982,7 +2261,7 @@
 
             if (!guestPhoneTracked) {
                 guestPhoneTracked = true;
-                const summary = buildCartTrackingPayload(cart);
+                const summary = buildCartTrackingPayload(eligibleItems());
                 const apiEventId = 'api_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
                 trackEvent(
                     'AddPaymentInfo',
@@ -2029,7 +2308,7 @@
                         city: guest.city,
                         address: guest.address,
                         shipping_charge: shipping,
-                        items: cart.map((item) => ({
+                        items: eligibleItems().map((item) => ({
                             name: item.name,
                             price: Number(item.price),
                             quantity: Number(item.quantity),
@@ -2064,7 +2343,7 @@
                         Accept: 'application/json',
                         'X-CSRF-TOKEN': CFG.csrfToken,
                     },
-                    body: JSON.stringify({ code: code, subtotal: subtotal }),
+                    body: JSON.stringify({ code: code, subtotal: currentSubtotal() }),
                 })
                     .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
                     .then(({ ok, data }) => {
@@ -2140,7 +2419,14 @@
                 return;
             }
 
+            const itemsToOrder = eligibleItems();
+            if (!itemsToOrder.length) {
+                updateRestrictionState();
+                return;
+            }
+
             submittingFinalOrder = true;
+            isPlacingOrder = true;
             const { shipping, total } = updateTotals();
             const cityVal = citySelect ? citySelect.value : 'Dhaka';
             const shippingMethod = cityVal === 'Dhaka' ? 'inside_dhaka' : 'outside_dhaka';
@@ -2154,7 +2440,7 @@
                 shipping_method: shippingMethod,
                 shipping_cost: shipping,
                 payment_method: paymentInput ? paymentInput.value : 'cod',
-                subtotal: subtotal,
+                subtotal: currentSubtotal(),
                 tax: 0,
                 total: total,
                 coupon_code: appliedCoupon,
@@ -2162,7 +2448,7 @@
                 utm_medium: utm.utm_medium || null,
                 utm_campaign: utm.utm_campaign || null,
                 utm_content: utm.utm_content || null,
-                items: cart.map((item) => ({
+                items: itemsToOrder.map((item) => ({
                     product_id: Number(item.id) || null,
                     product_name: item.name,
                     product_image: item.image || null,
@@ -2191,24 +2477,33 @@
                 .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
                 .then(({ ok, data }) => {
                     if (ok && data.success) {
-                        saveCart([]);
+                        // Keep only restricted items in the bag so they can be ordered once their lock expires.
+                        saveCart(getCart().filter((item) => isItemLocked(item, lockMap)));
                         window.location.href = data.redirect;
                     } else {
-                        const errMsg =
+                        isPlacingOrder = false;
+                        let errMsg =
                             data.message ||
                             (data.errors ? Object.values(data.errors).flat()[0] : 'Failed to place order. Please check your details.');
+                        if (Array.isArray(data.restricted_products) && data.restricted_products.length) {
+                            applyLockMap(Object.assign({}, lockMap, buildLockMap(data.restricted_products)));
+                            if (eligibleItems().length) {
+                                errMsg += ' We have excluded it from this order. Please review your total and confirm again.';
+                            }
+                        }
                         if (globalError) {
                             globalError.textContent = errMsg;
                             globalError.classList.remove('hidden');
                             globalError.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         }
                         if (submitBtn) {
-                            submitBtn.disabled = false;
                             submitBtn.textContent = originalBtnText;
                         }
+                        updateRestrictionState();
                     }
                 })
                 .catch(() => {
+                    isPlacingOrder = false;
                     if (globalError) {
                         globalError.textContent = 'Network error while placing your order. Please try again.';
                         globalError.classList.remove('hidden');

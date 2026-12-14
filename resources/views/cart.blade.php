@@ -54,6 +54,7 @@
                             <span class="font-serif text-stone-900">Total</span>
                             <span id="cart-total" class="font-bold text-stone-900 text-lg">৳0</span>
                         </div>
+                        <p id="cart-restricted-note" class="hidden mt-3 text-xs font-bold text-rose-600"></p>
                     </div>
 
                     <a href="{{ route('checkout') }}" class="block w-full bg-stone-900 text-white text-center py-4 font-bold uppercase tracking-[0.2em] text-xs hover:bg-rose-900 transition shadow-sm">

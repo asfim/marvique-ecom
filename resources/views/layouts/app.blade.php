@@ -68,6 +68,7 @@
             shopUrl: @json(route('shop')),
             orderStoreUrl: @json(route('order.store')),
             couponApplyUrl: @json(route('coupon.apply')),
+            productLocksUrl: @json(route('cart.product-locks')),
             marketing: {
                 pixelId: @json($pixelId),
                 pixelEnabled: @json($pixelEnabled),

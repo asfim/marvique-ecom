@@ -116,6 +116,9 @@
                             🎉 You unlocked Free Delivery on this order!
                         </div>
 
+                        <!-- Restricted (recently ordered) items notice -->
+                        <div id="checkout-restricted-notice" class="hidden mq-order-lock-notice mb-4 px-3 py-2 font-bold" role="status" aria-live="polite"></div>
+
                         <!-- Cart Items -->
                         <div id="checkout-items-list" class="space-y-4 mb-6 max-h-60 overflow-y-auto pr-2 custom-scroll divide-y divide-stone-100"></div>
 
