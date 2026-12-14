@@ -189,12 +189,6 @@
                         </span>
                     @endif
 
-                    @if(!empty($product->short_description))
-                        <div class="rich-text-content text-stone-600 text-xs md:text-sm mb-6 leading-relaxed font-light mt-2">
-                            {!! $product->short_description !!}
-                        </div>
-                    @endif
-
                     @if($hasSizeChart)
                         <!-- Dynamic Size Chart Trigger Button -->
                         <div class="mb-4">
@@ -267,7 +261,7 @@
                             </button>
                         </div>
                     @else
-                        <div class="bg-stone-100 text-stone-600 text-xs font-bold uppercase tracking-widest py-4 text-center border border-stone-200">
+                        <div class="bg-stone-100 text-black text-xs font-bold uppercase tracking-widest py-4 text-center border border-stone-200" style="color: #000000;">
                             Currently Out of Stock
                         </div>
                     @endif
@@ -293,6 +287,11 @@
                 <div class="border-t border-stone-100 mt-5 pt-3 space-y-1 text-[10px] text-stone-400 uppercase tracking-widest">
                     <p><span class="font-bold text-stone-700">SKU:</span> <span id="pd-sku-display">{{ $product->sku ?: 'MRV-' . str_pad((string) $product->id, 3, '0', STR_PAD_LEFT) }}</span></p>
                     <p><span class="font-bold text-stone-700">Category:</span> {{ $categoryName }}</p>
+                    @if(!empty($product->short_description))
+                        <div class="pt-2 text-xs normal-case tracking-normal text-stone-300 leading-relaxed">
+                            {!! nl2br(e($product->short_description)) !!}
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -319,92 +318,6 @@
                 @endif
             </div>
         @endif
-
-        <!-- CUSTOMER REVIEWS SECTION -->
-        <div id="reviews" class="pd-card">
-            <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-stone-900 mb-6 border-b border-stone-100 pb-3">
-                Customer Reviews ({{ $product->reviews->count() }})
-            </h2>
-
-            @if(session('success'))
-                <div class="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold px-4 py-3">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if($errors->any())
-                <div class="mb-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-4 py-3">
-                    <ul class="list-disc pl-4 space-y-1">
-                        @foreach($errors->all() as $err)
-                            <li>{{ $err }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            @if($product->reviews->isNotEmpty())
-                @php $initialReviewLimit = 5; @endphp
-                <div id="pd-reviews-list" class="space-y-4 mb-6">
-                    @foreach($product->reviews as $revIndex => $review)
-                        <div data-review-item class="border-b border-stone-100 pb-4 {{ $revIndex >= $initialReviewLimit ? 'hidden' : '' }}">
-                            <div class="flex items-center justify-between mb-1">
-                                <div class="flex items-center gap-2">
-                                    <p class="text-xs font-bold uppercase tracking-wider text-stone-900">{{ $review->name ?? 'Verified Customer' }}</p>
-                                    @if($review->created_at)
-                                        <span class="text-[10px] text-stone-400">{{ $review->created_at->diffForHumans() }}</span>
-                                    @endif
-                                </div>
-                                <span class="text-[10px] text-amber-600 font-bold">{{ str_repeat('★', (int) $review->rating) }}</span>
-                            </div>
-                            <p class="text-xs text-stone-600 leading-relaxed">{{ $review->comment }}</p>
-                        </div>
-                    @endforeach
-                </div>
-
-                @if($product->reviews->count() > $initialReviewLimit)
-                    <div class="mb-8">
-                        <button
-                            type="button"
-                            id="pd-toggle-reviews-btn"
-                            data-initial-limit="{{ $initialReviewLimit }}"
-                            data-step="5"
-                            class="border border-stone-300 bg-white text-stone-800 px-5 py-2 text-[10px] font-bold uppercase tracking-[0.18em] hover:border-stone-900 hover:bg-stone-900 hover:text-white transition"
-                        >
-                            Show More Reviews ({{ $product->reviews->count() - $initialReviewLimit }} more)
-                        </button>
-                    </div>
-                @endif
-            @else
-                <p class="text-xs text-stone-500 mb-6">Be the first to share your review for this piece.</p>
-            @endif
-
-            <form action="{{ route('product.review.store', $product) }}" method="POST" class="space-y-4 max-w-xl">
-                @csrf
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-stone-600 mb-1.5">Your Name</label>
-                        <input type="text" name="name" value="{{ old('name', auth()->user()?->name) }}" required class="w-full bg-stone-50 border border-stone-200 px-3 py-2.5 text-xs text-stone-900 focus:border-stone-900 focus:ring-0">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-widest text-stone-600 mb-1.5">Rating</label>
-                        <select name="rating" required class="w-full bg-stone-50 border border-stone-200 px-3 py-2.5 text-xs text-stone-900 focus:border-stone-900 focus:ring-0">
-                            <option value="5">5 Stars — Excellent</option>
-                            <option value="4">4 Stars — Very Good</option>
-                            <option value="3">3 Stars — Good</option>
-                            <option value="2">2 Stars — Fair</option>
-                            <option value="1">1 Star — Poor</option>
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-stone-600 mb-1.5">Your Review</label>
-                    <textarea name="comment" rows="3" required placeholder="Share your experience with the fit, fabric, and quality..." class="w-full bg-stone-50 border border-stone-200 px-3 py-2.5 text-xs text-stone-900 focus:border-stone-900 focus:ring-0">{{ old('comment') }}</textarea>
-                </div>
-                <button type="submit" class="bg-stone-900 text-white px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-rose-900 transition">
-                    Submit Review
-                </button>
-            </form>
-        </div>
 
         <!-- RELATED PRODUCTS SECTION -->
         @if($relatedProducts->isNotEmpty())

@@ -70,6 +70,34 @@ class OrderController extends Controller
             'items.*.variants' => 'nullable|array',
         ]);
 
+        // Prevent duplicate active orders for the same product by the same customer phone
+        $productIds = collect($validated['items'])
+            ->pluck('product_id')
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($productIds->isNotEmpty()) {
+            $hasDuplicateOrder = Order::where('customer_phone', $validated['customer_phone'])
+                ->whereNotIn('status', ['cancelled', 'delivered', 'completed', 'returned'])
+                ->whereHas('items', function ($query) use ($productIds) {
+                    $query->whereIn('product_id', $productIds);
+                })
+                ->exists();
+
+            if ($hasDuplicateOrder) {
+                $message = 'You already have an active order for this product. Duplicate orders for the same product are not allowed.';
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message,
+                    ], 422);
+                }
+
+                return back()->withInput()->with('error', $message);
+            }
+        }
+
         // Apply coupon if present
         $discountAmount = 0.00;
         $couponCode = null;

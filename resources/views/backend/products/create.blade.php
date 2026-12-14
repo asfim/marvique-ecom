@@ -81,7 +81,7 @@
       </div>
       <div class="col-md-4 mb-3">
         <label class="form-label">Brand</label>
-        <select name="brand_id" class="form-select" required>
+        <select name="brand_id" class="form-select">
           <option value="">Select Brand</option>
           @foreach($brands as $brand)
             <option value="{{ $brand->id }}" {{ old('brand_id') == $brand->id ? 'selected' : '' }}>{{ $brand->name }}</option>
@@ -191,6 +191,16 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <hr>
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h5 class="fw-bold mb-0"><i class="bi bi-text-paragraph me-2 text-primary"></i>Short Description</h5>
+    </div>
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+      <div class="card-body p-4">
+        <textarea name="short_description" class="form-control rounded-3" rows="3" placeholder="Write a brief summary of the product...">{{ old('short_description') }}</textarea>
       </div>
     </div>
 

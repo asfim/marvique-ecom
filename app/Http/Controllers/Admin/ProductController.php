@@ -96,7 +96,7 @@ class ProductController extends Controller implements HasMiddleware
             'slug' => 'required|string|max:255|unique:products',
             'category_id' => 'required|exists:categories,id',
             'sub_category_id' => 'nullable|exists:sub_categories,id',
-            'brand_id' => 'required|exists:brands,id',
+            'brand_id' => 'nullable|exists:brands,id',
             'buy_price' => 'nullable|numeric|min:0',
             'price' => 'required|numeric|min:0',
             'discount_type' => 'nullable|string|in:percent,fixed',
@@ -114,6 +114,7 @@ class ProductController extends Controller implements HasMiddleware
             'is_new_arrival' => 'boolean',
             'is_free_shipping' => 'boolean',
             'variants' => 'nullable|array',
+            'short_description' => 'nullable|string|max:1000',
             'description' => 'nullable|string',
             'specifications' => 'nullable|array',
             'specifications.*.label' => 'nullable|string|max:255',
@@ -166,6 +167,7 @@ class ProductController extends Controller implements HasMiddleware
         }
         unset($validated['video_file']);
         $validated['youtube_url'] = trim((string) $request->input('youtube_url', '')) ?: null;
+        $validated['short_description'] = $request->input('short_description');
         $validated['description'] = $request->input('description');
         $validated['specifications'] = $request->input('specifications') ? array_values(array_filter($request->input('specifications'), fn ($s) => ! empty($s['label']))) : null;
         $validated['size_chart'] = $this->sanitizeSizeChart($request->input('size_chart'));
@@ -206,7 +208,7 @@ class ProductController extends Controller implements HasMiddleware
             'slug' => 'required|string|max:255|unique:products,slug,'.$product->id,
             'category_id' => 'required|exists:categories,id',
             'sub_category_id' => 'nullable|exists:sub_categories,id',
-            'brand_id' => 'required|exists:brands,id',
+            'brand_id' => 'nullable|exists:brands,id',
             'buy_price' => 'nullable|numeric|min:0',
             'price' => 'required|numeric|min:0',
             'discount_type' => 'nullable|string|in:percent,fixed',
@@ -224,6 +226,7 @@ class ProductController extends Controller implements HasMiddleware
             'is_new_arrival' => 'boolean',
             'is_free_shipping' => 'boolean',
             'variants' => 'nullable|array',
+            'short_description' => 'nullable|string|max:1000',
             'description' => 'nullable|string',
             'specifications' => 'nullable|array',
             'specifications.*.label' => 'nullable|string|max:255',
@@ -330,6 +333,7 @@ class ProductController extends Controller implements HasMiddleware
         unset($validated['video_file']);
         $validated['youtube_url'] = trim((string) $request->input('youtube_url', '')) ?: null;
 
+        $validated['short_description'] = $request->input('short_description');
         $validated['description'] = $request->input('description');
         $validated['specifications'] = $request->input('specifications') ? array_values(array_filter($request->input('specifications'), fn ($s) => ! empty($s['label']))) : null;
         $validated['size_chart'] = $this->sanitizeSizeChart($request->input('size_chart'));
