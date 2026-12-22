@@ -993,8 +993,6 @@
         if (heroSection && heroSlides.length > 1) {
             const totalSlides = heroSlides.length;
             let currentIndex = 0;
-            let cooldownUntil = 0;
-            const STEP_COOLDOWN_MS = 620;
 
             const updateHeroSlides = (targetIdx) => {
                 currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIdx));
@@ -1023,62 +1021,79 @@
                 }
             };
 
-            const isHeroPinnedAtTop = () => {
-                const rect = heroSection.getBoundingClientRect();
-                return window.scrollY <= 24 && rect.top >= -30 && rect.bottom > 220;
+            // One scroll gesture (mouse notch, touchpad swipe or finger swipe) = one image while the image
+            // stage is on screen. After the last image the next gesture scrolls the page; scrolling back up
+            // steps back through the images. The page position is never changed programmatically.
+            const heroStage = document.getElementById('mv-hero-stage') || heroSection;
+            const WHEEL_STEP_PX = 40;
+            const WHEEL_GESTURE_IDLE_MS = 160;
+            const WHEEL_MIN_GESTURE_PX = 8;
+            const SWIPE_STEP_PX = 30;
+
+            const canStepHero = (direction) => (direction > 0 ? currentIndex < totalSlides - 1 : currentIndex > 0);
+
+            // At least 60% of the image stage is visible.
+            const isHeroStageEngageable = () => {
+                const rect = heroStage.getBoundingClientRect();
+                const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+                return rect.height > 0 && visible / rect.height >= 0.6;
             };
 
-            // Mouse wheel / trackpad step-by-step scroll handler
+            const stepHero = (direction) => {
+                updateHeroSlides(currentIndex + direction);
+            };
+
+            // Mouse wheel / touchpad: accumulate small deltas, step once per gesture, absorb momentum.
+            let wheelAccum = 0;
+            let wheelGestureLocked = false;
+            let wheelIdleTimer = null;
+
+            const normalizeWheelDelta = (e) => {
+                if (e.deltaMode === 1) return e.deltaY * 16;
+                if (e.deltaMode === 2) return e.deltaY * window.innerHeight;
+                return e.deltaY;
+            };
+
             window.addEventListener(
                 'wheel',
                 (e) => {
-                    if (!isHeroPinnedAtTop()) return;
-                    if (Math.abs(e.deltaY) < 6) return;
+                    const delta = normalizeWheelDelta(e);
+                    if (!delta || e.ctrlKey) return;
+                    const direction = delta > 0 ? 1 : -1;
 
-                    const now = Date.now();
-                    const goingDown = e.deltaY > 0;
-                    const goingUp = e.deltaY < 0;
+                    // While a gesture that already changed an image is still running, swallow it entirely.
+                    if (!wheelGestureLocked && !(isHeroStageEngageable() && canStepHero(direction))) {
+                        wheelAccum = 0;
+                        return;
+                    }
 
-                    if (goingDown) {
-                        if (now < cooldownUntil) {
-                            // Absorb trackpad inertia right after stepping a slide so it never skips ahead
-                            e.preventDefault();
-                            return;
+                    e.preventDefault();
+                    clearTimeout(wheelIdleTimer);
+                    wheelIdleTimer = setTimeout(() => {
+                        // A soft gesture that ended below the threshold still counts as one scroll.
+                        if (!wheelGestureLocked && Math.abs(wheelAccum) >= WHEEL_MIN_GESTURE_PX && canStepHero(Math.sign(wheelAccum))) {
+                            stepHero(Math.sign(wheelAccum));
                         }
-                        if (currentIndex < totalSlides - 1) {
-                            e.preventDefault();
-                            updateHeroSlides(currentIndex + 1);
-                            cooldownUntil = now + STEP_COOLDOWN_MS;
-                        }
-                        // When already on the last slide and cooldown passed: allow normal downward page scroll!
-                    } else if (goingUp) {
-                        if (now < cooldownUntil) {
-                            e.preventDefault();
-                            return;
-                        }
-                        if (currentIndex > 0) {
-                            e.preventDefault();
-                            updateHeroSlides(currentIndex - 1);
-                            cooldownUntil = now + STEP_COOLDOWN_MS;
-                        }
+                        wheelGestureLocked = false;
+                        wheelAccum = 0;
+                    }, WHEEL_GESTURE_IDLE_MS);
+
+                    if (wheelGestureLocked) return;
+
+                    if (Math.sign(wheelAccum) !== direction) wheelAccum = 0;
+                    wheelAccum += delta;
+
+                    if (Math.abs(wheelAccum) >= WHEEL_STEP_PX) {
+                        stepHero(direction);
+                        wheelGestureLocked = true;
+                        wheelAccum = 0;
                     }
                 },
                 { passive: false }
             );
 
-            // Mobile / touch: each swipe shows the next (or previous) image while the image stage is on screen.
-            // After the last image, the next swipe scrolls the page normally; scrolling back up steps back.
-            const heroStage = document.getElementById('mv-hero-stage') || heroSection;
-            const SWIPE_STEP_PX = 30;
+            // Touch: decide on the first clear movement (before native scrolling starts), one image per swipe.
             let heroGesture = null;
-
-            const canStepHero = (direction) => (direction > 0 ? currentIndex < totalSlides - 1 : currentIndex > 0);
-
-            const isHeroStageOnScreen = () => {
-                const rect = heroStage.getBoundingClientRect();
-                const tolerance = rect.height * 0.2;
-                return rect.top >= -tolerance && rect.bottom <= window.innerHeight + tolerance;
-            };
 
             window.addEventListener(
                 'touchstart',
@@ -1097,22 +1112,19 @@
                     const dy = heroGesture.startY - e.touches[0].clientY;
                     const dx = heroGesture.startX - e.touches[0].clientX;
 
-                    // Decide on the first clear movement, before the browser starts native scrolling.
                     if (!heroGesture.decided) {
                         if (Math.max(Math.abs(dx), Math.abs(dy)) < 3) return;
                         heroGesture.decided = true;
                         heroGesture.direction = dy > 0 ? 1 : -1;
-                        heroGesture.isHero = Math.abs(dy) > Math.abs(dx) && isHeroStageOnScreen() && canStepHero(heroGesture.direction);
+                        heroGesture.isHero = Math.abs(dy) > Math.abs(dx) && isHeroStageEngageable() && canStepHero(heroGesture.direction);
                     }
                     if (!heroGesture.isHero) return;
 
                     if (e.cancelable) e.preventDefault();
 
-                    const now = Date.now();
-                    if (!heroGesture.stepped && Math.abs(dy) >= SWIPE_STEP_PX && now >= cooldownUntil) {
+                    if (!heroGesture.stepped && Math.abs(dy) >= SWIPE_STEP_PX) {
                         heroGesture.stepped = true;
-                        updateHeroSlides(currentIndex + heroGesture.direction);
-                        cooldownUntil = now + STEP_COOLDOWN_MS;
+                        stepHero(heroGesture.direction);
                     }
                 },
                 { passive: false }
@@ -1123,49 +1135,6 @@
             };
             window.addEventListener('touchend', endHeroGesture, { passive: true });
             window.addEventListener('touchcancel', endHeroGesture, { passive: true });
-
-            // A fast fling should not fly past the images: when the stage centre crosses the screen centre
-            // and there are still images to show in that direction, hold the page with the stage centred.
-            const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-            if (isTouchDevice) {
-                let lastScrollY = window.scrollY;
-                let snapTargetY = null;
-                let snapReleaseTimer = null;
-
-                window.addEventListener(
-                    'scroll',
-                    () => {
-                        const y = window.scrollY;
-
-                        if (snapTargetY !== null) {
-                            if (Math.abs(y - snapTargetY) > 1) {
-                                window.scrollTo(0, snapTargetY);
-                            }
-                            return;
-                        }
-
-                        const direction = y > lastScrollY ? 1 : y < lastScrollY ? -1 : 0;
-                        lastScrollY = y;
-                        if (!direction || (heroGesture && heroGesture.isHero) || !canStepHero(direction)) return;
-
-                        const rect = heroStage.getBoundingClientRect();
-                        const centreOffset = rect.top + rect.height / 2 - window.innerHeight / 2;
-                        const crossedGoingDown = direction > 0 && centreOffset <= 0 && centreOffset > -rect.height / 2;
-                        const crossedGoingUp = direction < 0 && centreOffset >= 0 && centreOffset < rect.height / 2;
-
-                        if (crossedGoingDown || crossedGoingUp) {
-                            snapTargetY = Math.max(0, Math.round(y + centreOffset));
-                            window.scrollTo(0, snapTargetY);
-                            clearTimeout(snapReleaseTimer);
-                            snapReleaseTimer = setTimeout(() => {
-                                snapTargetY = null;
-                                lastScrollY = window.scrollY;
-                            }, 450);
-                        }
-                    },
-                    { passive: true }
-                );
-            }
 
             // Clicking peeking slide or look switcher dot
             heroSlides.forEach((slideEl, idx) => {
