@@ -11,8 +11,8 @@
     $galleryUrls = $product->gallery_image_urls;
     $attrGroups = $product->attribute_groups;
     $hasSizeAttr = array_key_exists('Size', $attrGroups);
-    $sizeChartRows = \App\Http\Controllers\Admin\SizeChartController::resolveForProduct($product, $hasSizeAttr);
-    $hasSizeChart = count($sizeChartRows) > 0;
+    $sizeChart = \App\Services\SizeChartService::resolveForProduct($product, $hasSizeAttr);
+    $hasSizeChart = $sizeChart !== null;
     $categoryName = $product->category?->name ?? 'Collection';
     $hasVideo = $product->has_video;
     $productVideoUrl = $product->video_url;
@@ -378,25 +378,27 @@
                                 <thead>
                                     <tr class="bg-stone-900 text-white uppercase tracking-wider text-[10px]">
                                         <th class="py-3 px-3 border-b border-stone-800">Size</th>
-                                        <th class="py-3 px-3 border-b border-stone-800">Chest<br><span class="font-normal text-stone-300">(Inches)</span></th>
-                                        <th class="py-3 px-3 border-b border-stone-800">Length<br><span class="font-normal text-stone-300">(Inches)</span></th>
+                                        @foreach($sizeChart['columns'] as $scColumn)
+                                            <th class="py-3 px-3 border-b border-stone-800">{{ $scColumn['label'] }}@if($scColumn['unit'] !== '')<br><span class="font-normal text-stone-300">({{ $scColumn['unit'] }})</span>@endif</th>
+                                        @endforeach
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-stone-200">
-                                    @foreach($sizeChartRows as $rowIdx => $scRow)
+                                    @foreach($sizeChart['rows'] as $rowIdx => $scRow)
                                         <tr data-hoodie-size="{{ $scRow['size'] }}" class="cursor-pointer transition {{ $rowIdx === 0 ? 'bg-rose-50 text-rose-900 font-bold' : 'bg-white text-stone-800 hover:bg-stone-100' }}">
                                             <td class="py-3 px-3 font-bold">{{ $scRow['size'] }}</td>
-                                            <td class="py-3 px-3">{{ $scRow['chest'] ?? '—' }}</td>
-                                            <td class="py-3 px-3">{{ $scRow['length'] ?? '—' }}</td>
+                                            @foreach($scRow['values'] as $scValue)
+                                                <td class="py-3 px-3 whitespace-nowrap">{{ $scValue !== '' ? $scValue : '—' }}</td>
+                                            @endforeach
                                         </tr>
                                     @endforeach
                                 </tbody>
                             </table>
                         </div>
 
-                        <p class="text-[11px] text-stone-500 text-center mt-4">
-                            All measurements are in inches. Measurements may vary by &plusmn;0.5&quot;.
-                        </p>
+                        @if($sizeChart['note'] !== '')
+                            <p class="text-[11px] text-stone-500 text-center mt-4">{{ $sizeChart['note'] }}</p>
+                        @endif
                     </div>
                 </div>
 

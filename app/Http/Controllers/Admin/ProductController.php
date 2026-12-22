@@ -9,12 +9,14 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\SubCategory;
+use App\Services\SizeChartService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller implements HasMiddleware
 {
@@ -70,7 +72,9 @@ class ProductController extends Controller implements HasMiddleware
         $brands = Brand::all();
         $attributes = Attribute::with('values')->get();
 
-        return view('backend.products.create', compact('categories', 'subCategories', 'brands', 'attributes'));
+        $sizeChartOptions = SizeChartService::selectableCharts($categories);
+
+        return view('backend.products.create', compact('categories', 'subCategories', 'brands', 'attributes', 'sizeChartOptions'));
     }
 
     public function store(Request $request)
@@ -120,6 +124,7 @@ class ProductController extends Controller implements HasMiddleware
             'specifications.*.label' => 'nullable|string|max:255',
             'specifications.*.value' => 'nullable|string|max:500',
             'size_chart' => 'nullable|array',
+            'size_chart_source' => ['nullable', 'string', Rule::in(SizeChartService::validSources(Category::all()))],
             'size_chart.*.size' => 'nullable|string|max:50',
             'size_chart.*.chest' => 'nullable|string|max:50',
             'size_chart.*.length' => 'nullable|string|max:50',
@@ -170,7 +175,10 @@ class ProductController extends Controller implements HasMiddleware
         $validated['short_description'] = $request->input('short_description');
         $validated['description'] = $request->input('description');
         $validated['specifications'] = $request->input('specifications') ? array_values(array_filter($request->input('specifications'), fn ($s) => ! empty($s['label']))) : null;
-        $validated['size_chart'] = $this->sanitizeSizeChart($request->input('size_chart'));
+        [$validated['size_chart'], $validated['size_chart_source']] = $this->resolveSizeChartSelection(
+            $request->input('size_chart'),
+            $validated['size_chart_source'] ?? null,
+        );
 
         Product::create($validated);
 
@@ -193,7 +201,9 @@ class ProductController extends Controller implements HasMiddleware
         $brands = Brand::all();
         $attributes = Attribute::with('values')->get();
 
-        return view('backend.products.edit', compact('product', 'categories', 'subCategories', 'brands', 'attributes'));
+        $sizeChartOptions = SizeChartService::selectableCharts($categories);
+
+        return view('backend.products.edit', compact('product', 'categories', 'subCategories', 'brands', 'attributes', 'sizeChartOptions'));
     }
 
     public function update(Request $request, Product $product)
@@ -232,6 +242,7 @@ class ProductController extends Controller implements HasMiddleware
             'specifications.*.label' => 'nullable|string|max:255',
             'specifications.*.value' => 'nullable|string|max:500',
             'size_chart' => 'nullable|array',
+            'size_chart_source' => ['nullable', 'string', Rule::in(SizeChartService::validSources(Category::all()))],
             'size_chart.*.size' => 'nullable|string|max:50',
             'size_chart.*.chest' => 'nullable|string|max:50',
             'size_chart.*.length' => 'nullable|string|max:50',
@@ -336,7 +347,10 @@ class ProductController extends Controller implements HasMiddleware
         $validated['short_description'] = $request->input('short_description');
         $validated['description'] = $request->input('description');
         $validated['specifications'] = $request->input('specifications') ? array_values(array_filter($request->input('specifications'), fn ($s) => ! empty($s['label']))) : null;
-        $validated['size_chart'] = $this->sanitizeSizeChart($request->input('size_chart'));
+        [$validated['size_chart'], $validated['size_chart_source']] = $this->resolveSizeChartSelection(
+            $request->input('size_chart'),
+            $validated['size_chart_source'] ?? null,
+        );
 
         $product->update($validated);
 
@@ -401,6 +415,25 @@ class ProductController extends Controller implements HasMiddleware
             'is_new_arrival' => $product->is_new_arrival,
             'message' => $product->is_new_arrival ? 'Product marked as new arrival.' : 'Product removed from new arrivals.',
         ]);
+    }
+
+    /**
+     * Decide what to store for the product's size chart. Only a "custom" selection keeps the product's own rows;
+     * "auto" is stored as null. Requests without a selection keep the old behaviour (own rows if given, else auto).
+     *
+     * @param  array<int, array<string, mixed>>|null  $rows
+     * @return array{0: list<array{size: string, chest: string, length: string}>|null, 1: string|null}
+     */
+    private function resolveSizeChartSelection(?array $rows, ?string $source): array
+    {
+        $customRows = $this->sanitizeSizeChart($rows);
+        $source ??= $customRows !== null ? SizeChartService::SOURCE_CUSTOM : SizeChartService::SOURCE_AUTO;
+
+        if ($source === SizeChartService::SOURCE_CUSTOM) {
+            return $customRows !== null ? [$customRows, SizeChartService::SOURCE_CUSTOM] : [null, null];
+        }
+
+        return [null, $source === SizeChartService::SOURCE_AUTO ? null : $source];
     }
 
     /**

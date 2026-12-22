@@ -238,7 +238,7 @@
     <hr>
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
       <h5 class="fw-bold mb-0"><i class="bi bi-rulers me-2 text-primary"></i>Size Chart <small class="text-muted fw-normal">(Optional)</small></h5>
-      <div class="d-flex gap-2">
+      <div class="d-flex gap-2" id="sizeChartCustomTools">
         <button type="button" class="btn btn-sm btn-outline-secondary rounded-3" id="loadStandardSizeChart">
           <i class="bi bi-magic me-1"></i> Load Standard (M–XXL)
         </button>
@@ -247,7 +247,8 @@
         </button>
       </div>
     </div>
-    <div class="card border-0 shadow-sm rounded-4 mb-3">
+    @include('backend.products.partials.size-chart-source', ['selectedSizeChartSource' => old('size_chart_source', 'auto')])
+    <div class="card border-0 shadow-sm rounded-4 mb-3" id="sizeChartCustomCard">
       <div class="card-body p-3">
         <div class="table-responsive">
           <table class="table table-bordered align-middle mb-0 sc-product-table">

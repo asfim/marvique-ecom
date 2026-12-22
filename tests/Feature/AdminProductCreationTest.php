@@ -176,10 +176,17 @@ test('admin can manage category size chart from Size Charts menu and reflect on 
     $this->actingAs($this->admin, 'admin')
         ->post(route('admin.size-charts.update'), [
             'scope' => 'category_'.$this->category->id,
-            'rows' => [
-                ['size' => 'S', 'chest' => '38', 'length' => '25.5'],
-                ['size' => 'M', 'chest' => '40', 'length' => '26.5'],
-            ],
+            'chart' => json_encode([
+                'columns' => [
+                    ['label' => 'Chest', 'unit' => 'Inches'],
+                    ['label' => 'Length', 'unit' => 'Inches'],
+                ],
+                'rows' => [
+                    ['size' => 'S', 'values' => ['38', '25.5']],
+                    ['size' => 'M', 'values' => ['40', '26.5']],
+                ],
+                'note' => '',
+            ]),
         ])
         ->assertRedirect(route('admin.size-charts.index', ['scope' => 'category_'.$this->category->id]))
         ->assertSessionHas('success');

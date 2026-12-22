@@ -14,7 +14,7 @@ class Product extends Model
         'discount_type', 'discount_value', 'discount_start_date', 'discount_expiry_date',
         'stock', 'sales_count', 'slug', 'sku', 'variants', 'image', 'images', 'video_path', 'youtube_url',
         'is_active', 'is_featured', 'is_new_arrival', 'is_free_shipping',
-        'short_description', 'description', 'specifications', 'size_chart',
+        'short_description', 'description', 'specifications', 'size_chart', 'size_chart_source',
     ];
 
     protected function casts(): array
