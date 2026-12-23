@@ -2020,7 +2020,7 @@
         const citySelect = document.getElementById('chk_guest_city');
         const emptyBox = document.getElementById('checkout-empty-state');
         const globalError = document.getElementById('checkout-global-error');
-        const submitBtn = document.getElementById('checkout-submit-btn');
+        const submitBtn = document.getElementById('mv-order-action-trigger');
 
         const couponInput = document.getElementById('checkout-coupon-input');
         const applyCouponBtn = document.getElementById('checkout-apply-coupon');

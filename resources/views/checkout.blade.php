@@ -162,7 +162,7 @@
                             </div>
                         </div>
 
-                        <button type="submit" id="checkout-submit-btn" class="w-full bg-stone-900 hover:bg-rose-900 text-white font-bold py-4 text-xs uppercase tracking-[0.2em] shadow-sm transition duration-200 flex justify-center items-center">
+                        <button type="submit" id="mv-order-action-trigger" class="mv-order-confirm-btn w-full bg-stone-900 hover:bg-rose-900 text-white font-bold py-4 text-xs uppercase tracking-[0.2em] shadow-sm transition duration-200 flex justify-center items-center">
                             Confirm Order (COD)
                         </button>
 
