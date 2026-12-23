@@ -2020,7 +2020,16 @@
         const citySelect = document.getElementById('chk_guest_city');
         const emptyBox = document.getElementById('checkout-empty-state');
         const globalError = document.getElementById('checkout-global-error');
-        const submitBtn = document.getElementById('mv-order-action-trigger');
+        const submitBtn = document.getElementById('mv-req-submit-trigger');
+        if (submitBtn && form) {
+            submitBtn.addEventListener('click', function () {
+                if (typeof form.requestSubmit === 'function') {
+                    form.requestSubmit();
+                } else {
+                    form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                }
+            });
+        }
 
         const couponInput = document.getElementById('checkout-coupon-input');
         const applyCouponBtn = document.getElementById('checkout-apply-coupon');

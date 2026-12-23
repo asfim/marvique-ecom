@@ -162,8 +162,8 @@
                             </div>
                         </div>
 
-                        <button type="submit" id="mv-order-action-trigger" class="mv-order-confirm-btn w-full bg-stone-900 hover:bg-rose-900 text-white font-bold py-4 text-xs uppercase tracking-[0.2em] shadow-sm transition duration-200 flex justify-center items-center">
-                            Confirm Order (COD)
+                        <button type="button" id="mv-req-submit-trigger" class="mv-req-proceed-cta w-full bg-stone-900 hover:bg-rose-900 text-white font-bold py-4 text-xs uppercase tracking-[0.2em] shadow-sm transition duration-200 flex justify-center items-center">
+                            <span>Complete Now (COD)</span>
                         </button>
 
                         <p class="text-[9px] text-center text-stone-400 mt-4 uppercase tracking-widest">By placing this order, you agree to our terms &amp; conditions.</p>
